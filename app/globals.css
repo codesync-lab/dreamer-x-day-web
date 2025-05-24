@@ -1,0 +1,353 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #ff6b00;
+  --primary-dark: #e05a00;
+  --primary-light: #ff8c38;
+  --secondary: #000000;
+  --secondary-dark: #000000;
+  --foreground: #171717;
+  --background: #ffffff;
+  --gray-light: #f3f4f6;
+  --gray-medium: #9ca3af;
+  --gray-dark: #4b5563;
+}
+
+/* Setting box-sizing globally for better sizing calculations */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-poppins), sans-serif;
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Improve touch action on mobile */
+@media (hover: none) and (pointer: coarse) {
+  a, button, [role="button"], input, label, select, textarea {
+    font-size: 1rem; /* Minimum 16px to prevent iOS zoom */
+    min-height: 44px; /* iOS recommends 44px touch targets */
+    min-width: 44px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%; /* Prevent font scaling in landscape on iOS */
+  touch-action: manipulation; /* Prevent double-tap to zoom on iOS */
+}
+
+/* Remove tap highlight on iOS */
+a, button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Responsive typography - gets smaller on smaller screens */
+@layer base {
+  html {
+    font-size: 14px;
+  }
+  
+  @media (min-width: 640px) {
+    html {
+      font-size: 15px;
+    }
+  }
+  
+  @media (min-width: 768px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+    word-wrap: break-word;
+    hyphens: auto;
+  }
+  
+  h1 {
+    @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl;
+    line-height: 1.2;
+  }
+  
+  h2 {
+    @apply text-2xl sm:text-3xl md:text-4xl lg:text-5xl;
+    line-height: 1.25;
+  }
+  
+  h3 {
+    @apply text-xl sm:text-2xl md:text-3xl;
+    line-height: 1.3;
+  }
+
+  h4 {
+    @apply text-lg sm:text-xl md:text-2xl;
+    line-height: 1.35;
+  }
+
+  p {
+    @apply mb-4 last:mb-0;
+  }
+
+  a {
+    @apply transition-all duration-300;
+  }
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* Orange accent styling */
+.btn-primary {
+  @apply bg-orange-500 hover:bg-orange-600 text-white;
+}
+
+.section-title h2:after {
+  content: '';
+  @apply block w-20 h-1 bg-orange-500 mx-auto mt-4;
+}
+
+.accent-border {
+  @apply border-orange-500;
+}
+
+.accent-text {
+  @apply text-orange-500;
+}
+
+.accent-bg {
+  @apply bg-orange-500;
+}
+
+/* Focus styles with orange accent */
+*:focus-visible {
+  @apply outline-none ring-2 ring-orange-500 ring-offset-2;
+}
+
+@layer components {
+  .container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    width: 100%;
+  }
+  
+  .btn {
+    @apply px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-all duration-300 inline-flex items-center justify-center;
+    /* Min width/height for better touch targets */
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .btn-secondary {
+    @apply bg-black hover:bg-gray-800 text-white shadow-sm hover:shadow-md;
+  }
+
+  .btn-outline {
+    @apply border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white;
+  }
+
+  .btn-outline-white {
+    @apply border-2 border-white text-white hover:bg-white/10;
+  }
+
+  .btn-black-outline {
+    @apply border-2 border-black text-black hover:bg-black hover:text-white;
+  }
+  
+  .section {
+    @apply py-12 sm:py-16 md:py-20 lg:py-24;
+    width: 100%;
+  }
+  
+  .section-title {
+    @apply text-center mb-8 sm:mb-12 md:mb-16;
+  }
+  
+  .section-title h2 {
+    @apply relative inline-block font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-4;
+  }
+  
+  .section-title h2::after {
+    content: '';
+    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-16 sm:w-20 md:w-24 h-1 bg-orange-500 rounded-full;
+  }
+
+  .section-title p {
+    @apply text-gray-600 max-w-3xl mx-auto text-base sm:text-lg;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden;
+  }
+
+  .gradient-bg {
+    @apply bg-gradient-to-r from-black to-gray-800;
+  }
+
+  /* Card styles with orange and black accents */
+  .card-highlight {
+    @apply bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border-b-4 border-orange-500;
+  }
+
+  .card-dark {
+    @apply bg-gray-900 text-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border-t-4 border-orange-500;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-block px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium;
+  }
+
+  .badge-orange {
+    @apply bg-orange-100 text-orange-600;
+  }
+
+  .badge-black {
+    @apply bg-black text-white;
+  }
+
+  /* Input styles */
+  .input-orange {
+    @apply bg-white border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent;
+    min-height: 44px; /* Better touch targets */
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+
+  /* Decorative elements */
+  .corner-accent {
+    @apply absolute w-12 h-12 sm:w-16 sm:h-16;
+  }
+
+  .corner-accent-orange {
+    @apply bg-orange-500 opacity-20;
+  }
+
+  .corner-accent-black {
+    @apply bg-black opacity-10;
+  }
+  
+  /* Grid layouts with better responsive behavior */
+  .responsive-grid-2 {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6;
+  }
+  
+  .responsive-grid-3 {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6;
+  }
+  
+  .responsive-grid-4 {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6;
+  }
+}
+
+/* Custom animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Modern scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(247, 248, 250, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.5);
+  border-radius: 6px;
+  border: 2px solid rgba(247, 248, 250, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
+}
+
+/* Screen reader utilities */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Improved dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --gray-light: #1a1a1a;
+    --gray-medium: #737373;
+    --gray-dark: #a3a3a3;
+  }
+  
+  img {
+    filter: brightness(.9);
+  }
+  
+  .card, .card-highlight {
+    @apply bg-gray-900 border-gray-800;
+  }
+  
+  .badge-orange {
+    @apply bg-orange-900/30 text-orange-400;
+  }
+  
+  input, select, textarea {
+    @apply bg-gray-800 border-gray-700;
+  }
+}
+
+/* Fix iOS 100vh bug */
+@supports (-webkit-touch-callout: none) {
+  .h-screen {
+    height: -webkit-fill-available;
+  }
+}
+
+/* Landscape orientation fixes for mobile */
+@media screen and (max-height: 480px) and (orientation: landscape) {
+  .h-screen {
+    height: auto;
+    min-height: 480px;
+  }
+  
+  .section {
+    @apply py-8;
+  }
+  
+  .section-title {
+    @apply mb-6;
+  }
+}
