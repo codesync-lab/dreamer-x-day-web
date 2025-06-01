@@ -370,44 +370,63 @@ const EventManagement: React.FC = () => {
               <Box component="form" noValidate onSubmit={handleSubmit}>
                 <Stack spacing={3} mt={1}>
                   {/* Image Upload */}
-                  <Box display="flex" justifyContent="center" flexDirection="column" alignItems="center">
+                   <Box display="flex" justifyContent="center">
                     <input
                       type="file"
-                      accept="image/*"
+                                accept=".jpg, .jpeg, .png, .gif, .webp,.bmp,.svg"
                       style={{ display: "none" }}
                       ref={fileInputRef}
                       onChange={handleAvatarChange}
                     />
                     <Box position="relative" display="inline-block">
-                      <Avatar
-                        src={avatarPreview || undefined}
-                        sx={{ width: 150, height: 150 }}
-                      />
-                      <IconButton
-                        onClick={() => fileInputRef.current?.click()}
+                      <Box
                         sx={{
-                          position: "absolute",
-                          bottom: 0,
-                          right: 0,
-                          backgroundColor: "white",
-                          border: "1px solid #ccc",
-                          "&:hover": {
-                            backgroundColor: "#f5f5f5",
-                          },
+                          width: 350,
+                          height: 250,
+                          borderRadius: 3,
+                          overflow: 'hidden',
+                          backgroundColor: '#eee',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          border: '2px dotted #ccc',  // changed border to dotted
+                          position: 'relative',       // ensure IconButton can be absolutely positioned inside
                         }}
                       >
-                        <PhotoCameraIcon fontSize="small" />
-                      </IconButton>
-                    </Box>
-                    {uploadProgress > 0 && uploadProgress < 100 && (
-                      <Box width="100%" mt={1}>
-                        <CircularProgress variant="determinate" value={uploadProgress} />
-                        <Box textAlign="center" mt={1}>
-                          Uploading: {Math.round(uploadProgress)}%
-                        </Box>
+                        {avatarPreview ? (
+                          <img
+                            src={avatarPreview}
+                            alt="Preview"
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              borderRadius: 12,
+                            }}
+                          />
+                        ) : (
+                          <span></span>
+                        )}
+                  
+                        <IconButton
+                          onClick={() => fileInputRef.current?.click()}
+                          sx={{
+                            position: "absolute",
+                            top: "50%",               // center vertically
+                            left: "50%",              // center horizontally
+                            transform: "translate(-50%, -50%)",
+                            backgroundColor: "white",
+                            border: "1px solid #ccc",
+                            "&:hover": {
+                              backgroundColor: "#f5f5f5",
+                            },
+                          }}
+                        >
+                          <AddIcon fontSize="small" />
+                        </IconButton>
                       </Box>
-                    )}
-                  </Box>
+                    </Box>
+                                      </Box>
 
                   {/* Form Fields */}
                   <TextField
@@ -418,6 +437,26 @@ const EventManagement: React.FC = () => {
                     error={!!errors.title}
                     helperText={errors.title}
                     fullWidth
+                      sx={{
+                          '& .MuiOutlinedInput-root': {
+                            '& fieldset': {
+                              borderColor: 'gray',
+                              borderWidth: 1,
+                            },
+                            '&:hover fieldset': {
+                              borderColor: 'blue',
+                            },
+                            '&.Mui-focused fieldset': {
+                              borderColor: 'blue',
+                              borderWidth: 2,
+                              boxShadow: 'none',
+                            },
+                            '& input': {
+                              boxShadow: 'none !important',
+                              border: 'none !important',
+                            },
+                          },
+                        }}
                     required
                   />
 
@@ -429,6 +468,27 @@ const EventManagement: React.FC = () => {
                     error={!!errors.subtitle}
                     helperText={errors.subtitle}
                     fullWidth
+
+                     sx={{
+                          '& .MuiOutlinedInput-root': {
+                            '& fieldset': {
+                              borderColor: 'gray',
+                              borderWidth: 1,
+                            },
+                            '&:hover fieldset': {
+                              borderColor: 'blue',
+                            },
+                            '&.Mui-focused fieldset': {
+                              borderColor: 'blue',
+                              borderWidth: 2,
+                              boxShadow: 'none',
+                            },
+                            '& input': {
+                              boxShadow: 'none !important',
+                              border: 'none !important',
+                            },
+                          },
+                        }}
                     required
                   />
 
@@ -439,6 +499,26 @@ const EventManagement: React.FC = () => {
                     onChange={handleChange}
                     error={!!errors.location}
                     helperText={errors.location}
+                      sx={{
+                          '& .MuiOutlinedInput-root': {
+                            '& fieldset': {
+                              borderColor: 'gray',
+                              borderWidth: 1,
+                            },
+                            '&:hover fieldset': {
+                              borderColor: 'blue',
+                            },
+                            '&.Mui-focused fieldset': {
+                              borderColor: 'blue',
+                              borderWidth: 2,
+                              boxShadow: 'none',
+                            },
+                            '& input': {
+                              boxShadow: 'none !important',
+                              border: 'none !important',
+                            },
+                          },
+                        }}
                     fullWidth
                     required
                   />
@@ -469,6 +549,26 @@ const EventManagement: React.FC = () => {
                     fullWidth
                     multiline
                     rows={4}
+                      sx={{
+                          '& .MuiOutlinedInput-root': {
+                            '& fieldset': {
+                              borderColor: 'gray',
+                              borderWidth: 1,
+                            },
+                            '&:hover fieldset': {
+                              borderColor: 'blue',
+                            },
+                            '&.Mui-focused fieldset': {
+                              borderColor: 'blue',
+                              borderWidth: 2,
+                              boxShadow: 'none',
+                            },
+                            '& input': {
+                              boxShadow: 'none !important',
+                              border: 'none !important',
+                            },
+                          },
+                        }}
                     required
                   />
                 </Stack>

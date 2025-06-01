@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import { storage } from "@/app/firebase/firebase";
 import {
   Alert,
   Box,
@@ -44,6 +46,7 @@ import { getAllEvents } from "@/app/firebase/getAllEvents";
 import { deleteDocument } from "@/app/firebase/deleteDoc";
 import COLORS from "@/app/helpers/constants";
 import { getAllWinners } from "@/app/firebase/getAllWinners";
+
 import { set } from "react-hook-form";
 import { get } from "http";
 import { doc } from "firebase/firestore";
@@ -57,11 +60,11 @@ type Document = {
   date: Date;
   uid: string;
   points: string;
-    rewardStatus?: string; // Optional field for reward status
+  rewardStatus?: string; // Optional field for reward status
 };
 
 const initialState = {
-    
+
   packageName: "",
   fullName: "",
   description: "",
@@ -87,6 +90,7 @@ const Winner: React.FC = () => {
   const [userData, setUserData] = useState<UserDocument[]>([]);
   const [form, setForm] = useState(initialState);
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
+   const [image, setImage] = useState<File | null>(null);
   const [errors, setErrors] = useState({
     packageName: "",
     fullName: "",
@@ -130,72 +134,85 @@ const Winner: React.FC = () => {
     }
   };
 
-  const handleDelete = async (doc: Document) => {
-    if (!doc.docId) return;
-    const result = await deleteDocument(doc.docId, "EventManagement");
-    if (result.success) {
-      setAlert({ type: "success", message: "Document deleted successfully!" });
-      handleRefresh();
-    } else {
-      setAlert({ type: "error", message: result.error || "Failed to delete document." });
-    }
-  };
+ const handleDelete = async (doc: Document) => {
+     if (!doc.docId) return;
+     const result = await deleteDocument(doc.docId, "Winners");
+     if (result.success) {
+       setAlert({ type: "success", message: "Deleted successfully!" });
+       handleRefresh();
+     } else {
+       setAlert({ type: "error", message: result.error || "Failed to delete event." });
+     }
+   };
 
   const initializedColumns: ColumnDef<Document, any>[] = [
     columnHelper.accessor("docId", {
       header: "Event ID",
-     
+      cell: (info) => {
+        const uid = info.getValue(); // this gets the actual uid value
+        // Ensure it's a string and show only the first 6 digits
+        return typeof uid === 'string' || typeof uid === 'number'
+          ? String(uid).substring(0, 6)
+          : '';
+      },
+
     }),
-    columnHelper.accessor("uid", {
-      header: "User Id",
-     
+    columnHelper.accessor('uid', {
+      header: 'User ID',
+      cell: (info) => {
+        const uid = info.getValue(); // this gets the actual uid value
+        // Ensure it's a string and show only the first 6 digits
+        return typeof uid === 'string' || typeof uid === 'number'
+          ? String(uid).substring(0, 6)
+          : '';
+      },
     }),
     columnHelper.accessor("fullName", {
       header: "Full Name",
     }),
     columnHelper.accessor("packageName", {
       header: "Package Name",
-     
+
     }),
     columnHelper.accessor("points", {
       header: "Points",
-        cell: (info) => {
-    const status = info.getValue();
-    
+      cell: (info) => {
+        const status = info.getValue();
 
-    return (
-      <Chip
-        label={status}
-        variant="outlined"
-        sx={{
-          borderColor: COLORS.purple,  // Green or Pink border
-          color: "white",        // Matching text color
-          fontWeight: 600,
-          bgcolor: COLORS.purple,
-        }}
-      />
-    );
-  },
+
+        return (
+          <Chip
+            label={status}
+            variant="outlined"
+            sx={{
+              borderColor: COLORS.purple,  // Green or Pink border
+              color: "white",        // Matching text color
+              fontWeight: 600,
+              bgcolor: COLORS.purple,
+            }}
+          />
+        );
+      },
     }),
-columnHelper.accessor("rewardStatus", {
-  header: "Reward Status",
-  cell: (info) => {
-    const status = info.getValue();
-    const isPaid = status.toLowerCase() === "paid";
+    columnHelper.accessor("rewardStatus", {
+      header: "Reward Status",
+      cell: (info) => {
+        const status = info.getValue();
+        const isPaid = status.toLowerCase() === "paid";
 
-    return (
-      <Chip
-        label={status}
-        variant="outlined"
-        sx={{
-          borderColor: isPaid ? "#4caf50" : "#e91e63",  // Green or Pink border
-          color: isPaid ? "#4caf50" : "#e91e63",        // Matching text color
-          fontWeight: 600,
-        }}
-      />
-    );
-  },
-}),
+        return (
+          <Chip
+            label={status}
+            variant="outlined"
+            sx={{
+              borderColor: isPaid ? "#4caf50" : "#e91e63",  // Green or Pink border
+              color: isPaid ? "#4caf50" : "#e91e63",        // Matching text color
+              fontWeight: 600,
+            }}
+          />
+        );
+      },
+    }),
     columnHelper.accessor("description", {
       header: "Description",
     }),
@@ -261,7 +278,9 @@ columnHelper.accessor("rewardStatus", {
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (file) {
+       setImage(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setAvatarPreview(reader.result as string);
@@ -302,27 +321,65 @@ columnHelper.accessor("rewardStatus", {
       newErrors.userId = "User ID is required";
       valid = false;
     }
-    if (!form.points.trim()) {
-      newErrors.points = "Points are required";
-      valid = false;
-    }
+    if (!form.points) {  // checks for 0, null, undefined, ''
+  newErrors.points = "Points are required";
+  valid = false;
+}
 
     setErrors(newErrors);
     return valid;
   };
 
-  const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!validate()) return;
+ const handleSubmit = async (e?: React.FormEvent) => {
+  if (e) e.preventDefault();
+  if (!validate()) return;
 
-    setIsSubmitting(true);
+  setIsSubmitting(true);
+  setAlert(null);
 
+  let imageUrl = "";
+
+  try {
+    // Upload image if selected
+
+    
+    if (image) {
+      const path = `event-images/${Date.now()}-${image.name}`;    
+      const storageRef = ref(storage, path);
+
+      const uploadTask = uploadBytesResumable(storageRef, image);
+
+      // Wait for upload to complete
+      await new Promise<void>((resolve, reject) => {
+        uploadTask.on(
+          "state_changed",
+          (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+           // setUploadProgress(progress);
+          },
+          (error) => {
+            console.error("Upload error:", error);
+            setAlert({ type: "error", message: "Image upload failed" });
+            reject(error);
+          },
+          async () => {
+            imageUrl = await getDownloadURL(uploadTask.snapshot.ref);
+            resolve();
+          }
+        );
+      });
+    }
+
+    // Save winner data with uploaded imageUrl
     const result = await insertCollection("Winners", {
       packageName: form.packageName,
       fullName: form.fullName,
       description: form.description,
-      imageUrl: "",
+      imageUrl: imageUrl,
       date: form.date?.toISOString(),
+      points:form.points,
+      uid:form.userId,
+      rewardStatus: "Un-Paid", // Default status
     });
 
     if (result.success) {
@@ -330,11 +387,17 @@ columnHelper.accessor("rewardStatus", {
       handleRefresh();
       handleCloseDialog();
     } else {
-      setAlert({ type: "error", message: result.error || "Failed to add form." });
+      setAlert({ type: "error", message: result.error || "Failed to add winner." });
     }
-
+  } catch (error) {
+    console.error("Error:", error);
+    setAlert({ type: "error", message: "An error occurred while saving the winner." });
+  } finally {
     setIsSubmitting(false);
-  };
+  //  setUploadProgress(0);
+  }
+};
+
 
   const table = useReactTable({
     data,
@@ -373,7 +436,7 @@ columnHelper.accessor("rewardStatus", {
                 {loading ? (
                   <CircularProgress size={24} sx={{ color: "white" }} />
                 ) : (
-                  <RefreshIcon sx={{width:40}} />
+                  <RefreshIcon sx={{ width: 40 }} />
                 )}
               </IconButton>
             </Tooltip>
@@ -416,41 +479,70 @@ columnHelper.accessor("rewardStatus", {
 
           {/* Form Dialog */}
           <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
-            <DialogTitle>Create Announcement</DialogTitle>
+            <DialogTitle>Winner Form</DialogTitle>
             <DialogContent>
               <Box component="form" noValidate>
                 <Stack spacing={3} mt={1}>
                   {/* Avatar Upload */}
                   <Box display="flex" justifyContent="center">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      ref={fileInputRef}
-                      onChange={handleAvatarChange}
-                    />
-                    <Box position="relative" display="inline-block">
-                      <Avatar
-                        src={avatarPreview || undefined}
-                        sx={{ width: 150, height: 150 }}
-                      />
-                      <IconButton
-                        onClick={() => fileInputRef.current?.click()}
-                        sx={{
-                          position: "absolute",
-                          bottom: 0,
-                          right: 0,
-                          backgroundColor: "white",
-                          border: "1px solid #ccc",
-                          "&:hover": {
-                            backgroundColor: "#f5f5f5",
-                          },
-                        }}
-                      >
-                        <AddIcon fontSize="small" />
-                      </IconButton>
+  <input
+    type="file"
+              accept=".jpg, .jpeg, .png, .gif, .webp,.bmp,.svg"
+    style={{ display: "none" }}
+    ref={fileInputRef}
+    onChange={handleAvatarChange}
+  />
+  <Box position="relative" display="inline-block">
+    <Box
+      sx={{
+        width: 350,
+        height: 250,
+        borderRadius: 3,
+        overflow: 'hidden',
+        backgroundColor: '#eee',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        border: '2px dotted #ccc',  // changed border to dotted
+        position: 'relative',       // ensure IconButton can be absolutely positioned inside
+      }}
+    >
+      {avatarPreview ? (
+        <img
+          src={avatarPreview}
+          alt="Preview"
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            borderRadius: 12,
+          }}
+        />
+      ) : (
+        <span></span>
+      )}
+
+      <IconButton
+        onClick={() => fileInputRef.current?.click()}
+        sx={{
+          position: "absolute",
+          top: "50%",               // center vertically
+          left: "50%",              // center horizontally
+          transform: "translate(-50%, -50%)",
+          backgroundColor: "white",
+          border: "1px solid #ccc",
+          "&:hover": {
+            backgroundColor: "#f5f5f5",
+          },
+        }}
+      >
+        <AddIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  </Box>
                     </Box>
-                  </Box>
+
+
 
                   {/* User Selection */}
                   <Autocomplete
@@ -595,6 +687,7 @@ columnHelper.accessor("rewardStatus", {
                   <TextField
                     label="Points"
                     name="points"
+                    type="number"
                     value={form.points}
                     onChange={handleChange}
                     error={!!errors.points}
@@ -628,7 +721,7 @@ columnHelper.accessor("rewardStatus", {
 
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                      label="Event Date"
+                      label="Date"
                       value={form.date}
                       onChange={handleDateChange}
                       sx={{

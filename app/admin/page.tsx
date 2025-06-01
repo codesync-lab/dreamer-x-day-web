@@ -14,6 +14,7 @@ import Winner from "./pages/Winner";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase/firebase"; // Make sure this path is correct
 import SponserPartner from "./pages/SponserPartner";
+import UpcommingEvents from "./pages/UpcommingEvents";
 
 const Sidebar = ({ 
   menuItems, 
@@ -107,7 +108,8 @@ const AdminPage = () => {
     "Winners", 
     "Analytics", 
     "Anoucements", 
-    "Events Management", 
+    "Events Moments", 
+    "Upcoming Events",
     "Sponser & Partners",
     "Logout"
   ];
@@ -146,10 +148,13 @@ const AdminPage = () => {
         return <Analytics packages={[]} />;
       case "Anoucements":
         return <AnnouncementsForm />;
-      case "Events Management":
+      case "Events Moments":
         return <EventManagement />;
+      case "Upcoming Events":
+        return <UpcommingEvents />;
       case "Sponser & Partners":
         return <SponserPartner />;
+
       default:
         return <div>Select a menu item</div>;
     }

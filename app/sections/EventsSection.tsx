@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaChevronRight } from 'react-icons/fa';
+import { getAllUpcommingEvents } from '../firebase/getAllUpcommingEvents';
 
 type Event = {
-  id: number;
+  docId: string;
   title: string;
   date: string;
   time: string;
@@ -16,83 +17,98 @@ type Event = {
 };
 
 const EventsSection = () => {
-  // Current date for checking if events are upcoming
-  const currentDate = new Date();
-  
-  // Event data with updated future dates
-  const events: Event[] = [
-    {
-      id: 1,
-      title: 'DreamerX Day 2024: Grand Launch',
-      date: '2024-08-15',
-      time: '10:00 AM - 6:00 PM',
-      location: 'Creative Hub Arena',
-      description: 'Official launch featuring keynote speakers and interactive sessions.',
-      type: 'announcement',
-      registrationLink: '#register',
-      isFeatured: true
-    },
-    {
-      id: 2,
-      title: 'Workshop: Creative Problem Solving',
-      date: '2024-08-25',
-      time: '2:00 PM - 4:30 PM',
-      location: 'Innovation Studio B',
-      description: 'Learn powerful techniques for approaching complex challenges from multiple angles.',
-      type: 'workshop',
-      registrationLink: '#register'
-    },
-    {
-      id: 3,
-      title: 'Networking Mixer: Connect & Collaborate',
-      date: '2024-09-10',
-      time: '6:30 PM - 9:00 PM',
-      location: 'Urban Lounge',
-      description: 'Meet potential collaborators, mentors, and fellow participants.',
-      type: 'networking',
-      registrationLink: '#register'
-    },
-    {
-      id: 4,
-      title: 'Mini-Challenge: Rapid Prototyping',
-      date: '2024-09-18',
-      time: '9:00 AM - 12:00 PM',
-      location: 'Maker Space, Tech Campus',
-      description: 'Develop a prototype solution to a surprise challenge in three hours.',
-      type: 'competition',
-      registrationLink: '#register'
-    }
-  ];
-  
-  // Filter only upcoming events and sort by date (soonest first)
-  const upcomingEvents = events.filter(event => new Date(event.date) >= currentDate)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  
-  // Format date to more readable format
-  const formatDate = (dateString: string) => {
-    const options: Intl.DateTimeFormatOptions = { 
-      month: 'short', 
-      day: 'numeric' 
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const eventsData = await getAllUpcommingEvents();
+        // You might want to add isFeatured flag based on some condition
+        const processedEvents = eventsData.map(event => ({
+          ...event,
+          isFeatured: false // Or add your logic to determine featured events
+        }));
+        setEvents(processedEvents);
+      } catch (err) {
+        setError('Failed to load events');
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
     };
+
+    fetchEvents();
+  }, []);
+
+  // Get current date and zero out time to avoid filtering issues
+  const currentDate = new Date();
+  currentDate.setHours(0, 0, 0, 0);
+
+  // Filter upcoming events based on current date
+  const upcomingEvents = events
+    .filter(event => new Date(event.date) >= currentDate)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  const formatDate = (dateString: string) => {
+    const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
     return new Date(dateString).toLocaleDateString('en-US', options);
   };
-  
-  // Get day of the week
+
   const getDayOfWeek = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', { weekday: 'short' });
   };
-  
-  // Animation variants
+
+  // New time formatting function
+const formatTime = (timeString: string) => {
+  // Handle ISO 8601 format (e.g., "T19:00:00.000Z")
+  if (/^T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(timeString)) {
+    const timePart = timeString.substring(1, 9); // Extract "19:00:00"
+    const [hours, minutes] = timePart.split(':');
+    const hourNum = parseInt(hours, 10);
+    const ampm = hourNum >= 12 ? 'PM' : 'AM';
+    const displayHour = hourNum % 12 || 12; // Convert 0 to 12
+    return `${displayHour}:${minutes} ${ampm}`;
+  }
+
+  // Handle full ISO date strings (e.g., "2023-05-31T19:00:00.000Z")
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(timeString)) {
+    const timePart = timeString.split('T')[1].split('.')[0]; // Extract "19:00:00"
+    const [hours, minutes] = timePart.split(':');
+    const hourNum = parseInt(hours, 10);
+    const ampm = hourNum >= 12 ? 'PM' : 'AM';
+    const displayHour = hourNum % 12 || 12;
+    return `${displayHour}:${minutes} ${ampm}`;
+  }
+
+  // If time is already in 12-hour format with AM/PM, return as is
+  if (/^\d{1,2}:\d{2}\s*(AM|PM)?$/i.test(timeString)) {
+    return timeString.toUpperCase();
+  }
+
+  // Try to parse as simple 24-hour time (HH:MM)
+  const simpleTimeMatch = timeString.match(/^(\d{1,2}):(\d{2})$/);
+  if (simpleTimeMatch) {
+    const hours = parseInt(simpleTimeMatch[1], 10);
+    const minutes = simpleTimeMatch[2];
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const displayHour = hours % 12 || 12;
+    return `${displayHour}:${minutes} ${ampm}`;
+  }
+
+  // Fallback to original if parsing fails
+  return timeString;
+};
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+      transition: { staggerChildren: 0.1 }
     }
   };
-  
+
   const itemVariants = {
     hidden: { opacity: 0, y: 10 },
     visible: {
@@ -102,8 +118,37 @@ const EventsSection = () => {
     }
   };
 
-  // Featured event (first upcoming event)
   const featuredEvent = upcomingEvents.find(event => event.isFeatured) || upcomingEvents[0];
+
+  if (loading) {
+    return (
+      <section id="events" className="section bg-white py-20">
+        <div className="container mx-auto px-4 text-center">
+          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+            EVENTS
+          </div>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Upcoming Events</h2>
+          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
+          <p>Loading events...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="events" className="section bg-white py-20">
+        <div className="container mx-auto px-4 text-center">
+          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+            EVENTS
+          </div>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Upcoming Events</h2>
+          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
+          <p className="text-red-500">{error}</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="events" className="section bg-white py-20">
@@ -121,10 +166,10 @@ const EventsSection = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Upcoming Events</h2>
           <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
           <p className="text-gray-600 max-w-3xl mx-auto">
-            Don't miss these DreamerX Day events
+            Don't miss these exciting events
           </p>
         </motion.div>
-        
+
         {/* Featured Event */}
         {featuredEvent && (
           <motion.div
@@ -141,13 +186,13 @@ const EventsSection = () => {
                   <div className="text-xl font-bold">{formatDate(featuredEvent.date).split(' ')[1]}</div>
                   <div className="text-xs">{formatDate(featuredEvent.date).split(' ')[0]}</div>
                 </div>
-                
+
                 <div className="flex-1">
                   <h3 className="text-lg font-bold text-gray-800 mb-2">{featuredEvent.title}</h3>
                   <div className="space-y-1 mb-3">
                     <div className="flex items-center text-sm text-gray-600">
                       <FaClock className="mr-2 text-orange-500 flex-shrink-0" />
-                      <span>{featuredEvent.time}</span>
+                      <span> {formatTime(featuredEvent.time)} {formatDate(featuredEvent.date)}</span>
                     </div>
                     <div className="flex items-center text-sm text-gray-600">
                       <FaMapMarkerAlt className="mr-2 text-orange-500 flex-shrink-0" />
@@ -168,8 +213,8 @@ const EventsSection = () => {
             </div>
           </motion.div>
         )}
-        
-        {/* Other Upcoming Events */}
+
+        {/* Other Events */}
         <motion.div
           className="space-y-3"
           variants={containerVariants}
@@ -178,10 +223,10 @@ const EventsSection = () => {
           viewport={{ once: true }}
         >
           {upcomingEvents
-            .filter(event => event.id !== featuredEvent?.id)
+            .filter(event => featuredEvent ? event.docId !== featuredEvent.docId : true)
             .map(event => (
               <motion.div
-                key={event.id}
+                key={event.docId}
                 className="bg-white border border-gray-100 rounded-lg p-4 shadow-sm"
                 variants={itemVariants}
               >
@@ -191,13 +236,13 @@ const EventsSection = () => {
                     <div className="text-base font-bold">{formatDate(event.date).split(' ')[1]}</div>
                     <div className="text-xs">{formatDate(event.date).split(' ')[0]}</div>
                   </div>
-                  
+
                   <div className="flex-1 min-w-0">
                     <h3 className="text-md font-semibold text-gray-800 mb-1">{event.title}</h3>
                     <div className="flex flex-wrap items-center text-xs text-gray-500 mb-1">
                       <div className="flex items-center mr-3">
                         <FaClock className="mr-1 text-gray-400" />
-                        <span>{event.time}</span>
+                        <span>{formatTime(event.time)} • {formatDate(event.date)}</span>
                       </div>
                       <div className="flex items-center">
                         <FaMapMarkerAlt className="mr-1 text-gray-400" />
@@ -217,16 +262,16 @@ const EventsSection = () => {
               </motion.div>
             ))}
         </motion.div>
-        
-        {/* Fallback message if no upcoming events */}
-        {upcomingEvents.length === 0 && (
-          <div className="bg-gray-50 rounded-lg p-6 text-center">
+
+        {/* No events message */}
+        {upcomingEvents.length === 0 && !loading && (
+          <div className="bg-gray-50 rounded-lg p-6 text-center mt-6">
             <p className="text-gray-600">No upcoming events at the moment.</p>
             <p className="text-sm text-gray-500 mt-2">Check back soon for new event announcements!</p>
           </div>
         )}
-        
-        {/* Calendar Subscription Link */}
+
+        {/* Calendar link */}
         <div className="text-center mt-6">
           <a 
             href="#calendar-subscription" 
@@ -241,4 +286,4 @@ const EventsSection = () => {
   );
 };
 
-export default EventsSection; 
+export default EventsSection;
