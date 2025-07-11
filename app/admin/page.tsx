@@ -1,9 +1,9 @@
 "use client";
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from 'next/image';
-import { MenuItem, Box } from "@mui/material";
-import Header from "../components/Header";
+import Image from "next/image";
+import { Box } from "@mui/material";
 import COLORS from "../helpers/constants";
 
 import CustomerSupport from "./pages/CustomerSupport";
@@ -11,90 +11,130 @@ import AnnouncementsForm from "./pages/Annoucements";
 import Analytics from "./pages/Analytics";
 import EventManagement from "./pages/Eventmanagement";
 import Winner from "./pages/Winner";
-import { signOut } from "firebase/auth";
-import { auth } from "../firebase/firebase"; // Make sure this path is correct
 import SponserPartner from "./pages/SponserPartner";
 import UpcommingEvents from "./pages/UpcommingEvents";
+import Header from "../components/Header";
 
-const Sidebar = ({ 
-  menuItems, 
-  onMenuClick, 
-  activePage,
-  isSigningOut 
-}: { 
-  menuItems: string[]; 
-  onMenuClick: (menu: string) => void; 
+import { signOut } from "firebase/auth";
+import { auth } from "../firebase/firebase";
+import Users from "./pages/Users";
+import ContactUsForm from "./pages/ContactUs";
+
+import Payments from "./pages/Payments";
+
+interface SidebarProps {
+  menuItems: string[];
+  onMenuClick: (item: string) => void;
   activePage: string;
   isSigningOut: boolean;
-}) => {
-  return (
-    <div
-      className="sidebar"
-      style={{
-        backgroundColor: COLORS.ligthOrange,
-        mixBlendMode: "multiply",
-        height: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "20px",
-        color: "black",
-        fontFamily: "'Roboto', sans-serif",
-      }}
-    >
-      <Box
-        component={"div"}
-        sx={{
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "center"
-        }}>
-        <Image
-          src="/assets/logo.svg"
-          alt="DreamerX Logo"
-          width={50}
-          height={50}
-          className="mr-2"
-          style={{ marginLeft: '5px', marginRight: '0px', marginTop: "70px" }}
-          priority
-        />
-        <span className="text-lg xs:text-xl font-bold transition-colors text-white" 
-          style={{ marginLeft: '20px', marginRight: '20px', marginTop: "70px" }}>
-          DreamerX
-        </span>
-      </Box>
+  isMobile: boolean;
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
+}
 
-      <ul style={{ listStyle: "none", padding: "", marginTop: "30px" }}>
-        {menuItems.map((item) => (
-          <li
-            key={item}
+const Sidebar: React.FC<SidebarProps> = ({
+  menuItems,
+  onMenuClick,
+  activePage,
+  isSigningOut,
+  isMobile,
+  isSidebarOpen,
+  toggleSidebar,
+}) => {
+  const sidebarStyles = {
+    backgroundColor: COLORS.ligthOrange,
+    height: "100vh",
+    width: isMobile ? (isSidebarOpen ? "250px" : "0") : "250px",
+    position: isMobile ? "fixed" : "relative",
+    top: 0,
+    left: 0,
+    transition: "all 0.3s ease",
+    overflowX: "hidden" as const,
+    paddingTop: "70px",
+    display: "flex",
+    flexDirection: "column" as const,
+    alignItems: "flex-start" as const,
+    zIndex: 999,
+  };
+
+  return (
+    <>
+      {isMobile && (
+        <button
+          onClick={toggleSidebar}
+          style={{
+            position: "fixed",
+            top: 10,
+            left: 10,
+            zIndex: 1000,
+            backgroundColor: COLORS.deepOrange,
+            border: "none",
+            padding: "10px",
+            borderRadius: "4px",
+            cursor: "pointer",
+          }}
+        >
+          ☰
+        </button>
+      )}
+
+      <div style={sidebarStyles as React.CSSProperties}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-start",
+            alignItems: "center",
+            marginBottom: "20px",
+            paddingLeft: "20px",
+            width: "100%",
+          }}
+        >
+          <Image
+            src="/assets/logo.svg"
+            alt="DreamerX Logo"
+            width={50}
+            height={50}
+            style={{ marginRight: "10px" }}
+            priority
+          />
+          <span
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "start",
-              width: "250px",
-              height: "45px",
-              marginLeft: "30px",
-              marginRight: "30px",
-              padding: "15px",
-              gap: "10px",
-              cursor: "pointer",
-              backgroundColor: activePage === item ? COLORS.deepOrange : "transparent",
-              borderRadius: "5px",
-              transition: "background 0.3s",
-              color: activePage === item ? "white" : "black",
-              opacity: (item === "Logout" && isSigningOut) ? 0.5 : 1
+              fontSize: "1.2rem",
+              fontWeight: "bold",
+              color: "white",
             }}
-            onClick={() => !(item === "Logout" && isSigningOut) && onMenuClick(item)}
-            onMouseEnter={(e) => !isSigningOut && (e.currentTarget.style.backgroundColor = COLORS.deepOrange)}
-            onMouseLeave={(e) => !isSigningOut && (e.currentTarget.style.backgroundColor = 
-              activePage === item ? COLORS.deepOrange : "transparent")}
           >
-            {item === "Logout" && isSigningOut ? "Signing out..." : item}
-          </li>
-        ))}
-      </ul>
-    </div>
+            DreamerX
+          </span>
+        </Box>
+
+        <ul style={{ listStyle: "none", width: "100%", padding: 0, margin: 0 }}>
+          {menuItems.map((item) => (
+            <li
+              key={item}
+              onClick={() => {
+                if (isMobile) toggleSidebar();
+                onMenuClick(item);
+              }}
+              style={{
+                width: "100%",
+                padding: "15px 20px",
+                textAlign: "left",
+                cursor: "pointer",
+                backgroundColor:
+                  activePage === item ? COLORS.deepOrange : "transparent",
+                color: activePage === item ? "white" : "black",
+                fontSize: "1rem",
+                transition: "background 0.3s",
+                borderBottom: "1px solid #ccc",
+              }}
+            >
+              {item === "Logout" && isSigningOut ? "Signing out..." : item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 };
 
@@ -102,31 +142,45 @@ const AdminPage = () => {
   const router = useRouter();
   const [activePage, setActivePage] = useState("Customer Support");
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const menuItems = [
-    "Customer Support", 
-    "Winners", 
-    "Analytics", 
-    "Anoucements", 
-    "Events Moments", 
+    "Users",
+    "Payments",
+    "Customer Support",
+    "Winners",
+    "Analytics",
+    "Announcements",
+    "Events Moments",
     "Upcoming Events",
     "Sponser & Partners",
-    "Logout"
+    "Contact Us",
+    "Logout",
   ];
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
-    
+
     setIsSigningOut(true);
     try {
       await signOut(auth);
-      console.log("User signed out successfully");
       router.push("/");
     } catch (error) {
       console.error("Error signing out: ", error);
-      setIsSigningOut(false);
-      // Optionally show error to user
       alert("Failed to sign out. Please try again.");
+      setIsSigningOut(false);
     }
   };
 
@@ -140,13 +194,15 @@ const AdminPage = () => {
 
   const renderContent = () => {
     switch (activePage) {
+      case "Users":
+        return <Users />;
       case "Customer Support":
         return <CustomerSupport />;
       case "Winners":
-        return <Winner />; 
+        return <Winner />;
       case "Analytics":
         return <Analytics packages={[]} />;
-      case "Anoucements":
+      case "Announcements":
         return <AnnouncementsForm />;
       case "Events Moments":
         return <EventManagement />;
@@ -154,33 +210,56 @@ const AdminPage = () => {
         return <UpcommingEvents />;
       case "Sponser & Partners":
         return <SponserPartner />;
-
+      case "Payments":
+        return <Payments />;
+      case "Contact Us":
+        return <ContactUsForm />;
       default:
         return <div>Select a menu item</div>;
     }
   };
 
   return (
-    <div style={{ display: "flex", height: "100vh", transition: "all 0.3s ease" }}>
-      <Sidebar 
-        menuItems={menuItems} 
-        onMenuClick={handleMenuClick} 
-        activePage={activePage}
-        isSigningOut={isSigningOut}
-      />
+    <div style={{ backgroundColor: COLORS.lightGrey, minHeight: "100vh" }}>
       <div
         style={{
-          flex: 1,
           display: "flex",
-          padding: "20px",
-          justifyContent: "center",
+          justifyContent: "flex-start",
+          alignItems: "flex-start",
+          height: "100vh",
           overflow: "hidden",
-          background: COLORS.lightGrey,
-          color: "black",
-          fontFamily: "'Roboto', sans-serif",
         }}
       >
-        {renderContent()}
+        <Sidebar
+          menuItems={menuItems}
+          onMenuClick={handleMenuClick}
+          activePage={activePage}
+          isSigningOut={isSigningOut}
+          isMobile={isMobile}
+          isSidebarOpen={isSidebarOpen}
+          toggleSidebar={() => setSidebarOpen(!isSidebarOpen)}
+        />
+
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            padding: "20px",
+            overflowY: "auto",
+            background: COLORS.lightGrey,
+            justifyContent: "flex-start",
+            alignItems: "start",
+            fontFamily: "'Roboto', sans-serif",
+            height: "100vh",
+          }}
+        >
+          <div style={{ marginLeft: "80px" }}>
+            <Header />
+          </div>
+          <Box height={80}></Box>
+          {renderContent()}
+        </div>
       </div>
     </div>
   );

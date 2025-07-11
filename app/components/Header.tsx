@@ -105,7 +105,7 @@ const Header = () => {
                     isScrolled || isDashboard ? 'text-gray-700 hover:text-orange-600' : 'text-white/90 hover:text-white'
                   } ${item.text === 'Admin' ? 'flex items-center' : ''}`}
                 >
-                  {item.text === 'Admin' && <FaLock className="mr-1 text-xs" />}
+                  {item.text === 'Admin' }
                   {item.text}
                 </Link>
               </li>

@@ -125,11 +125,11 @@ const Footer = () => {
             <ul className="space-y-4 text-sm">
               <li className="flex items-start min-h-[40px] justify-center sm:justify-start">
                 <FaMapMarkerAlt className="mt-1 mr-3 text-orange-400 flex-shrink-0" />
-                <span className="text-gray-300">123 Main Street, City, Country</span>
+                <span className="text-gray-300">Office# LG2 imperial shopping centre block D civic centre phase 4 Islamabad</span>
               </li>
               <li className="flex items-center min-h-[40px] justify-center sm:justify-start">
                 <FaPhone className="mr-3 text-orange-400 flex-shrink-0" />
-                <span className="text-gray-300">+1 (123) 456-7890</span>
+                <span className="text-gray-300">+923479620863</span>
               </li>
               <li className="flex items-center min-h-[40px] justify-center sm:justify-start">
                 <FaEnvelope className="mr-3 text-orange-400 flex-shrink-0" />

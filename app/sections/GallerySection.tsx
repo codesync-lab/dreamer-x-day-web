@@ -121,7 +121,7 @@ const GallerySection = () => {
                 </motion.div>
 
                 {/* Category Filters */}
-                <div className="flex flex-wrap justify-center gap-3 mb-10">
+                {/* <div className="flex flex-wrap justify-center gap-3 mb-10">
                     {categories.map(category => (
                         <button
                             key={category.id}
@@ -135,7 +135,7 @@ const GallerySection = () => {
                             {category.name}
                         </button>
                     ))}
-                </div>
+                </div> */}
 
                 {/* Gallery Navigation */}
                 <div className="relative mb-6">

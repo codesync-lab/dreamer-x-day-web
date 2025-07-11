@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebook, FaTwitter, FaInstagram } from 'react-icons/fa';
+import { insertCollection } from "@/app/firebase/insertCollection";
 
 type FormData = {
-  name: string;
+ name: string;
   email: string;
   subject: string;
   message: string;
@@ -23,17 +24,19 @@ const ContactSection = () => {
     setSubmitError('');
     
     try {
-      // In a real app, you would send this data to your API endpoint
-      // await fetch('/api/contact', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(data)
-      // });
+      // Add timestamp to the form data
+      const formDataWithTimestamp = {
+        ...data,
+        createdAt: new Date().toISOString()
+      };
+
+      // Insert into Firestore
+      const result = await insertCollection('ContactUs', formDataWithTimestamp);
       
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Simulate success
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to submit form');
+      }
+
       setSubmitSuccess(true);
       reset();
       
@@ -41,8 +44,9 @@ const ContactSection = () => {
       setTimeout(() => {
         setSubmitSuccess(false);
       }, 5000);
-    } catch (error) {
-      setSubmitError('An error occurred while sending your message. Please try again.');
+    } catch (error: any) {
+      console.error('Submission error:', error);
+      setSubmitError(error.message || 'An error occurred while sending your message. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -90,78 +94,82 @@ const ContactSection = () => {
                   {submitError}
                 </div>
               )}
-              
               <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="mb-4">
-                  <label htmlFor="name" className="block text-gray-700 font-medium mb-2">Name</label>
-                  <input
-                    type="text"
-                    id="name"
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
-                    placeholder="Your name"
-                    {...register('name', { required: 'Name is required' })}
-                  />
-                  {errors.name && (
-                    <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-                  )}
-                </div>
-                
-                <div className="mb-4">
-                  <label htmlFor="email" className="block text-gray-700 font-medium mb-2">Email</label>
-                  <input
-                    type="email"
-                    id="email"
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
-                    placeholder="Your email address"
-                    {...register('email', { 
-                      required: 'Email is required',
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address'
-                      }
-                    })}
-                  />
-                  {errors.email && (
-                    <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
-                  )}
-                </div>
-                
-                <div className="mb-4">
-                  <label htmlFor="subject" className="block text-gray-700 font-medium mb-2">Subject</label>
-                  <input
-                    type="text"
-                    id="subject"
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${errors.subject ? 'border-red-500' : 'border-gray-300'}`}
-                    placeholder="Subject of your message"
-                    {...register('subject', { required: 'Subject is required' })}
-                  />
-                  {errors.subject && (
-                    <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>
-                  )}
-                </div>
-                
-                <div className="mb-6">
-                  <label htmlFor="message" className="block text-gray-700 font-medium mb-2">Message</label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 ${errors.message ? 'border-red-500' : 'border-gray-300'}`}
-                    placeholder="Your message"
-                    {...register('message', { required: 'Message is required' })}
-                  ></textarea>
-                  {errors.message && (
-                    <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>
-                  )}
-                </div>
-                
-                <button
-                  type="submit"
-                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 disabled:opacity-70"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Sending...' : 'Send Message'}
-                </button>
-              </form>
+  {/* Name Field */}
+  <div className="mb-4">
+    <label htmlFor="name" className="block text-gray-700 font-medium mb-2">Name</label>
+    <input
+      type="text"
+      id="name"
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.name ? 'border-red-500' : 'border-gray-600'}`}
+      placeholder="Your name"
+      {...register('name', { required: 'Name is required' })}
+    />
+    {errors.name && (
+      <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+    )}
+  </div>
+  
+  {/* Email Field */}
+  <div className="mb-4">
+    <label htmlFor="email" className="block text-gray-700 font-medium mb-2">Email</label>
+    <input
+      type="email"
+      id="email"
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.email ? 'border-red-500' : 'border-gray-600'}`}
+      placeholder="Your email address"
+      {...register('email', { 
+        required: 'Email is required',
+        pattern: {
+          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+          message: 'Invalid email address'
+        }
+      })}
+    />
+    {errors.email && (
+      <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+    )}
+  </div>
+  
+  {/* Subject Field */}
+  <div className="mb-4">
+    <label htmlFor="subject" className="block text-gray-700 font-medium mb-2">Subject</label>
+    <input
+      type="text"
+      id="subject"
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.subject ? 'border-red-500' : 'border-gray-600'}`}
+      placeholder="Subject of your message"
+      {...register('subject', { required: 'Subject is required' })}
+    />
+    {errors.subject && (
+      <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>
+    )}
+  </div>
+  
+  {/* Message Field */}
+  <div className="mb-6">
+    <label htmlFor="message" className="block text-gray-700 font-medium mb-2">Message</label>
+    <textarea
+      id="message"
+      rows={5}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.message ? 'border-red-500' : 'border-gray-600'}`}
+      placeholder="Your message"
+      {...register('message', { required: 'Message is required' })}
+    ></textarea>
+    {errors.message && (
+      <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>
+    )}
+  </div>
+  
+  {/* Submit Button */}
+  <button
+    type="submit"
+    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 disabled:opacity-70"
+    disabled={isSubmitting}
+  >
+    {isSubmitting ? 'Sending...' : 'Send Message'}
+  </button>
+</form>
             </div>
           </motion.div>
           
@@ -182,7 +190,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Our Location</h4>
-                    <p className="text-gray-600">123 Main Street, City, Country</p>
+                    <p className="text-gray-600">Office# LG2 imperial shopping centre block D civic centre phase 4 Islamabad</p>
                   </div>
                 </div>
                 
@@ -192,8 +200,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Phone Number</h4>
-                    <p className="text-gray-600">+1 (123) 456-7890</p>
-                    <p className="text-gray-600">+1 (987) 654-3210</p>
+                    <p className="text-gray-600">+923479620863</p>
                   </div>
                 </div>
                 
@@ -249,4 +256,4 @@ const ContactSection = () => {
   );
 };
 
-export default ContactSection; 
+export default ContactSection;

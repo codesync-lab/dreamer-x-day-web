@@ -6,7 +6,7 @@ import { initializeApp } from 'firebase/app';
 import { getFirestore, collection, getDocs } from 'firebase/firestore';
 
 // Firebase configuration
-import { auth,db } from '../firebase/firebase';
+import { auth, db } from '../firebase/firebase';
 
 type Package = {
   id: string;
@@ -35,34 +35,10 @@ const PackagesSection = () => {
     // Fetch packages from Firebase
     const fetchPackages = async () => {
       try {
-        const packagesCollection = collection(db, 'packages');
-        const packagesSnapshot = await getDocs(packagesCollection);
-        const packagesList: Package[] = [];
-        
-        packagesSnapshot.forEach((doc) => {
-          const data = doc.data();
-          packagesList.push({
-            id: doc.id,
-            name: data.name || 'Package',
-            description: data.description || 'Package description',
-            refreshRate: data.refreshRate || 'Not specified',
-            adCount: data.adCount || 0,
-            color: convertFirebaseColorToTailwind(data.color || '#FF5722'),
-            isEnabled: data.isEnabled !== false, // Default to true if not specified
-            icon: getIconForPackage(doc.id),
-            features: getDefaultFeaturesForPackage(doc.id, data.adCount || 0),
-            disabled: !data.isEnabled,
-            special: doc.id === 'package7', // Special styling for lottery package
-          });
-        });
-        
+
+        setPackages(getDefaultPackages());
         // If we got data from Firebase, use it
-        if (packagesList.length > 0) {
-          setPackages(packagesList);
-        } else {
-          // Otherwise use default packages
-          setPackages(getDefaultPackages());
-        }
+
       } catch (error) {
         console.error("Error fetching packages:", error);
         // Fall back to default packages
@@ -71,29 +47,29 @@ const PackagesSection = () => {
         setLoading(false);
       }
     };
-    
+
     fetchPackages();
   }, []);
 
   // Helper function to convert hex color to Tailwind color class
   const convertFirebaseColorToTailwind = (color: string): string => {
-    const colorMap: {[key: string]: string} = {
+    const colorMap: { [key: string]: string } = {
       '#FF5722': 'bg-orange-500',
-      '#9C27B0': 'bg-purple-500',
-      '#3F51B5': 'bg-indigo-500',
+      '#3F51B5': 'bg-purple-500',
+      '#009688': 'bg-indigo-500',
       '#4CAF50': 'bg-green-500',
       '#607D8B': 'bg-gray-500',
       '#FF9800': 'bg-amber-500',
       '#E91E63': 'bg-pink-500',
       '#00BCD4': 'bg-cyan-500',
     };
-    
+
     return colorMap[color] || 'bg-blue-500';
   };
-  
+
   // Helper function to get icon based on package ID
   const getIconForPackage = (id: string): React.ReactNode => {
-    const iconMap: {[key: string]: React.ReactNode} = {
+    const iconMap: { [key: string]: React.ReactNode } = {
       'package1': <FaAd />,
       'package2': <FaCalendarAlt />,
       'package3': <FaClock />,
@@ -103,18 +79,18 @@ const PackagesSection = () => {
       'package7': <FaTrophy />,
       'package8': <FaLockOpen />,
     };
-    
+
     return iconMap[id] || <FaAd />;
   };
-  
+
   // Helper function to generate default features
-  const getDefaultFeaturesForPackage = (id: string, adCount: number): {title: string, included: boolean}[] => {
+  const getDefaultFeaturesForPackage = (id: string, adCount: number): { title: string, included: boolean }[] => {
     const baseFeatures = [
       { title: `${adCount} ads per refresh`, included: true },
       { title: 'Watch ads to earn points', included: true },
       { title: 'Session saving feature', included: true },
     ];
-    
+
     if (id === 'package7') {
       return [
         { title: 'Admin announces winners monthly', included: true },
@@ -123,25 +99,25 @@ const PackagesSection = () => {
         { title: 'Special prizes and announcements', included: true },
       ];
     }
-    
+
     if (['package2', 'package3', 'package4', 'package6'].includes(id)) {
       baseFeatures.push({ title: 'Subscription option available', included: true });
     }
-    
+
     if (['package3', 'package4', 'package6'].includes(id)) {
       baseFeatures.push({ title: 'Higher point earning potential', included: true });
     }
-    
+
     return baseFeatures;
   };
-  
+
   // Function to get default packages if Firebase data isn't available
   const getDefaultPackages = (): Package[] => {
     return [
       {
         id: 'package1',
-        name: 'Basic Package',
-        description: 'Perfect for beginners wanting to earn points regularly',
+        name: 'Package 1 - Daily Watch',
+        description: 'Watch 5 ads refreshed every 24 hours to earn points',
         refreshRate: 'Every 24 hours',
         adCount: 5,
         features: [
@@ -152,13 +128,13 @@ const PackagesSection = () => {
           { title: 'Resume from where you left off', included: true },
           { title: 'Points saved for each video watched', included: true },
         ],
-        color: 'bg-orange-500',
+        color: '#FF5722',
         icon: <FaAd />,
       },
       {
         id: 'package2',
-        name: 'Twice Weekly',
-        description: 'Ideal for users who prefer semi-weekly refreshes',
+        name: 'Package 2 - Weekly Watch',
+        description: 'Watch 9 ads refreshed every Tuesday & Friday or subscribe',
         refreshRate: 'Every Tuesday and Friday',
         adCount: 9,
         features: [
@@ -168,13 +144,13 @@ const PackagesSection = () => {
           { title: 'Session saving feature', included: true },
           { title: 'Resume from where you left off', included: true },
         ],
-        color: 'bg-purple-500',
+        color: '#3F51B5',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package3',
-        name: 'Weekly Premium',
-        description: 'Perfect for weekend ad watchers with more content',
+        name: 'Package 3 - Sunday Special',
+        description: 'Watch 14 ads every Sunday or subscribe to skip ads',
         refreshRate: 'Every Sunday',
         adCount: 14,
         features: [
@@ -183,13 +159,13 @@ const PackagesSection = () => {
           { title: 'Subscription option available', included: true },
           { title: 'Higher point earning potential', included: true },
         ],
-        color: 'bg-indigo-500',
+        color: '#009688',
         icon: <FaClock />,
       },
       {
         id: 'package4',
-        name: 'Bi-Weekly',
-        description: 'Less frequent refreshes with more content per cycle',
+        name: 'Package 4 - Fortnightly Watch',
+        description: 'Watch 19 ads refreshed every 15 days or subscribe',
         refreshRate: 'Every 15 days',
         adCount: 19,
         features: [
@@ -198,13 +174,13 @@ const PackagesSection = () => {
           { title: 'Subscription option available', included: true },
           { title: 'Maximum point earning per refresh', included: true },
         ],
-        color: 'bg-green-500',
+        color: '#E91E63',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package5',
-        name: 'Premium Package',
-        description: 'Our highest volume ad package (coming soon)',
+        name: 'Package 5 - Premium Video',
+        description: 'This package is currently not available it will be available soon',
         refreshRate: 'TBA',
         adCount: 25,
         features: [
@@ -212,15 +188,15 @@ const PackagesSection = () => {
           { title: 'Enhanced rewards', included: true },
           { title: 'Premium features', included: true },
         ],
-        color: 'bg-gray-500',
+        color: '#9C27B0',
         icon: <FaLock />,
         disabled: true,
         buttonText: 'Coming Soon',
       },
       {
         id: 'package6',
-        name: 'Monthly Mega',
-        description: 'Our largest active package with maximum monthly content',
+        name: 'Package 6 - Ultra Rewards',
+        description: 'Complete 33 ads monthly to earn ultra rewards',
         refreshRate: 'Every 4 weeks',
         adCount: 33,
         features: [
@@ -229,13 +205,13 @@ const PackagesSection = () => {
           { title: 'Subscription option available', included: true },
           { title: 'Premium user benefits', included: true },
         ],
-        color: 'bg-amber-500',
+        color: '#009688',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package7',
-        name: 'Monthly Lottery',
-        description: 'Special monthly rewards program for active users',
+        name: 'Package 7 - Elite Level',
+        description: 'Register to access high-reward activities',
         refreshRate: '25th of every month',
         adCount: 0,
         features: [
@@ -244,23 +220,23 @@ const PackagesSection = () => {
           { title: 'Random selection from active users', included: true },
           { title: 'Special prizes and announcements', included: true },
         ],
-        color: 'bg-pink-500',
+        color: '#3F51B5',
         icon: <FaTrophy />,
         special: true,
       },
       {
         id: 'package8',
-        name: 'Advanced Package',
-        description: 'Exclusive content for users who have completed all 6 stages',
+        name: 'Package 8 - VIP Rewards',
+        description: 'VIP exclusive rewards with 6 ads or subscribe',
         refreshRate: 'Unlocked after all stages',
-        adCount: 4,
+        adCount: 6,
         features: [
           { title: '4 exclusive ads', included: true },
           { title: 'Only accessible after completing all 6 stages', included: true },
           { title: 'Premium rewards', included: true },
           { title: 'Special content', included: true },
         ],
-        color: 'bg-cyan-500',
+        color: '#E91E63',
         icon: <FaLockOpen />,
       }
     ];
@@ -319,7 +295,7 @@ const PackagesSection = () => {
   return (
     <section id="packages" className="section bg-gray-50 py-20">
       <div className="container mx-auto px-4">
-        <motion.div 
+        <motion.div
           className="text-center mb-16"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -336,9 +312,9 @@ const PackagesSection = () => {
             Each package offers different refresh rates and numbers of ads to watch.
           </p>
         </motion.div>
-        
+
         {/* Packages grid */}
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
           variants={containerVariants}
           initial="hidden"
@@ -349,13 +325,12 @@ const PackagesSection = () => {
             <motion.div
               key={pkg.id}
               variants={itemVariants}
-              className={`bg-white rounded-xl overflow-hidden shadow-lg border transition-all ${
-                pkg.special ? 'ring-2 ring-orange-500 shadow-xl' : ''
-              } ${pkg.disabled ? 'opacity-75' : ''}`}
-              style={{ display: pkg.disabled ? 'none' : 'block' }}
+              className={`bg-white rounded-xl overflow-hidden shadow-lg border transition-all ${pkg.special ? 'ring-2 ring-orange-500 shadow-xl' : ''
+                } ${pkg.disabled ? 'opacity-75' : ''}`}
+              style={{ display: false ? 'none' : 'block' }}
             >
               {/* Package header */}
-              <div className={`p-4 text-white ${pkg.color}`}>
+              <div className="p-4 text-white" style={{ backgroundColor: pkg.color }}>
                 {pkg.special && (
                   <div className="bg-white/20 inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2">
                     SPECIAL
@@ -373,7 +348,7 @@ const PackagesSection = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Package content */}
               <div className="p-5">
                 <div className="mb-4">
@@ -388,9 +363,9 @@ const PackagesSection = () => {
                     )}
                   </div>
                 </div>
-                
+
                 <p className="text-gray-600 text-sm mb-4">{pkg.description}</p>
-                
+
                 <div className="space-y-2 mb-5">
                   {pkg.features.slice(0, expandedPackage === pkg.id ? undefined : 3).map((feature, idx) => (
                     <div key={idx} className="flex items-start text-sm">
@@ -405,9 +380,9 @@ const PackagesSection = () => {
                     </div>
                   ))}
                 </div>
-                
+
                 {pkg.features.length > 3 && (
-                  <button 
+                  <button
                     onClick={() => togglePackageDetails(pkg.id)}
                     className="text-orange-500 hover:text-orange-600 text-sm font-medium flex items-center mb-5"
                   >
@@ -415,13 +390,12 @@ const PackagesSection = () => {
                     <FaInfoCircle className="ml-1" />
                   </button>
                 )}
-                
-                <button 
-                  className={`w-full py-2 rounded-md text-center font-medium ${
-                    pkg.disabled 
-                      ? 'bg-gray-200 text-gray-500 cursor-not-allowed' 
-                      : 'bg-orange-500 hover:bg-orange-600 text-white'
-                  }`}
+
+                <button
+                  className={`w-full py-2 rounded-md text-center font-medium ${pkg.disabled
+                    ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                    : 'bg-orange-500 hover:bg-orange-600 text-white'
+                    }`}
                   disabled={pkg.disabled}
                 >
                   {pkg.buttonText || 'Download App to Access'}

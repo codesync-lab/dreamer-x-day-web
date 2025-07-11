@@ -19,17 +19,18 @@ import {
   TableRow,
   TextField,
   Typography,
-  
   IconButton,
-  Tooltip
+  Tooltip,
+  Card,
+  CardContent,
+  useMediaQuery,
 } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
-
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import AddIcon from "@mui/icons-material/Add";
-
+import DeleteIcon from "@mui/icons-material/Delete";
 import {
   ColumnDef,
   createColumnHelper,
@@ -37,14 +38,11 @@ import {
   useReactTable,
   flexRender,
 } from "@tanstack/react-table";
-
 import { insertCollection } from "@/app/firebase/insertCollection";
 import { getAllAnnoucements } from "@/app/firebase/getAnnoucementCollections";
 import { deleteDocument } from "@/app/firebase/deleteDoc";
 import COLORS from "@/app/helpers/constants";
-import { set } from "react-hook-form";
 
-// Document type
 type Document = {
   docId: string;
   title: string;
@@ -52,17 +50,18 @@ type Document = {
   date: Date;
 };
 
-// Initial form state
 const initialState = {
   title: "",
   announcement: "",
   date: null as Date | null,
 };
 
-// Column helper
 const columnHelper = createColumnHelper<Document>();
 
 const AnnouncementsForm: React.FC = () => {
+  const isSmallScreen = useMediaQuery('(max-width:600px)');
+  const isMediumScreen = useMediaQuery('(max-width:900px)');
+
   const [columns, setColumns] = useState<ColumnDef<Document>[]>([]);
   const [data, setData] = useState<Document[]>([]);
   const [form, setForm] = useState(initialState);
@@ -72,9 +71,10 @@ const AnnouncementsForm: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-    const handleRefresh = () => {
-      setRefreshKey(prev => prev + 1);
-    };
+
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1);
+  };
 
   const handleOpenDialog = () => setOpenDialog(true);
   const handleCloseDialog = () => {
@@ -94,42 +94,66 @@ const AnnouncementsForm: React.FC = () => {
     }
   };
 
-  const initializedColumns: ColumnDef<Document, any>[] = [
-    columnHelper.accessor("title", {
-      header: "Title",
-      cell: (info) => <strong>{info.getValue()}</strong>,
-    }),
-    columnHelper.accessor("announcement", {
-      header: "Announcement",
-    }),
-    columnHelper.accessor("date", {
-      header: "Date",
-      cell: (info) =>
-        new Date(info.getValue()).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
+  useEffect(() => {
+    const initializeColumns = () => {
+      const baseColumns: ColumnDef<Document, any>[] = [
+        columnHelper.accessor("title", {
+          header: "Title",
+          cell: (info) => (
+            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+              {info.getValue()}
+            </Typography>
+          ),
+          size: isSmallScreen ? 120 : 150,
         }),
-    }),
-    {
-      id: "delete",
-      header: "Actions",
-      cell: ({ row }) => (
-        <button
-          style={{
-            color: "white",
-            backgroundColor: "red",
-            padding: "4px 8px",
-            border: "none",
-            borderRadius: "4px",
-          }}
-          onClick={() => handleDelete(row.original)}
-        >
-          Delete
-        </button>
-      ),
-    },
-  ];
+        columnHelper.accessor("announcement", {
+          header: "Announcement",
+          cell: (info) => (
+            <Tooltip title={info.getValue()}>
+              <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 200 }}>
+                {info.getValue()}
+              </Typography>
+            </Tooltip>
+          ),
+          size: isSmallScreen ? 150 : 200,
+        }),
+        columnHelper.accessor("date", {
+          header: "Date",
+          cell: (info) =>
+            new Date(info.getValue()).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            }),
+          size: isSmallScreen ? 100 : 120,
+        }),
+        {
+          id: "delete",
+          header: "Actions",
+          cell: ({ row }) => (
+            <IconButton
+              onClick={() => handleDelete(row.original)}
+              color="error"
+              size="small"
+            >
+              <DeleteIcon fontSize={isSmallScreen ? "small" : "medium"} />
+            </IconButton>
+          ),
+          size: 80,
+        },
+      ];
+
+      if (isMediumScreen) {
+        return baseColumns.filter(col =>
+          col.id !== "announcement"
+        );
+      }
+
+      return baseColumns;
+    };
+
+    setColumns(initializeColumns());
+  }, [isSmallScreen, isMediumScreen, refreshKey]);
 
   const fetchSupportData = async () => {
     setLoading(true);
@@ -144,7 +168,6 @@ const AnnouncementsForm: React.FC = () => {
   };
 
   useEffect(() => {
-    setColumns(initializedColumns);
     fetchSupportData();
   }, [refreshKey]);
 
@@ -205,20 +228,15 @@ const AnnouncementsForm: React.FC = () => {
   });
 
   return (
-    <Paper sx={{ width: '100%', overflow: 'hidden' }}>
+    <Box component={isSmallScreen ? "div" : Paper} sx={{ width: "100%", overflow: "hidden", p: isSmallScreen ? 1 : 3 }}>
       {loading ? (
-        <Box
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-          minHeight="300px"
-        >
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight={300}>
           <CircularProgress />
         </Box>
       ) : (
-        <Box sx={{ p: 3, height: "auto" }}>
-          {/* FAB Button */}
-           <Box display="flex" justifyContent="flex-end" mb={2} gap={2}>
+        <Box sx={{ height: "auto" }}>
+          {/* Action Buttons */}
+          <Box display="flex" justifyContent="flex-end" mb={2} gap={2}>
             <Fab color="primary" aria-label="add" onClick={handleOpenDialog}>
               <AddIcon />
             </Fab>
@@ -240,7 +258,7 @@ const AnnouncementsForm: React.FC = () => {
                 {loading ? (
                   <CircularProgress size={24} sx={{ color: "white" }} />
                 ) : (
-                  <RefreshIcon sx={{width:40}} />
+                  <RefreshIcon sx={{ width: 40 }} />
                 )}
               </IconButton>
             </Tooltip>
@@ -248,28 +266,83 @@ const AnnouncementsForm: React.FC = () => {
 
           {/* Alert Notification */}
           {alert && (
-            <Alert
-              severity={alert.type}
-              sx={{ mb: 2 }}
-              onClose={() => setAlert(null)}
-            >
+            <Alert severity={alert.type} sx={{ mb: 2 }} onClose={() => setAlert(null)}>
               {alert.message}
             </Alert>
           )}
 
-          {/* Table */}
-          <TableContainer>
-            {loading ? (
-              <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
-                <CircularProgress />
-              </Box>
-            ) : (
+          {isSmallScreen ? (
+            <Box
+              sx={{
+                overflowX: "auto",
+                height: "80vh",
+                width: "100%",
+                bgcolor: "background.paper",
+                '&::-webkit-scrollbar-thumb': {
+                  backgroundColor: 'transparent',
+                  borderRadius: '5px',
+                },
+              }}
+            >
+              <Stack spacing={2}>
+                {data.map((row) => (
+                  <Card key={row.docId} sx={{
+                    width: '100%',
+                    borderRadius: 2,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                  }}>
+                    <CardContent sx={{ p: 2 }}>
+                      <Box display="flex" justifyContent="space-between" alignItems="center">
+                        <Typography variant="subtitle1" fontWeight="bold">
+                          {row.title}
+                        </Typography>
+                        <IconButton
+                          onClick={() => handleDelete(row)}
+                          color="error"
+                          size="small"
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
+
+                      <Box mt={1} display="flex" justifyContent="space-between">
+                        <Typography variant="body2">
+                          {new Date(row.date).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </Typography>
+                      </Box>
+
+                      <Typography variant="body2" mt={1}>
+                        {row.announcement}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                ))}
+              </Stack>
+            </Box>
+          ) : (
+            <TableContainer sx={{
+              maxHeight: 'calc(100vh - 200px)',
+              overflow: 'auto',
+              '&::-webkit-scrollbar': {
+                height: '8px',
+                width: '8px',
+              },
+            }}>
               <MUITable>
                 <TableHead>
                   {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow key={headerGroup.id}>
                       {headerGroup.headers.map((header) => (
-                        <TableCell key={header.id}>
+                        <TableCell
+                          key={header.id}
+                          sx={{
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                         </TableCell>
                       ))}
@@ -280,7 +353,15 @@ const AnnouncementsForm: React.FC = () => {
                   {table.getRowModel().rows.map((row) => (
                     <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
+                        <TableCell
+                          key={cell.id}
+                          sx={{
+                            py: isMediumScreen ? 1 : 2,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
@@ -288,11 +369,17 @@ const AnnouncementsForm: React.FC = () => {
                   ))}
                 </TableBody>
               </MUITable>
-            )}
-          </TableContainer>
+            </TableContainer>
+          )}
 
           {/* Form Dialog */}
-          <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
+          <Dialog
+            open={openDialog}
+            onClose={handleCloseDialog}
+            maxWidth="sm"
+            fullWidth
+            fullScreen={isSmallScreen}
+          >
             <DialogTitle>Create Announcement</DialogTitle>
             <DialogContent>
               <Box component="form" noValidate>
@@ -306,6 +393,27 @@ const AnnouncementsForm: React.FC = () => {
                     helperText={errors.title}
                     fullWidth
                     required
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'gray',
+                          borderWidth: 1,
+                        },
+                        '&:hover fieldset': {
+                          borderColor: 'blue',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: 'blue',
+                          borderWidth: 2,
+                          boxShadow: 'none',
+                        },
+                        '& input': {
+                          boxShadow: 'none !important',
+                          border: 'none !important',
+                        },
+                      },
+                    }}
+                    size={isSmallScreen ? "small" : "medium"}
                   />
                   <TextField
                     label="Announcement"
@@ -318,6 +426,27 @@ const AnnouncementsForm: React.FC = () => {
                     multiline
                     minRows={4}
                     required
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'gray',
+                          borderWidth: 1,
+                        },
+                        '&:hover fieldset': {
+                          borderColor: 'blue',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: 'blue',
+                          borderWidth: 2,
+                          boxShadow: 'none',
+                        },
+                        '& input': {
+                          boxShadow: 'none !important',
+                          border: 'none !important',
+                        },
+                      },
+                    }}
+                    size={isSmallScreen ? "small" : "medium"}
                   />
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
@@ -331,6 +460,7 @@ const AnnouncementsForm: React.FC = () => {
                           helperText: errors.date,
                           fullWidth: true,
                           required: true,
+                          size: isSmallScreen ? "small" : "medium",
                         },
                       }}
                     />
@@ -339,7 +469,12 @@ const AnnouncementsForm: React.FC = () => {
               </Box>
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button onClick={handleCloseDialog}>Cancel</Button>
+              <Button
+                onClick={handleCloseDialog}
+                size={isSmallScreen ? "small" : "medium"}
+              >
+                Cancel
+              </Button>
               <Button
                 onClick={handleSubmit}
                 variant="contained"
@@ -352,14 +487,19 @@ const AnnouncementsForm: React.FC = () => {
                   py: 1,
                 }}
                 disabled={isSubmitting}
+                size={isSmallScreen ? "small" : "medium"}
               >
-                {isSubmitting ? <CircularProgress size={20} sx={{ color: "white" }} /> : "Submit"}
+                {isSubmitting ? (
+                  <CircularProgress size={20} sx={{ color: "white" }} />
+                ) : (
+                  "Submit"
+                )}
               </Button>
             </DialogActions>
           </Dialog>
         </Box>
       )}
-    </Paper>
+    </Box>
   );
 };
 

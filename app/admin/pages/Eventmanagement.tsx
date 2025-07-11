@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef, ChangeEvent } from "react";
 import { storage } from "@/app/firebase/firebase";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import {
   Alert,
   Box,
-  Tooltip,
   Button,
   CircularProgress,
   Dialog,
@@ -18,20 +16,26 @@ import {
   Table as MUITable,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TextField,
   Avatar,
   IconButton,
+  Tooltip,
+  Typography,
+  Card,
+  CardContent,
+  TableContainer,
+  useMediaQuery,
 } from "@mui/material";
-
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import AddIcon from "@mui/icons-material/Add";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
-
+import DeleteIcon from "@mui/icons-material/Delete";
+import { deleteDocument } from "@/app/firebase/deleteDoc";
 import {
   ColumnDef,
   createColumnHelper,
@@ -39,10 +43,9 @@ import {
   useReactTable,
   flexRender,
 } from "@tanstack/react-table";
-
 import { insertCollection } from "@/app/firebase/insertCollection";
 import { getAllEvents } from "@/app/firebase/getAllEvents";
-import { deleteDocument } from "@/app/firebase/deleteDoc";
+
 import COLORS from "@/app/helpers/constants";
 
 type Document = {
@@ -57,49 +60,63 @@ type Document = {
 
 const initialState = {
   title: "",
-  subtitle: "",
+  subTitle: "",
   description: "",
   location: "",
+  imageUrl: "",
   date: null as Date | null,
 };
 
 const columnHelper = createColumnHelper<Document>();
 
 const EventManagement: React.FC = () => {
+  const isSmallScreen = useMediaQuery('(max-width:600px)');
+  const isMediumScreen = useMediaQuery('(max-width:900px)');
+
   const [columns, setColumns] = useState<ColumnDef<Document>[]>([]);
   const [data, setData] = useState<Document[]>([]);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [form, setForm] = useState(initialState);
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const [errors, setErrors] = useState({ 
-    title: "", 
-    subtitle: "", 
-    date: "", 
-    location: "", 
-    description: "" 
+  const [errors, setErrors] = useState({
+    title: "",
+    subTitle: "",
+    date: "",
+    location: "",
+    description: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [image, setImage] = useState<File | null>(null);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleOpenDialog = () => setOpenDialog(true);
-  
-  const handleRefresh = () => {
-    setRefreshKey(prev => prev + 1);
-  };
-
   const handleCloseDialog = () => {
     setForm(initialState);
-    setErrors({ title: "", subtitle: "", date: "", location: "", description: "" });
+    setErrors({
+      title: "",
+      subTitle: "",
+      date: "",
+      location: "",
+      description: "",
+    });
     setAvatarPreview(null);
-    setImage(null);
-    setUploadProgress(0);
     setOpenDialog(false);
     setIsSubmitting(false);
+  };
+
+  const handleRefresh = async () => {
+    setLoading(true);
+    try {
+      await fetchSupportData();
+      setAlert({ type: "success", message: "Data refreshed successfully!" });
+    } catch (error) {
+      setAlert({ type: "error", message: "Failed to refresh data" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDelete = async (doc: Document) => {
@@ -113,60 +130,133 @@ const EventManagement: React.FC = () => {
     }
   };
 
-  const initializedColumns: ColumnDef<Document, any>[] = [
-    columnHelper.accessor("title", {
-      header: "Title",
-      cell: (info) => <strong>{info.getValue()}</strong>,
-    }),
-    columnHelper.accessor("subTitle", {
-      header: "Sub-Title",
-    }),
-    columnHelper.accessor("location", {
-      header: "Location",
-    }),
-    columnHelper.accessor("description", {
-      header: "Description",
-    }),
-    columnHelper.accessor("date", {
-      header: "Date",
-      cell: (info) =>
-        new Date(info.getValue()).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
+  useEffect(() => {
+    const initializeColumns = () => {
+      const baseColumns: ColumnDef<Document, any>[] = [
+        columnHelper.accessor("docId", {
+          header: "Event ID",
+          cell: (info) => {
+            const uid = info.getValue();
+            return typeof uid === 'string' || typeof uid === 'number'
+              ? String(uid).substring(0, 6)
+              : '';
+          },
+          size: isSmallScreen ? 80 : 100,
         }),
-    }),
-    {
-      id: "delete",
-      header: "Actions",
-      cell: ({ row }) => (
-        <Button
-          variant="contained"
-          color="error"
-          size="small"
-          onClick={() => handleDelete(row.original)}
-        >
-          Delete
-        </Button>
-      ),
-    },
-  ];
+        columnHelper.accessor("imageUrl", {
+          header: "Image",
+          cell: (info) => (
+            <Box
+              sx={{
+                width: isSmallScreen ? 40 : 50,
+                height: isSmallScreen ? 40 : 50,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <Avatar
+                src={info.getValue()}
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover'
+                }}
+              />
+            </Box>
+          ),
+          size: isSmallScreen ? 60 : 80,
+        }),
+        columnHelper.accessor("title", {
+          header: "Title",
+          cell: (info) => (
+            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+              {info.getValue()}
+            </Typography>
+          ),
+          size: isSmallScreen ? 120 : 150,
+        }),
+        columnHelper.accessor("subTitle", {
+          header: "Sub Title",
+          cell: (info) => (
+            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+              {info.getValue()}
+            </Typography>
+          ),
+          size: isSmallScreen ? 120 : 150,
+        }),
+        columnHelper.accessor("location", {
+          header: "Location",
+          cell: (info) => (
+            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+              {info.getValue()}
+            </Typography>
+          ),
+          size: isSmallScreen ? 120 : 150,
+        }),
+        columnHelper.accessor("description", {
+          header: "Description",
+          cell: (info) => (
+            <Tooltip title={info.getValue()}>
+              <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 200 }}>
+                {info.getValue()}
+              </Typography>
+            </Tooltip>
+          ),
+          size: isSmallScreen ? 150 : 200,
+        }),
+        columnHelper.accessor("date", {
+          header: "Date",
+          cell: (info) =>
+            new Date(info.getValue()).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            }),
+          size: isSmallScreen ? 100 : 120,
+        }),
+        {
+          id: "delete",
+          header: "Actions",
+          cell: ({ row }) => (
+            <IconButton
+              onClick={() => handleDelete(row.original)}
+              color="error"
+              size="small"
+            >
+              <DeleteIcon fontSize={isSmallScreen ? "small" : "medium"} />
+            </IconButton>
+          ),
+          size: 80,
+        },
+      ];
+
+      if (isMediumScreen) {
+        return baseColumns.filter(col =>
+          col.id !== "docId" &&
+          col.id !== "description"
+        );
+      }
+
+      return baseColumns;
+    };
+
+    setColumns(initializeColumns());
+  }, [isSmallScreen, isMediumScreen, refreshKey]);
 
   const fetchSupportData = async () => {
-    setLoading(true);
     try {
       const result = await getAllEvents();
       setData(result);
     } catch (error) {
       console.error("Error fetching data:", error);
-      setAlert({ type: "error", message: "Failed to fetch events" });
+      setAlert({ type: "error", message: "Failed to fetch data" });
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    setColumns(initializedColumns);
     fetchSupportData();
   }, [refreshKey]);
 
@@ -194,14 +284,20 @@ const EventManagement: React.FC = () => {
 
   const validate = () => {
     let valid = true;
-    let newErrors = { title: "", subtitle: "", date: "", location: "", description: "" };
+    let newErrors = {
+      title: "",
+      subTitle: "",
+      date: "",
+      location: "",
+      description: "",
+    };
 
     if (!form.title.trim()) {
       newErrors.title = "Title is required";
       valid = false;
     }
-    if (!form.subtitle.trim()) {
-      newErrors.subtitle = "Sub-Title is required";
+    if (!form.subTitle.trim()) {
+      newErrors.subTitle = "Sub Title is required";
       valid = false;
     }
     if (!form.description.trim()) {
@@ -231,21 +327,15 @@ const EventManagement: React.FC = () => {
     let imageUrl = "";
 
     try {
-      // Upload image if selected
       if (image) {
         const path = `event-images/${Date.now()}-${image.name}`;
         const storageRef = ref(storage, path);
-        
         const uploadTask = uploadBytesResumable(storageRef, image);
-        
-        // Wait for upload to complete
+
         await new Promise<void>((resolve, reject) => {
           uploadTask.on(
             "state_changed",
-            (snapshot) => {
-              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-              setUploadProgress(progress);
-            },
+            null,
             (error) => {
               console.error("Upload error:", error);
               setAlert({ type: "error", message: "Image upload failed" });
@@ -259,10 +349,9 @@ const EventManagement: React.FC = () => {
         });
       }
 
-      // Save event data
       const result = await insertCollection("EventManagement", {
         title: form.title,
-        subTitle: form.subtitle,
+        subTitle: form.subTitle,
         description: form.description,
         location: form.location,
         imageUrl: imageUrl,
@@ -278,10 +367,9 @@ const EventManagement: React.FC = () => {
       }
     } catch (error) {
       console.error("Error:", error);
-      setAlert({ type: "error", message: "An error occurred while saving the event" });
+      setAlert({ type: "error", message: "An error occurred while saving the event." });
     } finally {
       setIsSubmitting(false);
-      setUploadProgress(0);
     }
   };
 
@@ -292,16 +380,15 @@ const EventManagement: React.FC = () => {
   });
 
   return (
-    <Paper sx={{ width: "100%", overflow: "hidden" }}>
+    <Box component={isSmallScreen ? "div" : Paper} sx={{ height: isSmallScreen ? "auto" : "auto", width: "100%", overflow: "hidden", p: isSmallScreen ? 1 : 3 }}>
       {loading ? (
         <Box display="flex" justifyContent="center" alignItems="center" minHeight="300px">
           <CircularProgress />
         </Box>
       ) : (
-        <Box sx={{ p: 3, height: "auto" }}>
+        <Box sx={{ height: "auto" }}>
           {/* Action Buttons */}
-          
- <Box display="flex" justifyContent="flex-end" mb={2} gap={2}>
+          <Box display="flex" justifyContent="flex-end" mb={2} gap={2}>
             <Fab color="primary" aria-label="add" onClick={handleOpenDialog}>
               <AddIcon />
             </Fab>
@@ -328,6 +415,7 @@ const EventManagement: React.FC = () => {
               </IconButton>
             </Tooltip>
           </Box>
+
           {/* Alert Notification */}
           {alert && (
             <Alert severity={alert.type} sx={{ mb: 2 }} onClose={() => setAlert(null)}>
@@ -335,45 +423,152 @@ const EventManagement: React.FC = () => {
             </Alert>
           )}
 
-          {/* Table */}
-          <TableContainer>
-            <MUITable>
-              <TableHead>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <TableCell key={header.id}>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
+          {isSmallScreen ? (
+            <Box
+              sx={{
+                overflowX: "auto",
+                height: "80vh",
+                width: "100%",
+                '&::-webkit-scrollbar-thumb': {
+                  backgroundColor: 'transparent',
+                  borderRadius: '0px',
+                },
+              }}
+            >
+              <Stack spacing={2}>
+                {data.map((row) => (
+                  <Card
+                    key={row.docId}
+                    sx={{
+                      width: '100%',
+                      height: '100%',
+                      minWidth:"300px",
+                      borderRadius: 2,
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                    }}
+                  >
+                    <CardContent sx={{ p: 2 }}>
+                      {/* Top section: Avatar + Title + Delete */}
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                        <Box display="flex" alignItems="center">
+                          <Avatar
+                            src={row.imageUrl}
+                            sx={{ width: 90, height: 90, mr: 2 }}
+                          />
+                          <Box>
+                            <Typography variant="subtitle1" fontWeight="bold">
+                              {row.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {row.subTitle}
+                            </Typography>
+                          </Box>
+                        </Box>
+
+                        <IconButton onClick={() => handleDelete(row)} color="error" size="small">
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
+
+                      {/* Date & Location */}
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                        <Typography variant="body2">
+                          {new Date(row.date).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {row.location}
+                        </Typography>
+                      </Box>
+
+                      {/* Event ID */}
+                      <Box mb={1}>
+                        <Typography variant="body2" gutterBottom>
+                          {"Event ID: " + (row.docId ? String(row.docId).substring(0, 6) : "")}
+                        </Typography>
+                      </Box>
+
+                      {/* Description */}
+                      <Typography
+                        variant="body2"
+                        sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'break-word' }}
+                      >
+                        {row.description}
+                      </Typography>
+                    </CardContent>
+                  </Card>
                 ))}
-              </TableHead>
-              <TableBody>
-                {table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} hover>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </MUITable>
-          </TableContainer>
+              </Stack>
+            </Box>
+          ) : (
+            <TableContainer sx={{
+              maxHeight: 'calc(100vh - 200px)',
+              overflow: 'auto',
+              '&::-webkit-scrollbar': {
+                height: '8px',
+                width: '8px',
+              },
+            }}>
+              <MUITable>
+                <TableHead>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <TableCell
+                          key={header.id}
+                          sx={{
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableHead>
+                <TableBody>
+                  {table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.id}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                          key={cell.id}
+                          sx={{
+                            py: isMediumScreen ? 1 : 2,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </MUITable>
+            </TableContainer>
+          )}
 
           {/* Form Dialog */}
-          <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
-            <DialogTitle>Create New Event</DialogTitle>
+          <Dialog
+            open={openDialog}
+            onClose={handleCloseDialog}
+            maxWidth="sm"
+            fullWidth
+            fullScreen={isSmallScreen}
+          >
+            <DialogTitle>Event Form</DialogTitle>
             <DialogContent>
-              <Box component="form" noValidate onSubmit={handleSubmit}>
+              <Box component="form" noValidate>
                 <Stack spacing={3} mt={1}>
-                  {/* Image Upload */}
-                   <Box display="flex" justifyContent="center">
+                  {/* Avatar Upload */}
+                  <Box display="flex" justifyContent="center">
                     <input
                       type="file"
-                                accept=".jpg, .jpeg, .png, .gif, .webp,.bmp,.svg"
+                      accept=".jpg, .jpeg, .png, .gif, .webp,.bmp,.svg"
                       style={{ display: "none" }}
                       ref={fileInputRef}
                       onChange={handleAvatarChange}
@@ -381,16 +576,16 @@ const EventManagement: React.FC = () => {
                     <Box position="relative" display="inline-block">
                       <Box
                         sx={{
-                          width: 350,
-                          height: 250,
+                          width: isSmallScreen ? 200 : 350,
+                          height: isSmallScreen ? 150 : 250,
                           borderRadius: 3,
                           overflow: 'hidden',
                           backgroundColor: '#eee',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          border: '2px dotted #ccc',  // changed border to dotted
-                          position: 'relative',       // ensure IconButton can be absolutely positioned inside
+                          border: '2px dotted #ccc',
+                          position: 'relative',
                         }}
                       >
                         {avatarPreview ? (
@@ -407,13 +602,13 @@ const EventManagement: React.FC = () => {
                         ) : (
                           <span></span>
                         )}
-                  
+
                         <IconButton
                           onClick={() => fileInputRef.current?.click()}
                           sx={{
                             position: "absolute",
-                            top: "50%",               // center vertically
-                            left: "50%",              // center horizontally
+                            top: "50%",
+                            left: "50%",
                             transform: "translate(-50%, -50%)",
                             backgroundColor: "white",
                             border: "1px solid #ccc",
@@ -426,9 +621,8 @@ const EventManagement: React.FC = () => {
                         </IconButton>
                       </Box>
                     </Box>
-                                      </Box>
+                  </Box>
 
-                  {/* Form Fields */}
                   <TextField
                     label="Title"
                     name="title"
@@ -437,59 +631,60 @@ const EventManagement: React.FC = () => {
                     error={!!errors.title}
                     helperText={errors.title}
                     fullWidth
-                      sx={{
-                          '& .MuiOutlinedInput-root': {
-                            '& fieldset': {
-                              borderColor: 'gray',
-                              borderWidth: 1,
-                            },
-                            '&:hover fieldset': {
-                              borderColor: 'blue',
-                            },
-                            '&.Mui-focused fieldset': {
-                              borderColor: 'blue',
-                              borderWidth: 2,
-                              boxShadow: 'none',
-                            },
-                            '& input': {
-                              boxShadow: 'none !important',
-                              border: 'none !important',
-                            },
-                          },
-                        }}
                     required
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'gray',
+                          borderWidth: 1,
+                        },
+                        '&:hover fieldset': {
+                          borderColor: 'blue',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: 'blue',
+                          borderWidth: 2,
+                          boxShadow: 'none',
+                        },
+                        '& input': {
+                          boxShadow: 'none !important',
+                          border: 'none !important',
+                        },
+                      },
+                    }}
+                    size={isSmallScreen ? "small" : "medium"}
                   />
 
                   <TextField
-                    label="Sub-Title"
-                    name="subtitle"
-                    value={form.subtitle}
+                    label="Sub Title"
+                    name="subTitle"
+                    value={form.subTitle}
                     onChange={handleChange}
-                    error={!!errors.subtitle}
-                    helperText={errors.subtitle}
+                    error={!!errors.subTitle}
+                    helperText={errors.subTitle}
                     fullWidth
-
-                     sx={{
-                          '& .MuiOutlinedInput-root': {
-                            '& fieldset': {
-                              borderColor: 'gray',
-                              borderWidth: 1,
-                            },
-                            '&:hover fieldset': {
-                              borderColor: 'blue',
-                            },
-                            '&.Mui-focused fieldset': {
-                              borderColor: 'blue',
-                              borderWidth: 2,
-                              boxShadow: 'none',
-                            },
-                            '& input': {
-                              boxShadow: 'none !important',
-                              border: 'none !important',
-                            },
-                          },
-                        }}
                     required
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'gray',
+                          borderWidth: 1,
+                        },
+                        '&:hover fieldset': {
+                          borderColor: 'blue',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: 'blue',
+                          borderWidth: 2,
+                          boxShadow: 'none',
+                        },
+                        '& input': {
+                          boxShadow: 'none !important',
+                          border: 'none !important',
+                        },
+                      },
+                    }}
+                    size={isSmallScreen ? "small" : "medium"}
                   />
 
                   <TextField
@@ -499,41 +694,44 @@ const EventManagement: React.FC = () => {
                     onChange={handleChange}
                     error={!!errors.location}
                     helperText={errors.location}
-                      sx={{
-                          '& .MuiOutlinedInput-root': {
-                            '& fieldset': {
-                              borderColor: 'gray',
-                              borderWidth: 1,
-                            },
-                            '&:hover fieldset': {
-                              borderColor: 'blue',
-                            },
-                            '&.Mui-focused fieldset': {
-                              borderColor: 'blue',
-                              borderWidth: 2,
-                              boxShadow: 'none',
-                            },
-                            '& input': {
-                              boxShadow: 'none !important',
-                              border: 'none !important',
-                            },
-                          },
-                        }}
                     fullWidth
                     required
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: 'gray',
+                          borderWidth: 1,
+                        },
+                        '&:hover fieldset': {
+                          borderColor: 'blue',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: 'blue',
+                          borderWidth: 2,
+                          boxShadow: 'none',
+                        },
+                        '& input': {
+                          boxShadow: 'none !important',
+                          border: 'none !important',
+                        },
+                      },
+                    }}
+                    size={isSmallScreen ? "small" : "medium"}
                   />
 
                   <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                      label="Event Date"
+                      label="Date"
                       value={form.date}
                       onChange={handleDateChange}
                       slotProps={{
                         textField: {
-                          fullWidth: true,
-                          required: true,
+                          name: "date",
                           error: !!errors.date,
                           helperText: errors.date,
+                          fullWidth: true,
+                          required: true,
+                          size: isSmallScreen ? "small" : "medium",
                         },
                       }}
                     />
@@ -547,57 +745,46 @@ const EventManagement: React.FC = () => {
                     error={!!errors.description}
                     helperText={errors.description}
                     fullWidth
+                    minRows={4}
                     multiline
-                    rows={4}
-                      sx={{
-                          '& .MuiOutlinedInput-root': {
-                            '& fieldset': {
-                              borderColor: 'gray',
-                              borderWidth: 1,
-                            },
-                            '&:hover fieldset': {
-                              borderColor: 'blue',
-                            },
-                            '&.Mui-focused fieldset': {
-                              borderColor: 'blue',
-                              borderWidth: 2,
-                              boxShadow: 'none',
-                            },
-                            '& input': {
-                              boxShadow: 'none !important',
-                              border: 'none !important',
-                            },
-                          },
-                        }}
                     required
+                    size={isSmallScreen ? "small" : "medium"}
                   />
                 </Stack>
               </Box>
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button onClick={handleCloseDialog}>Cancel</Button>
+              <Button
+                onClick={handleCloseDialog}
+                size={isSmallScreen ? "small" : "medium"}
+              >
+                Cancel
+              </Button>
               <Button
                 onClick={handleSubmit}
                 variant="contained"
                 sx={{
                   backgroundColor: COLORS.deepOrange,
-                  "&:hover": {
-                    backgroundColor: COLORS.deepOrange,
-                  },
+                  borderRadius: 2,
+                  fontWeight: 600,
+                  letterSpacing: 1,
+                  px: 4,
+                  py: 1,
                 }}
                 disabled={isSubmitting}
+                size={isSmallScreen ? "small" : "medium"}
               >
                 {isSubmitting ? (
-                  <CircularProgress size={24} sx={{ color: "white" }} />
+                  <CircularProgress size={20} sx={{ color: "white" }} />
                 ) : (
-                  "Create Event"
+                  "Submit"
                 )}
               </Button>
             </DialogActions>
           </Dialog>
         </Box>
       )}
-    </Paper>
+    </Box>
   );
 };
 
