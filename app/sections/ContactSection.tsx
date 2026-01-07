@@ -210,7 +210,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Email Address</h4>
-                    <p className="text-gray-600">info@dreamerx.com</p>
+                    <p className="text-gray-600">Dreamerxday@gmail.com</p>
                     <p className="text-gray-600">support@dreamerx.com</p>
                   </div>
                 </div>

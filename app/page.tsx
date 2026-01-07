@@ -15,6 +15,7 @@ import TestimonialsSection from './sections/TestimonialsSection';
 import AnnouncementsSection from './sections/AnnouncementsSection';
 import ScrollToTop from './components/ScrollToTop';
 import Admin from './admin/page';
+import BlogSection from './sections/BlogSection';
 
 export default function Home() {
   return (
@@ -38,6 +39,7 @@ export default function Home() {
 <SponsorsSection />
 <FAQSection />
 <DownloadSection />
+<BlogSection />
 <ContactSection />
 <Footer />
 <ScrollToTop />

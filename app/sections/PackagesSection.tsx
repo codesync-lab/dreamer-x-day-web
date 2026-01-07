@@ -112,81 +112,78 @@ const PackagesSection = () => {
   };
 
   // Function to get default packages if Firebase data isn't available
-  const getDefaultPackages = (): Package[] => {
+  const getDefaultPackages = (): any[] => {
     return [
       {
         id: 'package1',
-        name: 'Package 1 - Daily Watch',
-        description: 'Watch 5 ads refreshed every 24 hours to earn points',
+        name: 'Package 1 - Lottery',
+        description: 'Watch 9 ads, refreshed every 2 cycles within a month.',
         refreshRate: 'Every 24 hours',
-        adCount: 5,
+        adCount: 9,
         features: [
-          { title: '5 ads refreshed daily', included: true },
+          { title: '9 ads refreshed every 2 cycles within a month', included: true },
           { title: 'Watch ads to earn points', included: true },
-          { title: 'Session saving feature', included: true },
-          { title: 'Track progress automatically', included: true },
-          { title: 'Resume from where you left off', included: true },
-          { title: 'Points saved for each video watched', included: true },
+           { title: 'Amount Rs 1', included: true },
         ],
         color: '#FF5722',
         icon: <FaAd />,
       },
       {
         id: 'package2',
-        name: 'Package 2 - Weekly Watch',
-        description: 'Watch 9 ads refreshed every Tuesday & Friday or subscribe',
+        name: 'Package 2 - DAILY',
+        description: 'Watch 15 ads, refreshed every 30 cycles within a month.',
         refreshRate: 'Every Tuesday and Friday',
-        adCount: 9,
+        adCount: 15,
         features: [
-          { title: '9 ads refreshed twice a week', included: true },
+          { title: '15 ads refreshed every 30 cycles within a month', included: true },
           { title: 'Watch ads to earn points', included: true },
-          { title: 'Subscription option to bypass ads', included: true },
-          { title: 'Session saving feature', included: true },
-          { title: 'Resume from where you left off', included: true },
+     
+           { title: 'Amount Rs 11', included: true },
         ],
         color: '#3F51B5',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package3',
-        name: 'Package 3 - Sunday Special',
-        description: 'Watch 14 ads every Sunday or subscribe to skip ads',
+        name: 'Package 3 - FORTNIGHLY',
+        description: '25 ads refreshed every 2 cycles within a month',
         refreshRate: 'Every Sunday',
-        adCount: 14,
+        adCount: 25,
         features: [
-          { title: '14 ads refreshed weekly', included: true },
+          { title: '14 ads refreshed every 2 cycles within a month', included: true },
           { title: 'Watch ads to earn points', included: true },
-          { title: 'Subscription option available', included: true },
-          { title: 'Higher point earning potential', included: true },
+       
+            { title: 'Amount Rs 111', included: true },
         ],
         color: '#009688',
         icon: <FaClock />,
       },
       {
         id: 'package4',
-        name: 'Package 4 - Fortnightly Watch',
-        description: 'Watch 19 ads refreshed every 15 days or subscribe',
+        name: 'Package 4 - PREMIUM',
+        description: 'Watch 37 ads refreshed every 8 cycles within a month',
         refreshRate: 'Every 15 days',
-        adCount: 19,
+        adCount: 37,
         features: [
-          { title: '19 ads refreshed every 15 days', included: true },
+          { title: '37 ads refreshed every 8 cycles within a month', included: true },
           { title: 'Watch ads to earn points', included: true },
-          { title: 'Subscription option available', included: true },
-          { title: 'Maximum point earning per refresh', included: true },
+         
+          { title: 'Amount Rs 511', included: true },
         ],
         color: '#E91E63',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package5',
-        name: 'Package 5 - Premium Video',
+        name: 'Package 5 - MYSTERY BOX',
         description: 'This package is currently not available it will be available soon',
         refreshRate: 'TBA',
-        adCount: 25,
+        adCount: "Subscribe",
         features: [
-          { title: '25 ads per refresh', included: true },
+          { title: 'Only Subscribe ads per refresh', included: true },
           { title: 'Enhanced rewards', included: true },
-          { title: 'Premium features', included: true },
+      
+          { title: 'Amount Rs 711', included: true },
         ],
         color: '#9C27B0',
         icon: <FaLock />,
@@ -195,50 +192,36 @@ const PackagesSection = () => {
       },
       {
         id: 'package6',
-        name: 'Package 6 - Ultra Rewards',
-        description: 'Complete 33 ads monthly to earn ultra rewards',
+        name: 'Package 6 - ULTRA',
+        description: '55 ads refreshed every 4 cycles within a month',
         refreshRate: 'Every 4 weeks',
-        adCount: 33,
+        adCount: 55,
         features: [
-          { title: '33 ads refreshed monthly', included: true },
+          { title: '55 ads refreshed monthly', included: true },
           { title: 'Watch ads to earn maximum points', included: true },
-          { title: 'Subscription option available', included: true },
-          { title: 'Premium user benefits', included: true },
+      
+              { title: 'Amount Rs 1111', included: true },
         ],
         color: '#009688',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package7',
-        name: 'Package 7 - Elite Level',
-        description: 'Register to access high-reward activities',
+        name: 'Package 7 - Elite',
+        description: '99 ads refreshed every 2.5 month',
         refreshRate: '25th of every month',
         adCount: 0,
         features: [
           { title: 'Admin announces winners monthly', included: true },
           { title: 'Rewards based on points earned', included: true },
-          { title: 'Random selection from active users', included: true },
-          { title: 'Special prizes and announcements', included: true },
+          
+          { title: 'Amount Rs 2525', included: true },
         ],
         color: '#3F51B5',
         icon: <FaTrophy />,
         special: true,
       },
-      {
-        id: 'package8',
-        name: 'Package 8 - VIP Rewards',
-        description: 'VIP exclusive rewards with 6 ads or subscribe',
-        refreshRate: 'Unlocked after all stages',
-        adCount: 6,
-        features: [
-          { title: '4 exclusive ads', included: true },
-          { title: 'Only accessible after completing all 6 stages', included: true },
-          { title: 'Premium rewards', included: true },
-          { title: 'Special content', included: true },
-        ],
-        color: '#E91E63',
-        icon: <FaLockOpen />,
-      }
+    
     ];
   };
 

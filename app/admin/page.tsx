@@ -21,6 +21,7 @@ import Users from "./pages/Users";
 import ContactUsForm from "./pages/ContactUs";
 
 import Payments from "./pages/Payments";
+import BlogManagement from "./pages/BlogManagement";
 
 interface SidebarProps {
   menuItems: string[];
@@ -156,6 +157,7 @@ const AdminPage = () => {
     "Upcoming Events",
     "Sponser & Partners",
     "Contact Us",
+    "Blogs Management",
     "Logout",
   ];
 
@@ -212,6 +214,8 @@ const AdminPage = () => {
         return <SponserPartner />;
       case "Payments":
         return <Payments />;
+        case "Blogs Management":
+        return <BlogManagement />;
       case "Contact Us":
         return <ContactUsForm />;
       default:

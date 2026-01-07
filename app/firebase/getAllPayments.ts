@@ -10,7 +10,7 @@ type Document = {
     amount: string;
     paymentMethod: string;
     imageUrl: string;
-    status: boolean;
+    status: string;
     startDate: string;
 
 };
@@ -23,6 +23,10 @@ export const getAllPayments = async (): Promise<Document[]> => {
     const querySnapshot = await getDocs(q);
     const documents: Document[] = querySnapshot.docs.map((doc) => {
         const data = doc.data();
+
+        // Normalize status to string
+     
+
         return {
             docId: data.docId,
             uId: data.uId,
@@ -32,10 +36,11 @@ export const getAllPayments = async (): Promise<Document[]> => {
             status: data.status,
             imageUrl: data.imageUrl,
             startDate: data.startDate,
-            // Assuming dateTime is a Firestore Timestamp
         };
     });
-    console.log("Documents===============>::" + JSON.stringify(documents, null, 2));
+
+    console.log("Normalized Documents===============>::", documents);
     return documents;
 };
+
 

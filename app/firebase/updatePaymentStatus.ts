@@ -5,7 +5,7 @@ import { db } from "./firebase"; // Import your Firestore instance
 export const paymentUpdate = async (
   docId: string, 
   collectionName: string, 
-  updateData: { status: boolean } // Specific to your use case
+  updateData: { status: string } // Specific to your use case
 ) => {
   try {
     const docRef = doc(db, "Payments", docId);

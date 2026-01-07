@@ -34,6 +34,10 @@ import {
     TableContainer,
     Menu,
     MenuItem,
+    Select,
+    FormControl,
+    InputLabel,
+    OutlinedInput,
 } from "@mui/material";
 import { Grid } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -59,6 +63,8 @@ import { getAllWinners } from "@/app/firebase/getAllWinners";
 import DeleteIcon from "@mui/icons-material/Delete";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import ClearIcon from "@mui/icons-material/Clear";
 
 type Document = {
     docId: string;
@@ -67,7 +73,7 @@ type Document = {
     amount: string;
     paymentMethod: string;
     imageUrl: string;
-    status: boolean;
+    status: string;
     startDate: string;
 };
 
@@ -100,6 +106,7 @@ const Payments: React.FC = () => {
 
     const [columns, setColumns] = useState<ColumnDef<Document>[]>([]);
     const [data, setData] = useState<Document[]>([]);
+    const [filteredData, setFilteredData] = useState<Document[]>([]);
     const [userData, setUserData] = useState<UserDocument[]>([]);
     const [form, setForm] = useState(initialState);
     const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -114,6 +121,7 @@ const Payments: React.FC = () => {
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [filtering, setFiltering] = useState(false); // New state for filter loading
     const [openDialog, setOpenDialog] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -121,6 +129,12 @@ const Payments: React.FC = () => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedPayment, setSelectedPayment] = useState<Document | null>(null);
     const [imageDialogOpen, setImageDialogOpen] = useState(false);
+    
+    // Filter states
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const [selectedStatus, setSelectedStatus] = useState<string>("all");
+    const [selectedUser, setSelectedUser] = useState<string>("all");
+    const [showFilters, setShowFilters] = useState(true);
 
     // Menu handlers
     const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, payment: Document) => {
@@ -134,15 +148,15 @@ const Payments: React.FC = () => {
     };
 
     // Payment status handlers
-    const handleApprove = async (status: boolean) => {
+    const handleApprove = async (status: string) => {
         if (!selectedPayment) return;
 
-        console.log("Payment doc ID is"+selectedPayment.docId +"  "+status);
+        console.log("Payment doc ID is" + selectedPayment.docId + "  " + status);
 
         try {
             const result = await paymentUpdate(selectedPayment.docId, "Payments", { status: status });
             if (result.success) {
-                setAlert({ type: "success", message: `Payments successfully updated!` });
+                setAlert({ type: "success", message: `Payment successfully updated!` });
                 handleRefresh();
             } else {
                 setAlert({ type: "error", message: result.error || "Failed to update payment." });
@@ -152,14 +166,6 @@ const Payments: React.FC = () => {
         } finally {
             handleMenuClose();
         }
-    };
-
-    const handleReject = async () => {
-        if (!selectedPayment) return;
-        // Add your reject logic here
-        setAlert({ type: "success", message: "Payment rejected successfully!" });
-        handleMenuClose();
-        handleRefresh();
     };
 
     const handleDelete = async () => {
@@ -211,6 +217,53 @@ const Payments: React.FC = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Filter handlers
+    const handleFilter = () => {
+        setFiltering(true);
+        setTimeout(() => {
+            let filtered = [...data];
+            
+            // Filter by date if selected
+            if (selectedDate) {
+                filtered = filtered.filter(payment => {
+                    const paymentDate = new Date(payment.startDate);
+                    const selected = new Date(selectedDate);
+                    return (
+                        paymentDate.getDate() === selected.getDate() &&
+                        paymentDate.getMonth() === selected.getMonth() &&
+                        paymentDate.getFullYear() === selected.getFullYear()
+                    );
+                      
+                });
+            }
+            
+            // Filter by status if selected
+            if (selectedStatus !== "all") {
+                filtered = filtered.filter(payment => {
+                    if (selectedStatus === "approved") return payment.status === "approved";
+                    if (selectedStatus === "rejected") return payment.status === "rejected";
+                    if (selectedStatus === "pending") return payment.status === "pending";
+                    return true;
+                });
+            }
+            
+            // Filter by user if selected
+            if (selectedUser !== "all") {
+                filtered = filtered.filter(payment => payment.uId === selectedUser);
+            }
+            
+            setFilteredData(filtered);
+            setFiltering(false);
+        }, 100); // Small delay to show filtering indicator for better UX
+    };
+
+    const handleClearFilters = () => {
+        setSelectedDate(null);
+        setSelectedStatus("all");
+        setSelectedUser("all");
+        setFilteredData(data);
     };
 
     useEffect(() => {
@@ -275,46 +328,47 @@ const Payments: React.FC = () => {
                 }),
                 columnHelper.accessor("paymentMethod", {
                     header: "Payment Method",
-                    cell: (info) => {
-                        const status = info.getValue();
-                        return (
-                            <Chip
-                                label={status}
-                                variant="outlined"
-                                sx={{
-                                    borderColor: COLORS.purple,
-                                    color: "white",
-                                    fontWeight: 600,
-                                    bgcolor: COLORS.purple,
-                                }}
-                                size={isSmallScreen ? "small" : "medium"}
-                            />
-                        );
-                    },
                     size: 100,
                 }),
                 columnHelper.accessor("status", {
                     header: "Status",
+                    size: 100,
                     cell: (info) => {
                         const status = info.getValue();
-                        console.log("Status is " + status)
-                        const isApproved = status === true;
+                        console.log("Status value:", status);
+                        let label = "";
+                        let color = "";
+                        let bgColor = "";
+
+                        if (status === "Approved") {
+                            label = "Approved";
+                            color = "#2e7d32";
+                            bgColor = "#e8f5e9";
+                        } else if (status === "Rejected") {
+                            label = "Rejected";
+                            color = "#d32f2f";
+                            bgColor = "#fdecea";
+                        } else if (status === "pending") {
+                            label = "Pending";
+                            color = "#ed6c02";
+                            bgColor = "#fff3e0";
+                        }
+
                         return (
                             <Chip
-                                label={isApproved ? "Approved" : "Rejected"}
+                                label={label}
                                 variant="outlined"
-                                sx={{
-                                    borderColor: isApproved ? "#4caf50" : "#e91e63",
-                                    color: isApproved ? "#4caf50" : "#e91e63",
-                                    fontWeight: 600,
-                                }}
                                 size={isSmallScreen ? "small" : "medium"}
+                                sx={{
+                                    borderColor: color,
+                                    color: color,
+                                    fontWeight: 600,
+                                    bgcolor: bgColor,
+                                }}
                             />
                         );
                     },
-                    size: 100,
                 }),
-
                 columnHelper.accessor("startDate", {
                     header: "Date",
                     cell: (info) =>
@@ -361,7 +415,8 @@ const Payments: React.FC = () => {
             const result = await getAllPayments();
             const resultUserData = await getAllUsers();
             setUserData(resultUserData);
-            setData(result);
+            setData(result as any);
+            setFilteredData(result as any);
         } catch (error) {
             console.error("Error fetching data:", error);
             setAlert({ type: "error", message: "Failed to fetch data" });
@@ -374,10 +429,13 @@ const Payments: React.FC = () => {
         fetchSupportData();
     }, [refreshKey]);
 
-    // Rest of your existing handlers...
+    // Apply filters when filter criteria change
+    useEffect(() => {
+        handleFilter();
+    }, [selectedDate, selectedStatus, selectedUser, data]);
 
     const table = useReactTable({
-        data,
+        data: filteredData,
         columns,
         getCoreRowModel: getCoreRowModel(),
     });
@@ -390,8 +448,135 @@ const Payments: React.FC = () => {
                 </Box>
             ) : (
                 <Box sx={{ height: "auto" }}>
+                    {/* Filter Section */}
+                    <Box 
+                        sx={{ 
+                            mb: 3, 
+                            p: 2, 
+                            backgroundColor: '#f5f5f5', 
+                            borderRadius: 1,
+                            border: '1px solid #e0e0e0',
+                            position: 'relative' // For filter loading indicator
+                        }}
+                    >
+                        {/* Filter Loading Overlay */}
+                        {filtering && (
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    zIndex: 1,
+                                    borderRadius: 1
+                                }}
+                            >
+                                <CircularProgress size={24} />
+                            </Box>
+                        )}
+                        
+                        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                            <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <FilterListIcon /> Filters
+                            </Typography>
+                            
+                        </Box>
+                        
+                        {showFilters && (
+                            <Grid container spacing={2} alignItems="center">
+                                {/* Date Filter */}
+                                <Grid size={{ xs: 12, sm: 4 }}>
+                                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                                        <DatePicker
+                                            label="Filter by Date"
+                                            value={selectedDate}
+                                            onChange={(newValue) => setSelectedDate(newValue)}
+                                            slotProps={{
+                                                textField: {
+                                                    size: "small",
+                                                    fullWidth: true,
+                                                    variant: "outlined"
+                                                }
+                                            }}
+                                        />
+                                    </LocalizationProvider>
+                                </Grid>
+                                
+                                {/* Status Filter */}
+                                <Grid size={{ xs: 12, sm: 4 }}>
+                                    <FormControl fullWidth size="small">
+                                        <InputLabel>Status</InputLabel>
+                                        <Select
+                                            value={selectedStatus}
+                                            onChange={(e) => setSelectedStatus(e.target.value)}
+                                            label="Status"
+                                            input={<OutlinedInput label="Status" />}
+                                        >
+                                            <MenuItem value="all">All Status</MenuItem>
+                                            <MenuItem value="true">Approved</MenuItem>
+                                            <MenuItem value="false">Rejected</MenuItem>
+                                            <MenuItem value="pending">Pending</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                                
+                                {/* User Filter */}
+                                <Grid size={{ xs: 12, sm: 4 }}>
+                                    <FormControl fullWidth size="small">
+                                        <InputLabel>User</InputLabel>
+                                        <Select
+                                            value={selectedUser}
+                                            onChange={(e) => setSelectedUser(e.target.value)}
+                                            label="User"
+                                            input={<OutlinedInput label="User" />}
+                                        >
+                                            <MenuItem value="all">All Users</MenuItem>
+                                            {Array.from(new Set(data.map(payment => payment.uId))).map(userId => (
+                                                <MenuItem key={userId} value={userId}>
+                                                    User ID: {String(userId).substring(0, 6)}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                                
+                                {/* Filter Actions */}
+                               <Grid size={{ xs: 12 }}>
+                                    <Box display="flex" gap={1} justifyContent="flex-end">
+                                        <Button
+                                            onClick={handleClearFilters}
+                                            variant="outlined"
+                                            size="small"
+                                            startIcon={<ClearIcon />}
+                                            sx={{ textTransform: 'none' }}
+                                        >
+                                            Clear Filters
+                                        </Button>
+                                        <Chip
+                                            label={`${filteredData.length} payments found`}
+                                            color="primary"
+                                            variant="outlined"
+                                            size="small"
+                                        />
+                                    </Box>
+                                </Grid>
+                            </Grid>
+                        )}
+                    </Box>
+
                     {/* Action Buttons */}
-                    <Box display="flex" justifyContent="flex-end" mb={2} gap={2} bgcolor={"white"}height={60}>
+                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                        <Typography variant="h6" component="h1">
+                            Payments Management
+                            <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+                                ({filteredData.length} payments)
+                            </Typography>
+                        </Typography>
                         
                         <Tooltip title="Refresh data">
                             <IconButton
@@ -430,8 +615,8 @@ const Payments: React.FC = () => {
                         open={Boolean(anchorEl)}
                         onClose={handleMenuClose}
                     >
-                        <MenuItem onClick={() => handleApprove(true)}>Approve</MenuItem>
-                        <MenuItem onClick={() => handleApprove(false)}>Reject</MenuItem>
+                        <MenuItem onClick={() => handleApprove("Approved")}>Approve</MenuItem>
+                        <MenuItem onClick={() => handleApprove("Rejected")}>Reject</MenuItem>
                         <MenuItem onClick={handleDelete} sx={{ color: 'error.main' }}>Delete</MenuItem>
                     </Menu>
 
@@ -457,7 +642,13 @@ const Payments: React.FC = () => {
                         </DialogActions>
                     </Dialog>
 
-                    {isSmallScreen ? (
+                    {/* Main Content Loading Indicator */}
+                    {filtering && !isSmallScreen ? (
+                        <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+                            <CircularProgress />
+                            <Typography sx={{ ml: 2 }}>Applying filters...</Typography>
+                        </Box>
+                    ) : isSmallScreen ? (
                         <Box
                             sx={{
                                 overflowX: "auto",
@@ -470,12 +661,11 @@ const Payments: React.FC = () => {
                             }}
                         >
                             <Grid container spacing={2}>
-                                {data.map((row) => (
-                                    <Box key={row.docId}>
+                                {filteredData.map((row) => (
+                                    <Grid size={{ xs: 12 }} key={row.docId}>
                                         <Card
                                             sx={{
                                                 width: '100%',
-                                                height: '100%',
                                                 borderRadius: 2,
                                                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                                             }}
@@ -507,11 +697,11 @@ const Payments: React.FC = () => {
                                                         })}
                                                     </Typography>
                                                     <Chip
-                                                        label={row.status ? "Approved" : "Rejected"}
+                                                        label={row.status === "true" ? "Approved" : row.status === "false" ? "Rejected" : "Pending"}
                                                         variant="outlined"
                                                         sx={{
-                                                            borderColor: row.status ? "#4caf50" : "#e91e63",
-                                                            color: row.status ? "#4caf50" : "#e91e63",
+                                                            borderColor: row.status === "true" ? "#4caf50" : row.status === "false" ? "#e91e63" : "#ff9800",
+                                                            color: row.status === "true" ? "#4caf50" : row.status === "false" ? "#e91e63" : "#ff9800",
                                                             fontWeight: 600,
                                                         }}
                                                         size={isSmallScreen ? "small" : "medium"}
@@ -562,20 +752,20 @@ const Payments: React.FC = () => {
                                                 </Box>
                                             </CardContent>
                                         </Card>
-                                    </Box>
+                                    </Grid>
                                 ))}
                             </Grid>
                         </Box>
                     ) : (
                         <TableContainer sx={{
-                            maxHeight: 'calc(100vh - 200px)',
+                            maxHeight: 'calc(100vh - 300px)',
                             overflow: 'auto',
                             '&::-webkit-scrollbar': {
                                 height: '8px',
                                 width: '8px',
                             },
                         }}>
-                            <MUITable>
+                            <MUITable stickyHeader>
                                 <TableHead>
                                     {table.getHeaderGroups().map((headerGroup) => (
                                         <TableRow key={headerGroup.id}>
@@ -583,7 +773,9 @@ const Payments: React.FC = () => {
                                                 <TableCell
                                                     key={header.id}
                                                     sx={{
-                                                        whiteSpace: 'nowrap'
+                                                        whiteSpace: 'nowrap',
+                                                        backgroundColor: '#f5f5f5',
+                                                        fontWeight: 'bold'
                                                     }}
                                                 >
                                                     {flexRender(header.column.columnDef.header, header.getContext())}
@@ -593,23 +785,33 @@ const Payments: React.FC = () => {
                                     ))}
                                 </TableHead>
                                 <TableBody>
-                                    {table.getRowModel().rows.map((row) => (
-                                        <TableRow key={row.id}>
-                                            {row.getVisibleCells().map((cell) => (
-                                                <TableCell
-                                                    key={cell.id}
-                                                    sx={{
-                                                        py: isMediumScreen ? 1 : 2,
-                                                        whiteSpace: 'nowrap',
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis'
-                                                    }}
-                                                >
-                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                </TableCell>
-                                            ))}
+                                    {table.getRowModel().rows.length > 0 ? (
+                                        table.getRowModel().rows.map((row) => (
+                                            <TableRow key={row.id} hover>
+                                                {row.getVisibleCells().map((cell) => (
+                                                    <TableCell
+                                                        key={cell.id}
+                                                        sx={{
+                                                            py: isMediumScreen ? 1 : 2,
+                                                            whiteSpace: 'nowrap',
+                                                            overflow: 'hidden',
+                                                            textOverflow: 'ellipsis'
+                                                        }}
+                                                    >
+                                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                    </TableCell>
+                                                ))}
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}>
+                                                <Typography color="text.secondary">
+                                                    {filtering ? 'Applying filters...' : 'No payments found with the current filters'}
+                                                </Typography>
+                                            </TableCell>
                                         </TableRow>
-                                    ))}
+                                    )}
                                 </TableBody>
                             </MUITable>
                         </TableContainer>

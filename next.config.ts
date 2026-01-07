@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'export',
+  //  output: "export",    
+
   compress: true,
   images: {
     domains: ["images.unsplash.com", "picsum.photos"],
@@ -20,3 +21,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+
