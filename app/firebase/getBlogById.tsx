@@ -1,5 +1,5 @@
 import { db } from "./firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 
 type Document = {
   docId: string;
@@ -9,25 +9,29 @@ type Document = {
   date: string; // Already a string
 };
 
-export const getBlogById = async (id: string): Promise<Document | null> => {
+export const getBlogById = async (docId: string): Promise<Document | null> => {
   try {
-    const collectionRef = collection(db, "BlogManagement");
-    const q = query(collectionRef, where("docId", "==", id));
-    const querySnapshot = await getDocs(q);
+    const docRef = doc(db, "BlogManagement", docId);
+    const docSnap = await getDoc(docRef);
 
-    if (querySnapshot.empty) {
-      return null; // No blog found
+    if (!docSnap.exists()) {
+      return null;
     }
 
-    const docData = querySnapshot.docs[0].data();
+    const docData = docSnap.data();
+    
+    // Ensure all required fields exist
+    if (!docData.title || !docData.description || !docData.imageUrl || !docData.date) {
+      console.error("Missing required fields in document data");
+      return null;
+    }
 
     const blog: Document = {
-      docId: docData.docId,
+      docId: docSnap.id, // Use the actual Firestore document ID
       title: docData.title,
       description: docData.description,
       imageUrl: docData.imageUrl,
       date: docData.date,
-     
     };
 
     return blog;

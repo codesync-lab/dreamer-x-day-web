@@ -140,7 +140,7 @@ const DownloadSection = () => {
                 </div>
 
                 <a
-                 href="/app-release.apk"
+                 href="/DreamerxDay.apk"
                   className="block py-2 px-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
                   <div className="flex items-center justify-center">

@@ -4,6 +4,7 @@ module.exports = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/sections/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/blog/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     screens: {

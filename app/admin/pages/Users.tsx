@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { storage } from "@/app/firebase/firebase";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import FilterListIcon from "@mui/icons-material/FilterList";
+import SearchIcon from "@mui/icons-material/Search";
 import { getAllUsers } from "@/app/firebase/getAllUsers";
 import { markAsAdmin } from "@/app/firebase/markAsAdmin";
+import { getPaymentsById } from "@/app/firebase/getAllPaymentsById";
 import {
   Alert,
   Box,
@@ -37,6 +39,8 @@ import {
   Chip,
   useMediaQuery,
   Grid,
+  Divider,
+  InputAdornment
 } from "@mui/material";
 
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -47,6 +51,7 @@ import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import DeleteIcon from "@mui/icons-material/Delete";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Menu from "@mui/material/Menu";
+import ClearIcon from "@mui/icons-material/Clear";
 
 import {
   ColumnDef,
@@ -71,6 +76,7 @@ type Document = {
   isAdmin: boolean;
   paymentMethod: string;
   points: string;
+  paymentAccount: string;
 };
 
 const columnHelper = createColumnHelper<Document>();
@@ -81,12 +87,31 @@ const Users: React.FC = () => {
 
   const [columns, setColumns] = useState<ColumnDef<Document>[]>([]);
   const [data, setData] = useState<any>([]);
+  const [filteredData, setFilteredData] = useState<any>([]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedUser, setSelectedUser] = useState<Document | null>(null);
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'user'>('all');
+  const [openDialog, setOpenDialog] = React.useState(false);
+  const [selectedRow, setSelectedRow] = React.useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [payments, setPayments] = React.useState<any[]>([]);
+  const [loadingPayments, setLoadingPayments] = React.useState(false);
+
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const handleOpenDialog = (rowData: any) => {
+    setSelectedRow(rowData);
+    setOpenDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
+    setSelectedRow(null);
+  };
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: Document) => {
     setAnchorEl(event.currentTarget);
@@ -100,7 +125,7 @@ const Users: React.FC = () => {
 
   const handleStatusChange = async (status: boolean) => {
     if (!selectedUser) return;
-    
+
     try {
       const result = await updateDocument(selectedUser.docId, "users", { isActive: status });
       if (result.success) {
@@ -118,7 +143,7 @@ const Users: React.FC = () => {
 
   const _markAsAdmin = async (status: boolean) => {
     if (!selectedUser) return;
-    
+
     try {
       const result = await markAsAdmin(selectedUser.docId, "users", { isAdmin: status });
       if (result.success) {
@@ -138,6 +163,7 @@ const Users: React.FC = () => {
     setLoading(true);
     try {
       await fetchSupportData();
+      setSearchQuery(""); // Clear search on refresh
       setAlert({ type: "success", message: "Data refreshed successfully!" });
     } catch (error) {
       setAlert({ type: "error", message: "Failed to refresh data" });
@@ -158,160 +184,279 @@ const Users: React.FC = () => {
     handleMenuClose();
   };
 
-  useEffect(() => {
-    const initializeColumns = () => {
-      const baseColumns: ColumnDef<Document, any>[] = [
-        columnHelper.accessor("docId", {
-          header: "User ID",
-          cell: (info) => {
-            const uid = info.getValue();
-            return typeof uid === 'string' || typeof uid === 'number'
-              ? String(uid).substring(0, 6)
-              : '';
-          },
-          size: isSmallScreen ? 80 : 100,
-        }),
-        columnHelper.accessor("fullName", {
-          header: "Full Name",
-          cell: (info) => (
-            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
-              {info.getValue()}
-            </Typography>
-          ),
-          size: isSmallScreen ? 120 : 150,
-        }),
-        columnHelper.accessor("email", {
-          header: "Email",
-          cell: (info) => {
-            const email = info.getValue();
-            return (
-              <Tooltip title={email}>
-                <Typography
-                  noWrap
-                  sx={{
-                    maxWidth: isSmallScreen ? 100 : 150,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {email}
-                </Typography>
-              </Tooltip>
-            );
-          },
-          size: isSmallScreen ? 120 : 200,
-        }),
-        columnHelper.accessor("country", {
-          header: "Country",
-          cell: (info) => (
-            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
-              {info.getValue()}
-            </Typography>
-          ),
-          size: isSmallScreen ? 120 : 150,
-        }),
-        columnHelper.accessor("isActive", {
-          header: "Status",
-          cell: (info) => {
-            const isActive = info.getValue();
-            return (
-              <Chip
-                label={isActive ? "Active" : "In-Active"}
-                variant="outlined"
-                sx={{
-                  borderColor: isActive ? "green" : "red",
-                  color: isActive ? "green" : "red",
-                  fontWeight: 600,
-                  bgcolor: "transparent",
-                }}
-                size={isSmallScreen ? "small" : "medium"}
-              />
-            );
-          },
-          size: 100,
-        }),
-        columnHelper.accessor("isAdmin", {
-          header: "Roles",
-          cell: (info) => {
-            const isAdmin = info.getValue();
-            return (
-              <Chip
-                label={isAdmin ? "Admin" : "User"}
-                variant="outlined"
-                sx={{
-                  borderColor: isAdmin ? "green" : "blue",
-                  color: isAdmin ? "green" : "blue",
-                  fontWeight: 600,
-                  bgcolor: "transparent",
-                }}
-                size={isSmallScreen ? "small" : "medium"}
-              />
-            );
-          },
-          size: 100,
-        }),
-        columnHelper.accessor("paymentMethod", {
-          header: "Payment Method",
-          cell: (info) => (
-            <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
-              {info.getValue()}
-            </Typography>
-          ),
-          size: isSmallScreen ? 120 : 150,
-        }),
-        columnHelper.accessor("date", {
-          header: "Date",
-          cell: (info) =>
-            new Date(info.getValue()).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            }),
-          size: isSmallScreen ? 100 : 120,
-        }),
-        {
-          id: "actions",
-          header: "Actions",
-          cell: ({ row }) => (
-            <>
-              <IconButton
-                onClick={(e) => handleMenuOpen(e, row.original)}
-                color="inherit"
-                size="small"
-              >
-                <MoreVertIcon fontSize={isSmallScreen ? "small" : "medium"} />
-              </IconButton>
-            </>
-          ),
-          size: 80,
-        },
-      ];
+  // Optimized search function
+  const performSearch = (query: string, dataToSearch: any[]) => {
+    if (!query.trim()) {
+      return dataToSearch;
+    }
 
-      if (isMediumScreen) {
-        return baseColumns.filter(col =>
-          col.id !== "docId" &&
-          col.id !== "description"
-        );
+    const lowercasedQuery = query.toLowerCase();
+
+    return dataToSearch.filter((user: any) => {
+      // Check multiple fields efficiently
+      return (
+        (user.fullName?.toLowerCase().includes(lowercasedQuery)) ||
+        (user.email?.toLowerCase().includes(lowercasedQuery)) ||
+        (user.docId?.toLowerCase().includes(lowercasedQuery)) ||
+        (String(user.docId)?.toLowerCase().includes(lowercasedQuery))
+      );
+    });
+  };
+
+  const handleSearchInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+
+    // Clear previous timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // Debounce search by 150ms (reduced from 300ms for better responsiveness)
+    searchTimeoutRef.current = setTimeout(() => {
+      if (query.trim() === "") {
+        setFilteredData(data);
+      } else {
+        const filtered = performSearch(query, data);
+        setFilteredData(filtered);
       }
+    }, 150);
+  };
 
-      return baseColumns;
+  const clearSearch = () => {
+    setSearchQuery("");
+    setFilteredData(data);
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+    // Focus back on search input after clearing
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const fetchPayments = async () => {
+      if (!selectedRow?.docId) return;
+
+      setLoadingPayments(true);
+
+      try {
+        const result = await getPaymentsById(selectedRow.docId);
+        setPayments(result);
+      } catch (err) {
+        console.error(err);
+        setPayments([]);
+      } finally {
+        setLoadingPayments(false);
+      }
     };
 
-    setColumns(initializeColumns());
-  }, [isSmallScreen, isMediumScreen, refreshKey]);
+    fetchPayments();
+  }, [selectedRow]);
+
+  // Memoize columns to prevent unnecessary re-renders
+  const memoizedColumns = useMemo(() => {
+    const baseColumns: ColumnDef<Document, any>[] = [
+
+      columnHelper.accessor("docId", {
+        header: "User ID",
+        cell: ({ row }) => {
+          const uid = row.original.docId;
+
+          return (
+            <Typography
+              sx={{
+                color: "#1976d2",
+                cursor: "pointer",
+                fontWeight: 600,
+                textDecoration: "underline",
+              }}
+              onClick={() => handleOpenDialog(row.original)}
+            >
+              {uid ? uid.toString().substring(0, 6) : ""}
+            </Typography>
+          );
+        },
+        size: isSmallScreen ? 80 : 100,
+      }),
+
+      columnHelper.accessor("fullName", {
+        header: "Full Name",
+        cell: (info) => (
+          <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+            {info.getValue()}
+          </Typography>
+        ),
+        size: isSmallScreen ? 120 : 150,
+      }),
+      columnHelper.accessor("email", {
+        header: "Email",
+        cell: (info) => {
+          const email = info.getValue();
+          return (
+            <Tooltip title={email}>
+              <Typography
+                noWrap
+                sx={{
+                  maxWidth: isSmallScreen ? 100 : 150,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {email}
+              </Typography>
+            </Tooltip>
+          );
+        },
+        size: isSmallScreen ? 120 : 200,
+      }),
+      columnHelper.accessor("country", {
+        header: "Country",
+        cell: (info) => (
+          <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+            {info.getValue()}
+          </Typography>
+        ),
+        size: isSmallScreen ? 120 : 150,
+      }),
+      columnHelper.accessor("isActive", {
+        header: "Status",
+        cell: (info) => {
+          const isActive = info.getValue();
+          return (
+            <Chip
+              label={isActive ? "Active" : "In-Active"}
+              variant="outlined"
+              sx={{
+                borderColor: isActive ? "green" : "red",
+                color: isActive ? "green" : "red",
+                fontWeight: 600,
+                bgcolor: "transparent",
+              }}
+              size={isSmallScreen ? "small" : "medium"}
+            />
+          );
+        },
+        size: 100,
+      }),
+      columnHelper.accessor("isAdmin", {
+        header: "Roles",
+        cell: (info) => {
+          const isAdmin = info.getValue();
+          return (
+            <Chip
+              label={isAdmin ? "Admin" : "User"}
+              variant="outlined"
+              sx={{
+                borderColor: isAdmin ? "green" : "blue",
+                color: isAdmin ? "green" : "blue",
+                fontWeight: 600,
+                bgcolor: "transparent",
+              }}
+              size={isSmallScreen ? "small" : "medium"}
+            />
+          );
+        },
+        size: 100,
+      }),
+      columnHelper.accessor("paymentAccount", {
+        header: "Account Number",
+        cell: (info) => {
+          const account = info.getValue() as {
+            bankName: string;
+            accountNumber: string;
+            accountHolderName: string;
+          };
+
+          return (
+            <Box sx={{ maxWidth: isSmallScreen ? 120 : 200 }}>
+              <Typography noWrap>
+                <strong>Bank:</strong> {account.bankName || "-"}
+              </Typography>
+              <Typography noWrap>
+                <strong>Account No:</strong> {account.accountNumber || "-"}
+              </Typography>
+              <Typography noWrap>
+                <strong>Holder:</strong> {account.accountHolderName || "-"}
+              </Typography>
+            </Box>
+          );
+        },
+        size: isSmallScreen ? 150 : 200,
+      }),
+
+      columnHelper.accessor("paymentMethod", {
+        header: "Payment Method",
+        cell: (info) => (
+          <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+            {info.getValue()}
+          </Typography>
+        ),
+        size: isSmallScreen ? 120 : 150,
+      }),
+
+      columnHelper.accessor("date", {
+        header: "Date",
+        cell: (info) =>
+          new Date(info.getValue()).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          }),
+        size: isSmallScreen ? 100 : 120,
+      }),
+      {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => (
+          <>
+            <IconButton
+              onClick={(e) => handleMenuOpen(e, row.original)}
+              color="inherit"
+              size="small"
+            >
+              <MoreVertIcon fontSize={isSmallScreen ? "small" : "medium"} />
+            </IconButton>
+          </>
+        ),
+        size: 80,
+      },
+    ];
+
+    if (isMediumScreen) {
+      return baseColumns.filter(col =>
+        col.id !== "docId" &&
+        col.id !== "description"
+      );
+    }
+
+    return baseColumns;
+  }, [isSmallScreen, isMediumScreen]);
 
   const fetchSupportData = async () => {
     setLoading(true);
     try {
       const result = await getAllUsers();
-      const filteredData = result.filter(user => {
+      console.log("All Users", JSON.stringify(result, null, 2))
+      const roleFilteredData = result.filter(user => {
         if (roleFilter === 'all') return true;
         if (roleFilter === 'admin') return user.isAdmin;
         if (roleFilter === 'user') return !user.isAdmin;
         return true;
       });
-      setData(filteredData);
+      setData(roleFilteredData);
+      setFilteredData(roleFilteredData);
     } catch (error) {
       console.error("Error fetching data:", error);
       setAlert({ type: "error", message: "Failed to fetch users" });
@@ -324,9 +469,19 @@ const Users: React.FC = () => {
     fetchSupportData();
   }, [refreshKey, roleFilter]);
 
+  // Apply search filter whenever searchQuery or data changes
+  useEffect(() => {
+    if (searchQuery.trim() === "") {
+      setFilteredData(data);
+    }
+  }, [searchQuery, data]);
+
+  // Memoize table data to prevent unnecessary re-renders
+  const tableData = useMemo(() => filteredData, [filteredData]);
+
   const table = useReactTable({
-    data,
-    columns,
+    data: tableData,
+    columns: memoizedColumns,
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -351,25 +506,25 @@ const Users: React.FC = () => {
               horizontal: 'right',
             }}
           >
-            <MenuItem 
+            <MenuItem
               onClick={() => handleStatusChange(true)}
               disabled={selectedUser?.isActive}
             >
               Mark as Active
             </MenuItem>
-            <MenuItem 
+            <MenuItem
               onClick={() => handleStatusChange(false)}
               disabled={!selectedUser?.isActive}
             >
               Mark as Inactive
             </MenuItem>
-            <MenuItem 
+            <MenuItem
               onClick={() => _markAsAdmin(true)}
               disabled={selectedUser?.isAdmin}
             >
               Promote to Admin
             </MenuItem>
-            <MenuItem 
+            <MenuItem
               onClick={() => _markAsAdmin(false)}
               disabled={!selectedUser?.isAdmin}
             >
@@ -380,58 +535,109 @@ const Users: React.FC = () => {
             </MenuItem>
           </Menu>
 
-          {/* Action Buttons */}
-          <Box display="flex" justifyContent="flex-end" mb={2} gap={2}>
-            <FormControl size="small" sx={{ minWidth: 120 }}>
-              <InputLabel id="role-filter-label">Filter by Role</InputLabel>
-              <Select
-                labelId="role-filter-label"
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as 'all' | 'admin' | 'user')}
-                label="Filter by Role"
-                startAdornment={<FilterListIcon color="action" sx={{ mr: 1 }} />}
-              >
-                <MenuItem value="all">All Users</MenuItem>
-                <MenuItem value="admin">Admins Only</MenuItem>
-                <MenuItem value="user">Users Only</MenuItem>
-              </Select>
-            </FormControl>
-                      
-            <Tooltip title="Refresh data">
-              <IconButton
-                onClick={handleRefresh}
-                disabled={loading}
+          {/* Action Buttons and Search */}
+          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} flexWrap="wrap" gap={2}>
+            {/* Search Field */}
+            <Box sx={{ position: 'relative', flexGrow: 1, minWidth: isSmallScreen ? "100%" : 300 }}>
+              <TextField
+                inputRef={searchInputRef}
+                placeholder="Search by name, email, or user ID..."
+                value={searchQuery}
+                onChange={handleSearchInput}
+                size="small"
                 sx={{
-                  backgroundColor: COLORS.deepOrange,
-                  color: "white",
-                  "&:hover": {
-                    backgroundColor: COLORS.deepOrange,
+                  width: '100%',
+                  maxWidth: isSmallScreen ? "100%" : 400,
+                  '& .MuiOutlinedInput-root': {
+                    '&:hover fieldset': {
+                      borderColor: COLORS.deepOrange,
+                    },
                   },
-                  "&:disabled": {
-                    backgroundColor: "#cccccc",
-                  }
                 }}
-              >
-                {loading ? (
-                  <CircularProgress size={24} sx={{ color: "white" }} />
-                ) : (
-                  <Box
-                    sx={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: "50%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <RefreshIcon sx={{ width: 24, height: 24 }} />
-                  </Box>
-                )}
-              </IconButton>
-            </Tooltip>
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: searchQuery && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={clearSearch}
+                        size="small"
+                        edge="end"
+                      >
+                        <ClearIcon fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Box>
+
+            <Box display="flex" alignItems="center" gap={2} flexWrap="wrap" justifyContent={isSmallScreen ? "center" : "flex-end"}>
+              {/* Filter by Role */}
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel id="role-filter-label">Filter by Role</InputLabel>
+                <Select
+                  labelId="role-filter-label"
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value as 'all' | 'admin' | 'user')}
+                  label="Filter by Role"
+                  startAdornment={<FilterListIcon color="action" sx={{ mr: 1 }} />}
+                >
+                  <MenuItem value="all">All Users</MenuItem>
+                  <MenuItem value="admin">Admins Only</MenuItem>
+                  <MenuItem value="user">Users Only</MenuItem>
+                </Select>
+              </FormControl>
+
+              {/* Refresh Button */}
+              <Tooltip title="Refresh data">
+                <IconButton
+                  onClick={handleRefresh}
+                  disabled={loading}
+                  sx={{
+                    backgroundColor: COLORS.deepOrange,
+                    color: "white",
+                    "&:hover": {
+                      backgroundColor: COLORS.deepOrange,
+                    },
+                    "&:disabled": {
+                      backgroundColor: "#cccccc",
+                    }
+                  }}
+                >
+                  {loading ? (
+                    <CircularProgress size={24} sx={{ color: "white" }} />
+                  ) : (
+                    <Box
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <RefreshIcon sx={{ width: 24, height: 24 }} />
+                    </Box>
+                  )}
+                </IconButton>
+              </Tooltip>
+            </Box>
           </Box>
 
+          {/* Search Results Count */}
+          {searchQuery && (
+            <Typography variant="body2" color="text.secondary" mb={1}>
+              Found {filteredData.length} user{filteredData.length !== 1 ? 's' : ''} matching "{searchQuery}"
+            </Typography>
+          )}
+          <Typography variant="body2" fontWeight="bold" mb={1}>
+            Total Users: {data.length}
+          </Typography>
           {/* Alert Notification */}
           {alert && (
             <Alert severity={alert.type} sx={{ mb: 2 }} onClose={() => setAlert(null)}>
@@ -452,13 +658,12 @@ const Users: React.FC = () => {
               }}
             >
               <Grid container spacing={2}>
-                {data.map((row:any) => (
-                  <Box key={row.docId}>
+                {filteredData.map((row: any) => (
+                  <Box key={row.docId} sx={{ width: '100%' }}>
                     <Card
                       sx={{
                         width: '100%',
                         minHeight: 300,
-                        minWidth: 300,
                         borderRadius: 2,
                         boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                         display: 'flex',
@@ -475,7 +680,7 @@ const Users: React.FC = () => {
                               {row.email}
                             </Typography>
                           </Box>
-                          
+
                           <Box display="flex" alignItems="center">
                             <Chip
                               label={row.isActive ? "Active" : "Inactive"}
@@ -548,8 +753,12 @@ const Users: React.FC = () => {
                 height: '8px',
                 width: '8px',
               },
+
+              "&::-webkit-scrollbar-track":{
+                background:""
+              }
             }}>
-              <MUITable>
+              <MUITable stickyHeader>
                 <TableHead>
                   {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow key={headerGroup.id}>
@@ -557,7 +766,11 @@ const Users: React.FC = () => {
                         <TableCell
                           key={header.id}
                           sx={{
-                            whiteSpace: 'nowrap'
+                            whiteSpace: 'nowrap',
+                            backgroundColor: 'background.paper',
+                            position: 'sticky',
+                            top: 0,
+                            zIndex: 1,
                           }}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -590,6 +803,128 @@ const Users: React.FC = () => {
           )}
         </Box>
       )}
+      <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="md" fullWidth>
+        <DialogTitle>User History</DialogTitle>
+
+        <DialogContent>
+          {selectedRow && (
+            <>
+              {/* ===== TOP : USER SUMMARY ===== */}
+              <Box mb={2}>
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography>
+                      <strong>User ID:</strong> {selectedRow.docId}
+                    </Typography>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography>
+                      <strong>Name:</strong> {selectedRow.fullName}
+                    </Typography>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography>
+                      <strong>email:</strong> {selectedRow.email}
+                    </Typography>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <strong>Status:</strong> {selectedRow.isActive === true ? "Active" : "In-Active"}{"  "}
+                  </Grid>
+                </Grid>
+              </Box>
+
+              <Divider />
+
+              <Box mt={2}>
+                <Typography variant="h6" gutterBottom>
+                  Payment History
+                </Typography>
+
+                {loadingPayments && (
+                  <Typography color="text.secondary">Loading payments...</Typography>
+                )}
+
+                {!loadingPayments && payments.length === 0 && (
+                  <Typography color="text.secondary">No payment history found</Typography>
+                )}
+
+                {!loadingPayments &&
+                  payments.map((payment) => (
+                    <Box
+                      key={payment.docId}
+                      sx={{
+                        border: "1px solid #e0e0e0",
+                        borderRadius: 1,
+                        p: 2,
+                        mb: 2,
+                      }}
+                    >
+                      <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, md: 6 }}>
+                          <Typography>
+                            <strong>Package:</strong> {payment.packageName}
+                          </Typography>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, md: 6 }}>
+                          <Typography>
+                            <strong>Amount:</strong> {payment.amount}
+                          </Typography>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, md: 6 }}>
+                          <Typography>
+                            <strong>Status:</strong> {payment.status}
+                          </Typography>
+                        </Grid>
+
+                        <Grid size={{ xs: 12, md: 6 }}>
+                          <Typography>
+                            <strong>Payment Method:</strong>{" "}
+                            {payment.paymentMethod || "N/A"}
+                          </Typography>
+                        </Grid>
+
+                        <Grid size={{ xs: 12 }}>
+                          <Typography>
+                            <strong>Date:</strong>{" "}
+                            {new Date(payment.startDate).toLocaleString()}
+                          </Typography>
+                        </Grid>
+
+                        {payment.imageUrl && (
+                          <Grid size={{ xs: 12 }}>
+                            <Box
+                              component="img"
+                              src={payment.imageUrl}
+                              alt="Receipt"
+                              sx={{
+                                width: "100%",
+                                maxHeight: 200,
+                                objectFit: "contain",
+                                borderRadius: 1,
+                                border: "1px solid #ddd",
+                              }}
+                            />
+                          </Grid>
+                        )}
+                      </Grid>
+                    </Box>
+                  ))}
+              </Box>
+            </>
+          )}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleCloseDialog} variant="outlined">
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

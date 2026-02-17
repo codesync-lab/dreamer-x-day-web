@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { storage } from "@/app/firebase/firebase";
 import { getAllPayments } from "@/app/firebase/getAllPayments";
-import { paymentUpdate } from "@/app/firebase/updatePaymentStatus";
+import { documentStatusUpdate } from "@/app/firebase/updatePaymentStatus";
 
 import {
     Alert,
@@ -151,10 +151,10 @@ const Payments: React.FC = () => {
     const handleApprove = async (status: string) => {
         if (!selectedPayment) return;
 
-        console.log("Payment doc ID is" + selectedPayment.docId + "  " + status);
+     
 
         try {
-            const result = await paymentUpdate(selectedPayment.docId, "Payments", { status: status });
+            const result = await documentStatusUpdate(selectedPayment.docId, "Payments", { status: status });
             if (result.success) {
                 setAlert({ type: "success", message: `Payment successfully updated!` });
                 handleRefresh();
@@ -241,9 +241,11 @@ const Payments: React.FC = () => {
             
             // Filter by status if selected
             if (selectedStatus !== "all") {
+                console.log("Filtering by status:", selectedStatus);
+                
                 filtered = filtered.filter(payment => {
-                    if (selectedStatus === "approved") return payment.status === "approved";
-                    if (selectedStatus === "rejected") return payment.status === "rejected";
+                    if (selectedStatus === "true") return payment.status === "Approved";
+                    if (selectedStatus === "false") return payment.status === "Rejected";
                     if (selectedStatus === "pending") return payment.status === "pending";
                     return true;
                 });
@@ -335,7 +337,7 @@ const Payments: React.FC = () => {
                     size: 100,
                     cell: (info) => {
                         const status = info.getValue();
-                        console.log("Status value:", status);
+                     
                         let label = "";
                         let color = "";
                         let bgColor = "";

@@ -2,14 +2,15 @@
 import {db} from "./firebase"
 import { collection, getDocs, query, where } from "firebase/firestore";
 
-
 type Document = {
-    userId: string;
-    fullName: string;
-    status: string;
-    subject: string;
-    issue: string;
-    dateTime: Date;
+  docId: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  status: string;
+  subject: string;
+  issue: string;
+  dateTime: Date;
 };
 
 export const customerSupportCollection = async (): Promise<Document[]> => {
@@ -20,8 +21,10 @@ export const customerSupportCollection = async (): Promise<Document[]> => {
     const documents: Document[] = querySnapshot.docs.map((doc) => {
         const data = doc.data();
         return {
+            docId: doc.id,
             userId: data.userId,
             fullName: data.fullName,
+            email: data.email,
             status: data.status,
             subject: data.subject,
             issue: data.issue,

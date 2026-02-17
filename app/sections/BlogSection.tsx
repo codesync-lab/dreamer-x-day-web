@@ -26,7 +26,7 @@ const BlogSection = () => {
         console.log('Raw data from Firestore:', blogsData);
 
         // Sort by date (newest first)
-        const sortedBlogs = [...blogsData].sort((a, b) => 
+        const sortedBlogs = [...blogsData].sort((a, b) =>
           new Date(b.date).getTime() - new Date(a.date).getTime()
         );
 
@@ -61,7 +61,7 @@ const BlogSection = () => {
       }
     }
   };
-  
+
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: {
@@ -115,7 +115,7 @@ const BlogSection = () => {
   return (
     <section id="blog" className="section bg-gray-50 py-20">
       <div className="container mx-auto px-6">
-        <motion.div 
+        <motion.div
           className="text-center mb-16"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -132,11 +132,11 @@ const BlogSection = () => {
             Explore articles about innovation, creativity, and our community journey.
           </p>
         </motion.div>
-        
+
         {/* Blogs Grid */}
         {blogs.length > 0 ? (
           <>
-            <motion.div 
+            <motion.div
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-10 max-w-6xl mx-auto"
               variants={containerVariants}
               initial="hidden"
@@ -152,8 +152,8 @@ const BlogSection = () => {
                   {/* Blog Image - Increased height */}
                   <div className="relative h-72 w-full overflow-hidden bg-gradient-to-br from-orange-50 to-amber-50">
                     {blog.imageUrl ? (
-                      <img 
-                        src={blog.imageUrl} 
+                      <img
+                        src={blog.imageUrl}
                         alt={blog.title}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                         onError={(e) => {
@@ -185,24 +185,31 @@ const BlogSection = () => {
 
                   {/* Blog Content - Increased padding and font sizes */}
                   <div className="p-8">
-                    <h3 className="font-bold text-2xl mb-4 text-gray-800 group-hover:text-orange-600 transition-colors line-clamp-2 min-h-[68px]">
-                      {blog.title}
-                    </h3>
-                    
+                    <Link
+                      href={`/blog/${blog.docId}`}>
+
+
+
+                      <h3 className="font-bold text-2xl mb-4 text-gray-800 group-hover:text-orange-600 transition-colors line-clamp-2 min-h-[68px]">
+                        {blog.title}
+                      </h3>
+                    </Link>
+
+
                     <p className="text-gray-600 mb-6 text-base line-clamp-4 min-h-[96px]">
                       {truncateDescription(blog.description, 180)}
                     </p>
 
                     <div className="flex items-center justify-between mt-8 pt-6 border-t border-orange-100">
-                      <Link 
+                      {/* <Link
                         href={`/blog/${blog.docId}`}
                         className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all group"
                       >
                         Read More
                         <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
-                      </Link>
-                      
-                      <button 
+                      </Link> */}
+
+                      <button
                         onClick={() => {
                           // Optional: Share functionality
                           if (navigator.share) {
@@ -226,7 +233,7 @@ const BlogSection = () => {
 
             {/* Load More Button - Orange theme */}
             {visibleBlogs < blogs.length && (
-              <motion.div 
+              <motion.div
                 className="text-center mt-16"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -253,10 +260,10 @@ const BlogSection = () => {
             </p>
           </div>
         )}
-        
+
         {/* Optional: You can add a different CTA here if needed */}
         {blogs.length > 0 && (
-          <motion.div 
+          <motion.div
             className="mt-20 text-center"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -266,7 +273,7 @@ const BlogSection = () => {
             <p className="text-gray-600 text-lg max-w-2xl mx-auto mb-8">
               Want to contribute to our blog? Share your story with us!
             </p>
-            <a 
+            <a
               href="#contact"
               className="inline-flex items-center gap-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg"
             >

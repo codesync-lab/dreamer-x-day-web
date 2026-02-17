@@ -4,8 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FaBars, FaTimes, FaLock } from 'react-icons/fa';
 import { useRouter, usePathname } from 'next/navigation';
-import Admin from '../admin/page';
-import PrivacyPolicyPage from '../sections/PrivacyPolicy';
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -47,6 +46,25 @@ const Header = () => {
     };
   }, [isMenuOpen]);
 
+  // Handle hash link clicks for smooth scrolling
+  const handleHashLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const element = document.getElementById(href.substring(1));
+      if (element) {
+        const headerOffset = 80;
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+      }
+      closeMenu();
+    }
+  };
+
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
@@ -63,23 +81,24 @@ const Header = () => {
     { text: 'Gallery', href: '#gallery' },
     { text: 'Contact', href: '#contact' },
     { text: 'Privacy Policy', href: '/privacypolicy' },
-    { text: 'Blogs', href: '#blog' }, // <-- FIXED
+    { text: 'Blogs', href: '#blog' }, // Fixed: changed from #blogs to #blog
   ];
 
   // Add dashboard link for admin page
-  if (!isDashboard) {
-    navItems.push({ text: 'Admin', href: '/dashboard' });
-  }
+  const displayNavItems = !isDashboard
+    ? [...navItems, { text: 'Admin', href: '/dashboard' }]
+    : navItems;
 
   return (
     <header
       ref={headerRef}
       className={`fixed w-full top-0 left-0 z-50 transition-all duration-300 ${isScrolled || isDashboard
-        ? 'bg-white/90 backdrop-blur-md shadow-sm py-2 sm:py-3'
-        : 'bg-black/50 backdrop-blur-sm py-3 sm:py-5'
+          ? 'bg-white/90 backdrop-blur-md shadow-sm py-2 sm:py-3'
+          : 'bg-black/50 backdrop-blur-sm py-3 sm:py-5'
         }`}
     >
-      <div className="container flex justify-between items-center">
+      <div className="container flex justify-between items-center px-4">
+        {/* Start: Logo */}
         <Link href="/" className="flex items-center z-20" onClick={closeMenu}>
           <div className="flex items-center">
             <Image
@@ -91,22 +110,23 @@ const Header = () => {
               priority
             />
             <span className={`text-lg xs:text-xl font-bold transition-colors ${isScrolled || isDashboard ? 'text-gray-800' : 'text-white'}`}>
-              DreamerX
+              DreamerXDay
             </span>
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex">
-          <ul className="flex space-x-4 lg:space-x-8">
-            {navItems.map((item) => (
+        {/* Middle: Desktop Navigation - Centered */}
+        <nav className="hidden md:flex flex-1 justify-center">
+          <ul className="flex space-x-4 lg:space-x-4">
+            {displayNavItems.map((item) => (
               <li key={item.text}>
                 <Link
                   href={item.href}
-                  className={`font-medium transition-all duration-300 border-b-2 border-transparent hover:border-orange-500 pb-1 text-sm lg:text-base ${isScrolled || isDashboard ? 'text-gray-700 hover:text-orange-600' : 'text-white/90 hover:text-white'
-                    } ${item.text === 'Admin' ? 'flex items-center' : ''}`}
+                  onClick={(e) => handleHashLinkClick(e, item.href)}
+                  className={`font-medium transition-all duration-300 border-b-2 border-transparent hover:border-orange-500 pb-1 text-sm lg:text-base inline-flex items-center ${isScrolled || isDashboard ? 'text-gray-700 hover:text-orange-600' : 'text-white/90 hover:text-white'
+                    }`}
                 >
-                  {item.text === 'Admin'}
+                  {item.text === 'Admin' && <FaLock className="mr-1 text-xs" />}
                   {item.text}
                 </Link>
               </li>
@@ -114,12 +134,14 @@ const Header = () => {
           </ul>
         </nav>
 
-        {/* CTA Button - visible on desktop */}
+        {/* End: CTA Button - visible on desktop */}
         <div className="hidden md:block">
           <a
-            href="/app-release.apk"
+            href="/DreamerxDay.apk"
             download
-            className="bg-orange-500 hover:bg-orange-600 text-white px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium transition-all shadow-sm"
+            className="bg-orange-500 hover:bg-orange-600 text-white px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium transition-all shadow-sm select-none inline-block"
+            draggable="false"
+            onMouseDown={(e) => e.preventDefault()}
           >
             Download Application
           </a>
@@ -150,32 +172,39 @@ const Header = () => {
         >
           <div className="pt-20 pb-4 px-6 h-full overflow-y-auto">
             <ul className="flex flex-col space-y-3">
-              {navItems.map((item) => (
+              {displayNavItems.map((item) => (
                 <li key={item.text} className="py-2 border-b border-gray-100">
                   <Link
                     href={item.href}
-                    className={`block font-medium text-gray-800 hover:text-orange-600 transition-colors text-lg ${item.text === 'Admin' ? 'flex items-center' : ''
-                      }`}
-                    onClick={closeMenu}
+                    className="block font-medium text-gray-800 hover:text-orange-600 transition-colors text-lg"
+                    onClick={(e) => {
+                      handleHashLinkClick(e, item.href);
+                      closeMenu();
+                    }}
                   >
-                    {item.text === 'Admin' && <FaLock className="mr-2 text-sm" />}
-                    {item.text}
+                    <span className="inline-flex items-center">
+                      {item.text === 'Admin' && <FaLock className="mr-2 text-sm" />}
+                      {item.text}
+                    </span>
                   </Link>
                 </li>
               ))}
-              <li className="pt-6">
-                <a href="/app-release.apk" download>
-                  <button className="w-full bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-md font-medium transition-all text-center">
-                    Download Application
-                  </button>
-                </a>
-              </li>
             </ul>
-            <div className="mt-8 pt-8 border-t border-gray-100">
-              <p className="text-sm text-gray-500 mb-4">Connect with us:</p>
-              <div className="flex space-x-4">
-                {/* Social media icons here if needed */}
-              </div>
+            
+            {/* Mobile Download Button */}
+            <div className="pt-6">
+              <a
+                href="/DreamerxDay.apk"
+                download
+                className="block w-full select-none"
+                draggable="false"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={closeMenu}
+              >
+                <button className="w-full bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-md font-medium transition-all text-center">
+                  Download Application
+                </button>
+              </a>
             </div>
           </div>
         </div>
@@ -184,4 +213,4 @@ const Header = () => {
   );
 };
 
-export default Header; 
+export default Header;
