@@ -27,7 +27,7 @@ const TestimonialsSection = () => {
   const testimonials: Testimonial[] = [
     {
       id: 1,
-      name: 'Sarah Johnson',
+      name: 'Ibad karimi',
       role: 'Grand Prize Winner 2023',
       quote: 'Winning the DreamerX Day grand prize changed my life! The exposure and opportunities that followed helped me launch my career in ways I never imagined possible.',
       rating: 5,
@@ -36,7 +36,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 2,
-      name: 'Michael Chen',
+      name: 'Hamza khokar',
       role: 'Innovation Award Recipient',
       quote: 'Our project gained so much visibility through DreamerX Day. We\'ve since secured additional funding and expanded our reach to help more people in need.',
       rating: 5,
@@ -45,7 +45,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 3,
-      name: 'Leila Rodriguez',
+      name: 'Abdullah Gul',
       role: 'Community Impact Award Winner',
       quote: 'Our project gained so much visibility through DreamerX Day. We\'ve since secured additional funding and expanded our reach to help more people in need.',
       rating: 5,
@@ -54,7 +54,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 4,
-      name: 'David Thompson',
+      name: 'Rehan Ali',
       role: 'Participant',
       quote: 'Even though I didn\'t win, the connections I made at DreamerX Day were priceless. I\'ve collaborated with three other participants on new projects since then!',
       rating: 4,
@@ -63,7 +63,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 5,
-      name: 'Aisha Patel',
+      name: 'Muhammad Ahmed',
       role: 'Rising Star Winner',
       quote: 'As someone just starting out, winning the Rising Star award gave me the confidence boost I needed. The mentorship that came with it has been transformative.',
       rating: 5,
@@ -72,7 +72,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 6,
-      name: 'Carlos Mendez',
+      name: 'Babar Ali',
       role: 'Participant',
       quote: 'The workshops at DreamerX Day taught me skills I use every day in my creative practice. The experience was worth far more than the registration fee!',
       rating: 4,
@@ -81,7 +81,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 7,
-      name: 'Jennifer Wu',
+      name: 'Ali Jaffery',
       role: 'Mentor',
       quote: 'Being a mentor at DreamerX Day is incredibly rewarding. Seeing the growth and breakthroughs participants experience during the event reminds me why I love this field.',
       rating: 5,
@@ -90,7 +90,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 8,
-      name: 'Marcus Williams',
+      name: 'Rameez Shaheen',
       role: 'Participant',
       quote: 'The organization was flawless, and the energy was electric. DreamerX Day created an environment where creativity and innovation naturally flourished.',
       rating: 5,
@@ -99,7 +99,7 @@ const TestimonialsSection = () => {
     },
     {
       id: 9,
-      name: 'Rebecca Lee',
+      name: 'Ahmed Shahzad',
       role: 'Mentor',
       quote: 'I\'ve been a mentor at many events, but DreamerX Day stands out for its genuine commitment to nurturing talent and fostering meaningful connections.',
       rating: 5,

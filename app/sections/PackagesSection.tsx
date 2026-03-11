@@ -130,7 +130,7 @@ const PackagesSection = () => {
       },
       {
         id: 'package2',
-        name: 'Package 2 - DAILY',
+        name: 'Package 2 - Daily',
         description: 'Watch 15 ads, refreshed every 30 cycles within a month.',
         refreshRate: 'Every Tuesday and Friday',
         adCount: 15,
@@ -145,7 +145,7 @@ const PackagesSection = () => {
       },
       {
         id: 'package3',
-        name: 'Package 3 - FORTNIGHLY',
+        name: 'Package 3 - Fortnighly',
         description: '25 ads refreshed every 2 cycles within a month',
         refreshRate: 'Every Sunday',
         adCount: 25,
@@ -160,7 +160,7 @@ const PackagesSection = () => {
       },
       {
         id: 'package4',
-        name: 'Package 4 - PREMIUM',
+        name: 'Package 4 - Premium',
         description: 'Watch 37 ads refreshed every 8 cycles within a month',
         refreshRate: 'Every 15 days',
         adCount: 37,
@@ -175,7 +175,7 @@ const PackagesSection = () => {
       },
       {
         id: 'package5',
-        name: 'Package 5 - MYSTERY BOX',
+        name: 'Package 5 - Mystery Box',
         description: 'This package is currently not available it will be available soon',
         refreshRate: 'TBA',
         adCount: "Subscribe",
@@ -192,7 +192,7 @@ const PackagesSection = () => {
       },
       {
         id: 'package6',
-        name: 'Package 6 - ULTRA',
+        name: 'Package 6 - Ultra',
         description: '55 ads refreshed every 4 cycles within a month',
         refreshRate: 'Every 4 weeks',
         adCount: 55,

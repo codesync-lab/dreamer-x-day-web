@@ -93,7 +93,7 @@ type UserDocument = {
     date: string;
     email: string;
     country: string;
-    isActive: string;
+    isActive: boolean;
     paymentMethod: string;
     points: string;
 };

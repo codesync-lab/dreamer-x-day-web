@@ -40,7 +40,8 @@ import {
   useMediaQuery,
   Grid,
   Divider,
-  InputAdornment
+  InputAdornment,
+  LinearProgress
 } from "@mui/material";
 
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -64,7 +65,28 @@ import {
 import { insertCollection } from "@/app/firebase/insertCollection";
 import { deleteDocument } from "@/app/firebase/deleteDoc";
 import { updateDocument } from "@/app/firebase/updatedDocument";
-import COLORS from "@/app/helpers/constants";
+
+// Update COLORS constant
+const COLORS = {
+  deepOrange: '#f57c00',
+  deepOrangeDark: '#e65100',
+  // Add other colors as needed
+};
+
+// Update Document type to match the one from getAllUsers
+type PaymentAccount = {
+  bankName: string;
+  accountNumber: string;
+  accountHolderName: string;
+};
+
+interface AdProgress {
+  adsWatched: number;
+  isCompleted: boolean;
+  lastUpdated: string | Date;
+  packageName: string;
+  totalAds: number;
+}
 
 type Document = {
   docId: string;
@@ -76,7 +98,8 @@ type Document = {
   isAdmin: boolean;
   paymentMethod: string;
   points: string;
-  paymentAccount: string;
+  paymentAccount: PaymentAccount;
+  adProgress: AdProgress | null;
 };
 
 const columnHelper = createColumnHelper<Document>();
@@ -100,6 +123,10 @@ const Users: React.FC = () => {
   const [payments, setPayments] = React.useState<any[]>([]);
   const [loadingPayments, setLoadingPayments] = React.useState(false);
 
+  // New state for Ads dialog
+  const [openAdsDialog, setOpenAdsDialog] = React.useState(false);
+  const [selectedUserForAds, setSelectedUserForAds] = React.useState<Document | null>(null);
+
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -111,6 +138,18 @@ const Users: React.FC = () => {
   const handleCloseDialog = () => {
     setOpenDialog(false);
     setSelectedRow(null);
+  };
+
+  // New handlers for Ads dialog
+  const handleOpenAdsDialog = (user: Document) => {
+    setSelectedUserForAds(user);
+    console.log("ads detail", JSON.stringify(selectedUserForAds?.adProgress))
+    setOpenAdsDialog(true);
+  };
+
+  const handleCloseAdsDialog = () => {
+    setOpenAdsDialog(false);
+    setSelectedUserForAds(null);
   };
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, user: Document) => {
@@ -212,7 +251,7 @@ const Users: React.FC = () => {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    // Debounce search by 150ms (reduced from 300ms for better responsiveness)
+    // Debounce search by 150ms
     searchTimeoutRef.current = setTimeout(() => {
       if (query.trim() === "") {
         setFilteredData(data);
@@ -370,6 +409,51 @@ const Users: React.FC = () => {
         },
         size: 100,
       }),
+      columnHelper.accessor("points", {
+        header: "Points",
+        cell: (info) => (
+          <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
+            {info.getValue()}
+          </Typography>
+        ),
+        size: isSmallScreen ? 120 : 150,
+      }),
+
+      // Add the new Ads View column
+      columnHelper.display({
+        id: "ads",
+        header: "Ads Progress",
+        cell: ({ row }) => {
+          const user = row.original;
+          const hasAds = user.adProgress !== null;
+
+          return (
+            <Box>
+              {hasAds ? (
+                <Chip
+                  label="View Ads Datail"
+                  onClick={() => handleOpenAdsDialog(user)}
+                  sx={{
+                    backgroundColor: COLORS.deepOrange,
+                    color: "white",
+                    cursor: "pointer",
+                    '&:hover': {
+                      backgroundColor: COLORS.deepOrangeDark,
+                    }
+                  }}
+                  size="small"
+                />
+              ) : (
+                <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                  No History
+                </Typography>
+              )}
+            </Box>
+          );
+        },
+        size: isSmallScreen ? 100 : 120,
+      }),
+
       columnHelper.accessor("paymentAccount", {
         header: "Account Number",
         cell: (info) => {
@@ -443,7 +527,6 @@ const Users: React.FC = () => {
 
     return baseColumns;
   }, [isSmallScreen, isMediumScreen]);
-
   const fetchSupportData = async () => {
     setLoading(true);
     try {
@@ -601,7 +684,7 @@ const Users: React.FC = () => {
                     backgroundColor: COLORS.deepOrange,
                     color: "white",
                     "&:hover": {
-                      backgroundColor: COLORS.deepOrange,
+                      backgroundColor: COLORS.deepOrangeDark,
                     },
                     "&:disabled": {
                       backgroundColor: "#cccccc",
@@ -727,6 +810,29 @@ const Users: React.FC = () => {
                           </Typography>
                         </Box>
 
+                        <Box mb={1}>
+                          <Typography variant="body2" fontWeight="medium">
+                            Ads Progress:
+                          </Typography>
+                          {row.adProgress ? (
+                            <Chip
+                              label="View Ads"
+                              onClick={() => handleOpenAdsDialog(row)}
+                              size="small"
+                              sx={{
+                                backgroundColor: COLORS.deepOrange,
+                                color: "white",
+                                cursor: "pointer",
+                                mt: 0.5
+                              }}
+                            />
+                          ) : (
+                            <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                              No History
+                            </Typography>
+                          )}
+                        </Box>
+
                         <Box>
                           <Typography variant="body2" fontWeight="medium">
                             Joined Date:
@@ -753,9 +859,8 @@ const Users: React.FC = () => {
                 height: '8px',
                 width: '8px',
               },
-
-              "&::-webkit-scrollbar-track":{
-                background:""
+              "&::-webkit-scrollbar-track": {
+                background: ""
               }
             }}>
               <MUITable stickyHeader>
@@ -803,6 +908,8 @@ const Users: React.FC = () => {
           )}
         </Box>
       )}
+
+      {/* User History Dialog */}
       <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="md" fullWidth>
         <DialogTitle>User History</DialogTitle>
 
@@ -826,7 +933,7 @@ const Users: React.FC = () => {
 
                   <Grid size={{ xs: 12, md: 6 }}>
                     <Typography>
-                      <strong>email:</strong> {selectedRow.email}
+                      <strong>Email:</strong> {selectedRow.email}
                     </Typography>
                   </Grid>
 
@@ -921,6 +1028,178 @@ const Users: React.FC = () => {
 
         <DialogActions>
           <Button onClick={handleCloseDialog} variant="outlined">
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Ads Progress Dialog */}
+      <Dialog
+        open={openAdsDialog}
+        onClose={handleCloseAdsDialog}
+        maxWidth="md" // Increased from "sm" to "md" to show multiple packages better
+        fullWidth
+      >
+        <DialogTitle>
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Typography variant="h6">Ad Progress History</Typography>
+            <IconButton onClick={handleCloseAdsDialog} size="small">
+              <ClearIcon />
+            </IconButton>
+          </Box>
+        </DialogTitle>
+
+        <DialogContent dividers>
+          {selectedUserForAds && (
+            <>
+              {/* User Summary */}
+              <Box mb={3} p={2} bgcolor="#f5f5f5" borderRadius={1}>
+                <Typography variant="subtitle2" gutterBottom>
+                  <strong>User:</strong> {selectedUserForAds.fullName}
+                </Typography>
+                <Typography variant="subtitle2" gutterBottom>
+                  <strong>Email:</strong> {selectedUserForAds.email}
+                </Typography>
+                <Typography variant="subtitle2">
+                  <strong>User ID:</strong> {selectedUserForAds.docId}
+                </Typography>
+                <Typography variant="subtitle2" sx={{ mt: 1 }}>
+                  <strong>Total Points:</strong> {selectedUserForAds.points}
+                </Typography>
+              </Box>
+
+              {/* Ad Progress Details - Show ALL packages */}
+              {selectedUserForAds.adProgress ? (
+                <Box>
+                  <Typography variant="h6" gutterBottom sx={{ fontSize: '1rem', fontWeight: 600, mb: 2 }}>
+                    Active Packages ({Object.keys(selectedUserForAds.adProgress).length})
+                  </Typography>
+
+                  {/* Loop through each package in adProgress */}
+                  {Object.entries(selectedUserForAds.adProgress).map(([packageId, progress]: [string, any]) => (
+                    <Paper
+                      key={packageId}
+                      elevation={2}
+                      sx={{
+                        p: 2,
+                        mb: 2,
+                        borderRadius: 2,
+                        border: '1px solid #e0e0e0',
+                        '&:last-child': { mb: 0 }
+                      }}
+                    >
+                      {/* Package Header with ID */}
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                        <Typography variant="subtitle1" fontWeight="bold" color="primary">
+                          {progress.packageName} {packageId && `(Package #${packageId})`}
+                        </Typography>
+                        <Chip
+                          label={progress.isCompleted ? "Completed" : "In Progress"}
+                          color={progress.isCompleted ? "success" : "warning"}
+                          size="small"
+                        />
+                      </Box>
+
+                      <Grid container spacing={2}>
+                        {/* Ads Watched */}
+                        <Grid size={{ xs: 6 }}>
+                          <Paper elevation={0} sx={{ p: 2, bgcolor: '#e3f2fd', textAlign: 'center' }}>
+                            <Typography variant="body2" color="text.secondary">Ads Watched</Typography>
+                            <Typography variant="h5" color="primary">
+                              {progress.adsWatched || 0}
+                            </Typography>
+                          </Paper>
+                        </Grid>
+
+                        {/* Total Ads */}
+                        <Grid size={{ xs: 6 }}>
+                          <Paper elevation={0} sx={{ p: 2, bgcolor: '#e8f5e8', textAlign: 'center' }}>
+                            <Typography variant="body2" color="text.secondary">Total Ads</Typography>
+                            <Typography variant="h5" color="success.main">
+                              {progress.totalAds || 0}
+                            </Typography>
+                          </Paper>
+                        </Grid>
+
+                        {/* Progress Bar */}
+                        <Grid size={{ xs: 12 }}>
+                          <Paper elevation={0} sx={{ p: 2, bgcolor: '#fff3e0' }}>
+                            <Typography variant="body2" color="text.secondary">Progress</Typography>
+                            <Box display="flex" alignItems="center" gap={1}>
+                              <Box flex={1}>
+                                <LinearProgress
+                                  variant="determinate"
+                                  value={((progress.adsWatched || 0) / (progress.totalAds || 1)) * 100}
+                                  sx={{
+                                    height: 10,
+                                    borderRadius: 5,
+                                    backgroundColor: '#ffe0b2',
+                                    '& .MuiLinearProgress-bar': {
+                                      backgroundColor: progress.isCompleted ? '#4caf50' : '#f57c00'
+                                    }
+                                  }}
+                                />
+                              </Box>
+                              <Typography variant="body2" fontWeight="bold">
+                                {Math.round(((progress.adsWatched || 0) / (progress.totalAds || 1)) * 100)}%
+                              </Typography>
+                            </Box>
+                          </Paper>
+                        </Grid>
+
+                        {/* Last Updated */}
+                        <Grid size={{ xs: 12 }}>
+                          <Box display="flex" justifyContent="flex-end">
+                            <Typography variant="caption" color="text.secondary">
+                              Last Updated: {new Date(progress.lastUpdated).toLocaleString()}
+                            </Typography>
+                          </Box>
+                        </Grid>
+                      </Grid>
+                    </Paper>
+                  ))}
+
+                  {/* Summary Stats */}
+                  <Box mt={3} p={2} bgcolor="#f5f5f5" borderRadius={1}>
+                    <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
+                      Summary
+                    </Typography>
+                    <Grid container spacing={2}>
+                      <Grid size={{ xs: 4 }}>
+                        <Typography variant="body2" color="text.secondary">Total Packages</Typography>
+                        <Typography variant="h6">{Object.keys(selectedUserForAds.adProgress).length}</Typography>
+                      </Grid>
+                      <Grid size={{ xs: 4 }}>
+                        <Typography variant="body2" color="text.secondary">Completed</Typography>
+                        <Typography variant="h6" color="success.main">
+                          {Object.values(selectedUserForAds.adProgress).filter((p: any) => p.isCompleted).length}
+                        </Typography>
+                      </Grid>
+                      <Grid size={{ xs: 4 }}>
+                        <Typography variant="body2" color="text.secondary">In Progress</Typography>
+                        <Typography variant="h6" color="warning.main">
+                          {Object.values(selectedUserForAds.adProgress).filter((p: any) => !p.isCompleted).length}
+                        </Typography>
+                      </Grid>
+                    </Grid>
+                  </Box>
+                </Box>
+              ) : (
+                <Box textAlign="center" py={4}>
+                  <Typography variant="body1" color="text.secondary" gutterBottom>
+                    No ad progress history available for this user.
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    The user hasn't started any ad campaigns yet.
+                  </Typography>
+                </Box>
+              )}
+            </>
+          )}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleCloseAdsDialog} variant="contained" color="primary">
             Close
           </Button>
         </DialogActions>

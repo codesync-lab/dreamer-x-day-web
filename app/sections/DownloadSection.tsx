@@ -120,7 +120,7 @@ const DownloadSection = () => {
                 >
                   <div className="flex items-center justify-center">
                      <FaApple className="mr-2" />
-                    <span>Comming Soon</span>
+                    <span>Coming Soon</span>
                   </div>
                 </a>
               </div>

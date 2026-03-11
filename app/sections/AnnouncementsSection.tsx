@@ -33,7 +33,7 @@ const AnnouncementsSection = () => {
         }));
 
         console.log("Mapped data:", mappedData);
-        
+
         // Sort: Newest first
         mappedData.sort((a, b) => {
           const dateA = a.date instanceof Date ? a.date : new Date(a.date);
@@ -160,9 +160,9 @@ const AnnouncementsSection = () => {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <h3 className="text-md font-semibold text-gray-800">
+                        <h5 className="text-md font-semibold text-gray-800 capitalize">
                           {announcement.title}
-                        </h3>
+                        </h5>
                         <div className="text-xs text-gray-500 flex items-center whitespace-nowrap ml-2">
                           <FaCalendarAlt className="mr-1 text-[10px]" />
                           <span>{formatDate(announcement.date)}</span>

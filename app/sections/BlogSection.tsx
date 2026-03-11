@@ -4,6 +4,7 @@ import { FaCalendar, FaExternalLinkAlt, FaArrowRight } from 'react-icons/fa';
 import { useEffect, useState } from 'react';
 import { getAllBlogs } from '../firebase/getAllBlogs';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation'; // Add this import
 
 type Blog = {
   docId: string;
@@ -14,6 +15,7 @@ type Blog = {
 };
 
 const BlogSection = () => {
+  const router = useRouter(); // Add router
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,8 +87,9 @@ const BlogSection = () => {
     return text.substring(0, maxLength) + '...';
   };
 
-  const handleLoadMore = () => {
-    setVisibleBlogs(prev => prev + 4); // Load 4 more blogs
+  // Update handleLoadMore to navigate to all blogs page
+  const handleViewAllBlogs = () => {
+   router.push('/allblogs');// Navigate to all blogs page
   };
 
   if (loading) {
@@ -185,29 +188,24 @@ const BlogSection = () => {
 
                   {/* Blog Content - Increased padding and font sizes */}
                   <div className="p-8">
-                    <Link
-                      href={`/blog/${blog.docId}`}>
-
-
-
+                    <Link href={`/blog/${blog.docId}`}>
                       <h3 className="font-bold text-2xl mb-4 text-gray-800 group-hover:text-orange-600 transition-colors line-clamp-2 min-h-[68px]">
                         {blog.title}
                       </h3>
                     </Link>
-
 
                     <p className="text-gray-600 mb-6 text-base line-clamp-4 min-h-[96px]">
                       {truncateDescription(blog.description, 180)}
                     </p>
 
                     <div className="flex items-center justify-between mt-8 pt-6 border-t border-orange-100">
-                      {/* <Link
+                      <Link
                         href={`/blog/${blog.docId}`}
                         className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all group"
                       >
                         Read More
                         <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
-                      </Link> */}
+                      </Link>
 
                       <button
                         onClick={() => {
@@ -231,8 +229,8 @@ const BlogSection = () => {
               ))}
             </motion.div>
 
-            {/* Load More Button - Orange theme */}
-            {visibleBlogs < blogs.length && (
+            {/* View All Blogs Button - Navigates to all blogs page */}
+            {blogs.length > 4 && (
               <motion.div
                 className="text-center mt-16"
                 initial={{ opacity: 0, y: 20 }}
@@ -240,10 +238,10 @@ const BlogSection = () => {
                 viewport={{ once: true }}
               >
                 <button
-                  onClick={handleLoadMore}
+                  onClick={handleViewAllBlogs}
                   className="inline-flex items-center gap-3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all group text-lg"
                 >
-                  Load More Blogs
+                  View All Blogs
                   <FaArrowRight className="group-hover:translate-x-2 transition-transform" />
                 </button>
               </motion.div>

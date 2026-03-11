@@ -8,17 +8,36 @@ type PaymentAccount = {
   accountHolderName: string;
 };
 
+interface AdProgress {
+  adsWatched: number;
+  isCompleted: boolean;
+  lastUpdated: string | Date;
+  packageName: string;
+  totalAds: number;
+}
+
+// Update Document type to have adProgress as an array or record
 type Document = {
   docId: string;
   fullName: string;
   date: string;
   email: string;
   country: string;
-  isActive: string;
-  isAdmin: string;
+  isActive: boolean;
+  isAdmin: boolean;
   paymentMethod: string;
   points: string;
   paymentAccount: PaymentAccount;
+  adProgress: Record<string, AdProgress> | null; // Changed to Record type
+  adProgressArray?: AdProgress[]; // Optional array for easier display
+};
+
+// Helper function to convert Firebase timestamp to Date string
+const convertTimestamp = (timestamp: any): string => {
+  if (timestamp?.seconds) {
+    return new Date(timestamp.seconds * 1000).toISOString();
+  }
+  return timestamp || new Date().toISOString();
 };
 
 export const getAllUsers = async (): Promise<Document[]> => {
@@ -31,25 +50,62 @@ export const getAllUsers = async (): Promise<Document[]> => {
     const documents: Document[] = querySnapshot.docs.map((doc) => {
       const data = doc.data();
 
+      // Handle adProgress data (which is an object with numbered keys)
+      let adProgressData: Record<string, AdProgress> | null = null;
+      let adProgressArray: AdProgress[] = [];
+      
+      if (data.adProgress) {
+        console.log("Raw adProgress data:", JSON.stringify(data.adProgress, null, 2));
+        
+        adProgressData = {};
+        
+        // Iterate through each key in the adProgress object
+        Object.keys(data.adProgress).forEach((key) => {
+          const progressItem = data.adProgress[key];
+          
+          // Convert the progress item to match AdProgress interface
+          const convertedItem: AdProgress = {
+            adsWatched: progressItem.adsWatched || 0,
+            isCompleted: progressItem.isCompleted || false,
+            lastUpdated: convertTimestamp(progressItem.lastUpdated),
+            packageName: progressItem.packageName || "",
+            totalAds: progressItem.totalAds || 0
+          };
+          
+          // Store in record with the same key
+          if (adProgressData) {
+            adProgressData[key] = convertedItem;
+          }
+          
+          // Also add to array for easier display
+          adProgressArray.push(convertedItem);
+        });
+        
+        console.log("Converted adProgress record:", adProgressData);
+        console.log("Converted adProgress array:", adProgressArray);
+      }
+
       return {
-        docId: data.uid || "",
+        docId: data.uid || doc.id || "", // Fallback to doc.id if uid not available
         fullName: data.fullName || "",
         email: data.email || "",
-        date: data.createdAt || "",
+        date: data.createdAt || data.date || "", // Handle both createdAt and date fields
         country: data.country || "",
-        isActive: data.isActive || "",
-        isAdmin: data.isAdmin || "",
+        isActive: data.isActive, // Convert to string if boolean
+        isAdmin: data.isAdmin,
         paymentMethod: data.paymentMethod || "",
-        points: data.points || "",
+        points: data.points?.toString() || "0", // Convert to string if number
         paymentAccount: {
           bankName: data.paymentAccount?.bankName || "",
           accountNumber: data.paymentAccount?.accountNumber || "",
           accountHolderName: data.paymentAccount?.accountHolderName || "",
         },
+        adProgress: adProgressData, // Store as record with keys
+        adProgressArray: adProgressArray.length > 0 ? adProgressArray : undefined // Store as array for easy display
       };
     });
 
-    console.log("Documents===============>::", JSON.stringify(documents, null, 2));
+    console.log("Documents with adProgress===============>::", JSON.stringify(documents, null, 2));
     return documents;
   } catch (error) {
     console.error("Error fetching users:", error);
