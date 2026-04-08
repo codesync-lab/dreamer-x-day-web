@@ -35,7 +35,9 @@ import AddIcon from "@mui/icons-material/Add";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import { deleteDocument } from "@/app/firebase/deleteDoc";
+import { updateDocument } from "@/app/firebase/updateDocutments"; // You'll need to create this
 import {
   ColumnDef,
   createColumnHelper,
@@ -44,7 +46,7 @@ import {
   flexRender,
 } from "@tanstack/react-table";
 import { insertCollection } from "@/app/firebase/insertCollection";
-import { getAllBlogs } from "@/app/firebase/getAllBlogs"; // You'll need to create this
+import { getAllBlogs } from "@/app/firebase/getAllBlogs";
 
 import COLORS from "@/app/helpers/constants";
 
@@ -84,9 +86,43 @@ const BlogManagement: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [image, setImage] = useState<File | null>(null);
+  const [editingBlog, setEditingBlog] = useState<Document | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleOpenDialog = () => setOpenDialog(true);
+  const handleOpenDialog = () => {
+    setIsEditing(false);
+    setEditingBlog(null);
+    setForm(initialState);
+    setImagePreview(null);
+    setImage(null);
+    setErrors({
+      title: "",
+      description: "",
+      date: "",
+    });
+    setOpenDialog(true);
+  };
+
+  const handleEditBlog = (blog: Document) => {
+    setIsEditing(true);
+    setEditingBlog(blog);
+    setForm({
+      title: blog.title,
+      description: blog.description,
+      imageUrl: blog.imageUrl,
+      date: new Date(blog.date),
+    });
+    setImagePreview(blog.imageUrl);
+    setImage(null);
+    setErrors({
+      title: "",
+      description: "",
+      date: "",
+    });
+    setOpenDialog(true);
+  };
+
   const handleCloseDialog = () => {
     setForm(initialState);
     setErrors({
@@ -95,6 +131,9 @@ const BlogManagement: React.FC = () => {
       date: "",
     });
     setImagePreview(null);
+    setImage(null);
+    setEditingBlog(null);
+    setIsEditing(false);
     setOpenDialog(false);
     setIsSubmitting(false);
   };
@@ -113,6 +152,11 @@ const BlogManagement: React.FC = () => {
 
   const handleDelete = async (doc: Document) => {
     if (!doc.docId) return;
+    
+    if (!confirm(`Are you sure you want to delete "${doc.title}"? This action cannot be undone.`)) {
+      return;
+    }
+    
     const result = await deleteDocument(doc.docId, "BlogManagement");
     if (result.success) {
       setAlert({ type: "success", message: "Blog deleted successfully!" });
@@ -192,18 +236,32 @@ const BlogManagement: React.FC = () => {
           size: isSmallScreen ? 100 : 120,
         }),
         {
-          id: "delete",
+          id: "actions",
           header: "Actions",
           cell: ({ row }) => (
-            <IconButton
-              onClick={() => handleDelete(row.original)}
-              color="error"
-              size="small"
-            >
-              <DeleteIcon fontSize={isSmallScreen ? "small" : "medium"} />
-            </IconButton>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <IconButton
+                onClick={() => handleEditBlog(row.original)}
+                color="primary"
+                size="small"
+                sx={{
+                  '&:hover': {
+                    backgroundColor: 'rgba(25, 118, 210, 0.04)',
+                  }
+                }}
+              >
+                <EditIcon fontSize={isSmallScreen ? "small" : "medium"} />
+              </IconButton>
+              <IconButton
+                onClick={() => handleDelete(row.original)}
+                color="error"
+                size="small"
+              >
+                <DeleteIcon fontSize={isSmallScreen ? "small" : "medium"} />
+              </IconButton>
+            </Box>
           ),
-          size: 80,
+          size: 100,
         },
       ];
 
@@ -222,7 +280,7 @@ const BlogManagement: React.FC = () => {
 
   const fetchBlogData = async () => {
     try {
-      const result = await getAllBlogs(); // Create this function similar to getAllEvents
+      const result = await getAllBlogs();
       setData(result);
     } catch (error) {
       console.error("Error fetching blog data:", error);
@@ -290,15 +348,16 @@ const BlogManagement: React.FC = () => {
     setIsSubmitting(true);
     setAlert(null);
 
-    let imageUrl = "";
+    let imageUrl = form.imageUrl;
 
     try {
+      // Upload new image if selected
       if (image) {
         const path = `blog-images/${Date.now()}-${image.name}`;
         const storageRef = ref(storage, path);
         const uploadTask = uploadBytesResumable(storageRef, image);
 
-        await new Promise<void>((resolve, reject) => {
+        imageUrl = await new Promise<string>((resolve, reject) => {
           uploadTask.on(
             "state_changed",
             null,
@@ -308,30 +367,44 @@ const BlogManagement: React.FC = () => {
               reject(error);
             },
             async () => {
-              imageUrl = await getDownloadURL(uploadTask.snapshot.ref);
-              resolve();
+              const url = await getDownloadURL(uploadTask.snapshot.ref);
+              resolve(url);
             }
           );
         });
       }
 
-      const result = await insertCollection("BlogManagement", {
+      const blogData = {
         title: form.title,
         description: form.description,
         imageUrl: imageUrl,
         date: form.date?.toISOString(),
-      });
+      };
+
+      let result;
+      if (isEditing && editingBlog) {
+        // Update existing blog
+        result = await updateDocument("BlogManagement", editingBlog.docId, blogData);
+        if (result.success) {
+          setAlert({ type: "success", message: "Blog updated successfully!" });
+        }
+      } else {
+        // Add new blog
+        result = await insertCollection("BlogManagement", blogData);
+        if (result.success) {
+          setAlert({ type: "success", message: "Blog added successfully!" });
+        }
+      }
 
       if (result.success) {
-        setAlert({ type: "success", message: "Blog added successfully!" });
         handleRefresh();
         handleCloseDialog();
       } else {
-        setAlert({ type: "error", message: result.error || "Failed to add blog." });
+        setAlert({ type: "error", message: result.error || `Failed to ${isEditing ? 'update' : 'add'} blog.` });
       }
     } catch (error) {
       console.error("Error:", error);
-      setAlert({ type: "error", message: "An error occurred while saving the blog." });
+      setAlert({ type: "error", message: `An error occurred while ${isEditing ? 'updating' : 'saving'} the blog.` });
     } finally {
       setIsSubmitting(false);
     }
@@ -374,7 +447,7 @@ const BlogManagement: React.FC = () => {
                 {loading ? (
                   <CircularProgress size={24} sx={{ color: "white" }} />
                 ) : (
-                  <RefreshIcon sx={{width:40}} />
+                  <RefreshIcon sx={{ width: 40 }} />
                 )}
               </IconButton>
             </Tooltip>
@@ -406,15 +479,15 @@ const BlogManagement: React.FC = () => {
                     sx={{
                       width: '100%',
                       height: '100%',
-                      minWidth:"300px",
+                      minWidth: "300px",
                       borderRadius: 2,
                       boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                     }}
                   >
                     <CardContent sx={{ p: 2 }}>
-                      {/* Top section: Image + Title + Delete */}
-                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                        <Box display="flex" alignItems="center">
+                      {/* Top section: Image + Title + Actions */}
+                      <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
+                        <Box display="flex" alignItems="center" flex={1}>
                           <Avatar
                             src={row.imageUrl}
                             sx={{ width: 90, height: 90, mr: 2 }}
@@ -426,9 +499,23 @@ const BlogManagement: React.FC = () => {
                           </Box>
                         </Box>
 
-                        <IconButton onClick={() => handleDelete(row)} color="error" size="small">
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                        <Box display="flex" gap={1}>
+                          <IconButton 
+                            onClick={() => handleEditBlog(row)} 
+                            color="primary" 
+                            size="small"
+                            sx={{
+                              '&:hover': {
+                                backgroundColor: 'rgba(25, 118, 210, 0.04)',
+                              }
+                            }}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                          <IconButton onClick={() => handleDelete(row)} color="error" size="small">
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
                       </Box>
 
                       {/* Date */}
@@ -441,16 +528,22 @@ const BlogManagement: React.FC = () => {
                           })}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Blog ID: {row.docId ? String(row.docId).substring(0, 6) : ""}
+                          ID: {row.docId ? String(row.docId).substring(0, 6) : ""}
                         </Typography>
                       </Box>
 
                       {/* Description */}
                       <Typography
                         variant="body2"
-                        sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'break-word' }}
+                        sx={{ 
+                          whiteSpace: 'pre-wrap', 
+                          overflowWrap: 'break-word',
+                          mt: 1
+                        }}
                       >
-                        {row.description}
+                        {row.description.length > 200 
+                          ? `${row.description.substring(0, 200)}...` 
+                          : row.description}
                       </Typography>
                     </CardContent>
                   </Card>
@@ -506,7 +599,7 @@ const BlogManagement: React.FC = () => {
             </TableContainer>
           )}
 
-          {/* Form Dialog */}
+          {/* Form Dialog - Updated for Edit Mode */}
           <Dialog
             open={openDialog}
             onClose={handleCloseDialog}
@@ -514,7 +607,9 @@ const BlogManagement: React.FC = () => {
             fullWidth
             fullScreen={isSmallScreen}
           >
-            <DialogTitle>Blog Form</DialogTitle>
+            <DialogTitle>
+              {isEditing ? "Edit Blog" : "Add New Blog"}
+            </DialogTitle>
             <DialogContent>
               <Box component="form" noValidate>
                 <Stack spacing={3} mt={1}>
@@ -540,7 +635,12 @@ const BlogManagement: React.FC = () => {
                           justifyContent: 'center',
                           border: '2px dotted #ccc',
                           position: 'relative',
+                          cursor: 'pointer',
+                          '&:hover': {
+                            opacity: 0.9,
+                          },
                         }}
+                        onClick={() => fileInputRef.current?.click()}
                       >
                         {imagePreview ? (
                           <img
@@ -554,25 +654,39 @@ const BlogManagement: React.FC = () => {
                             }}
                           />
                         ) : (
-                          <span></span>
+                          <Box textAlign="center" p={2}>
+                            <PhotoCameraIcon sx={{ fontSize: 40, color: '#999', mb: 1 }} />
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              Click to upload image
+                            </Typography>
+                          </Box>
                         )}
 
-                        <IconButton
-                          onClick={() => fileInputRef.current?.click()}
-                          sx={{
-                            position: "absolute",
-                            top: "50%",
-                            left: "50%",
-                            transform: "translate(-50%, -50%)",
-                            backgroundColor: "white",
-                            border: "1px solid #ccc",
-                            "&:hover": {
-                              backgroundColor: "#f5f5f5",
-                            },
-                          }}
-                        >
-                          <AddIcon fontSize="small" />
-                        </IconButton>
+                        {imagePreview && (
+                          <IconButton
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setImagePreview(null);
+                              setImage(null);
+                              if (isEditing) {
+                                setForm({ ...form, imageUrl: "" });
+                              }
+                            }}
+                            sx={{
+                              position: "absolute",
+                              top: 8,
+                              right: 8,
+                              backgroundColor: "rgba(0,0,0,0.5)",
+                              color: "white",
+                              "&:hover": {
+                                backgroundColor: "rgba(0,0,0,0.7)",
+                              },
+                            }}
+                            size="small"
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        )}
                       </Box>
                     </Box>
                   </Box>
@@ -660,6 +774,9 @@ const BlogManagement: React.FC = () => {
                   letterSpacing: 1,
                   px: 4,
                   py: 1,
+                  '&:hover': {
+                    backgroundColor: COLORS.deepOrange || COLORS.deepOrange,
+                  }
                 }}
                 disabled={isSubmitting}
                 size={isSmallScreen ? "small" : "medium"}
@@ -667,7 +784,7 @@ const BlogManagement: React.FC = () => {
                 {isSubmitting ? (
                   <CircularProgress size={20} sx={{ color: "white" }} />
                 ) : (
-                  "Submit"
+                  isEditing ? "Update" : "Submit"
                 )}
               </Button>
             </DialogActions>

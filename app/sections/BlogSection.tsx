@@ -199,13 +199,13 @@ const BlogSection = () => {
                     </p>
 
                     <div className="flex items-center justify-between mt-8 pt-6 border-t border-orange-100">
-                      <Link
+                      {/* <Link
                         href={`/blog/${blog.docId}`}
                         className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all group"
                       >
                         Read More
                         <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
-                      </Link>
+                      </Link> */}
 
                       <button
                         onClick={() => {
