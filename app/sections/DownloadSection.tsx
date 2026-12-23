@@ -1,148 +1,49 @@
-'use client';
-import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { FaApple, FaAndroid } from 'react-icons/fa';
+import { FaGooglePlay } from 'react-icons/fa';
 import { PLAY_STORE_URL } from '../helpers/constants';
+import { Section, ButtonLink, CARD } from '../components/site/ui';
 
-const DownloadSection = () => {
+/**
+ * #download. One action (Google Play) plus the QR for people reading the site
+ * on a laptop. iOS is not released, so it is a plain line of text rather than
+ * a fake store card. The old section was a full orange gradient with
+ * hardcoded orange-100/green-600 text colours that ignored the theme.
+ * The QR (public/images/play-store-qr.svg) encodes PLAY_STORE_URL.
+ */
+export default function DownloadSection() {
   return (
-    <section id="download" className="section overflow-hidden bg-gradient-to-br from-primary to-primary-active text-white py-20">
-      <div className="container mx-auto px-4">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="inline-block px-4 py-1 bg-white/20 rounded-full text-white text-sm font-semibold mb-4">
-            MOBILE APP
-          </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Download Our App</h2>
-          <div className="w-20 h-1 bg-white mx-auto mb-6"></div>
-          <p className="text-orange-100 max-w-3xl mx-auto">
-            Get the DreamerxDay app on your Android device and start earning points by watching ads. An iOS version is not available yet.
+    <Section id="download" tone="canvas">
+      <div className={`${CARD} grid items-center gap-8 p-6 sm:p-10 md:grid-cols-[1fr_auto]`}>
+        <div className="text-center md:text-left">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-primary-ink">Download</p>
+          <h2 className="text-3xl md:text-4xl font-bold leading-tight text-fg">Get DreamerxDay on Android</h2>
+          <p className="mt-4 max-w-xl text-base md:text-lg leading-relaxed text-muted mx-auto md:mx-0">
+            Free to download from Google Play. Your account, points and payout history all live in the
+            app. An iOS version is not available yet.
           </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          {/* App Features */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-2xl font-bold mb-6">App Features</h3>
-            <ul className="space-y-4">
-              <li className="flex items-start">
-                <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span>Watch ads to earn points that can be redeemed for PKR</span>
-              </li>
-              <li className="flex items-start">
-                <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span>Multiple ad packages to choose from based on your preferences</span>
-              </li>
-              <li className="flex items-start">
-                <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span>Track your progress and see your points accumulate</span>
-              </li>
-              <li className="flex items-start">
-                <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span>Subscription options available to bypass watching ads</span>
-              </li>
-            </ul>
-          </motion.div>
-
-          {/* Download Links */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="p-6 bg-white bg-opacity-10 backdrop-blur-sm rounded-lg shadow-xl"
-          >
-            <div className="text-center mb-8">
-              <h3 className="text-2xl font-bold mb-2">Get the App Now</h3>
-              <p className="text-orange-100">Scan the QR code or tap the download button below</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Android */}
-              <div className="text-center p-4 bg-white bg-opacity-5 rounded-lg">
-                <div className="flex justify-center mb-4">
-                  <FaAndroid size={40} />
-                </div>
-                <h4 className="text-xl font-bold mb-4">Android App</h4>
-
-                {/* Real QR for PLAY_STORE_URL, generated into public/images */}
-                <div className="w-32 h-32 mx-auto mb-4 bg-white p-2 rounded-lg">
-                  <Image
-                    src="/images/play-store-qr.svg"
-                    alt="QR code linking to the DreamerxDay app on Google Play"
-                    width={112}
-                    height={112}
-                    className="w-full h-full"
-                  />
-                </div>
-
-                <a
-                  href={PLAY_STORE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block py-2 px-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                >
-                  <div className="flex items-center justify-center">
-                    <FaAndroid className="mr-2" />
-                    <span>Download Application</span>
-                  </div>
-                </a>
-              </div>
-
-              {/* iOS — not released, so no QR and no link to pretend otherwise */}
-              <div className="text-center p-4 bg-white bg-opacity-5 rounded-lg">
-                <div className="flex justify-center mb-4">
-                  <FaApple size={40} />
-                </div>
-                <h4 className="text-xl font-bold mb-4">iOS App</h4>
-
-                <div className="w-32 h-32 mx-auto mb-4 rounded-lg border-2 border-dashed border-white/30 flex items-center justify-center">
-                  <span className="text-xs text-orange-100 px-3">Not available yet</span>
-                </div>
-
-                <div className="block py-2 px-4 bg-white/10 text-orange-100 rounded-lg cursor-default">
-                  <div className="flex items-center justify-center">
-                    <FaApple className="mr-2" />
-                    <span>Coming Soon</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 text-center text-sm text-orange-200">
-              <p>* App store and Google Play are trademarks of Apple Inc. and Google LLC respectively.</p>
-            </div>
-          </motion.div>
+          <div className="mt-6 flex justify-center md:justify-start">
+            <ButtonLink href={PLAY_STORE_URL} external>
+              <FaGooglePlay aria-hidden /> Get it on Google Play
+            </ButtonLink>
+          </div>
         </div>
+        <figure className="mx-auto text-center">
+          {/* White plate in both themes: a QR needs dark-on-light to scan. */}
+          <div className="rounded-2xl border border-line bg-white p-3">
+            <img
+              src="./images/play-store-qr.svg"
+              alt="QR code that opens DreamerxDay on Google Play"
+              width={144}
+              height={144}
+              loading="lazy"
+              className="block h-36 w-36"
+            />
+          </div>
+          <figcaption className="mt-2 text-sm text-subtle">Scan with your phone camera</figcaption>
+        </figure>
       </div>
-    </section>
+      <p className="mt-4 text-center text-xs text-subtle">
+        Google Play and the Google Play logo are trademarks of Google LLC.
+      </p>
+    </Section>
   );
-};
-
-export default DownloadSection; 
+}

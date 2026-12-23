@@ -6,6 +6,8 @@ import { FaBars, FaTimes } from 'react-icons/fa';
 import { useRouter, usePathname } from 'next/navigation';
 import { PLAY_STORE_URL } from '../helpers/constants';
 import ThemeToggle from './ThemeToggle';
+import { CONTAINER } from './site/ui';
+import { scrollToAnchor } from './site/anchor';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -42,25 +44,16 @@ const Header = () => {
 
   // Handle hash link clicks for smooth scrolling
   const handleHashLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith('#')) {
-      e.preventDefault();
-      const element = document.getElementById(href.substring(1));
-      // The sections live on the home page; from /privacypolicy or a blog post, go there.
-      if (!element) {
-        closeMenu();
-        router.push('/' + href);
-        return;
-      }
-      const headerOffset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-      closeMenu();
-    }
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    closeMenu();
+    // On the home page: scroll there and hold it while Firestore sections load.
+    if (scrollToAnchor(href.substring(1))) return;
+    // Elsewhere (/terms, /privacypolicy, a blog post): a full load of the home
+    // page with the hash. router.push('/#id') used to land at the top of the
+    // page, because client navigation does not scroll to a hash on another
+    // route; the home page's AnchorSettle then aligns it after load.
+    window.location.href = '/' + href;
   };
 
   const toggleMenu = () => {
@@ -82,17 +75,15 @@ const Header = () => {
     { text: 'Contact', href: '#contact' },
   ];
 
-  // Solid bar once scrolled (or on the dashboard); transparent over the hero otherwise.
-  const solid = isScrolled || isDashboard;
+  // Always a solid, theme-coloured bar. It used to be see-through with white
+  // text over the old dark photo hero; the new hero follows the theme (light
+  // in light mode), where white text would vanish. Scrolling only adds a shadow.
 
   return (
     <header
-      className={`fixed w-full top-0 left-0 z-50 transition-all duration-300 ${solid
-          ? 'bg-surface/90 backdrop-blur-md shadow-sm py-2 sm:py-3'
-          : 'bg-black/50 backdrop-blur-sm py-3 sm:py-5'
-        }`}
+      className={`fixed w-full top-0 left-0 z-50 transition-shadow duration-300 bg-canvas/90 backdrop-blur-md border-b border-line py-2.5 ${isScrolled || isDashboard ? 'shadow-sm' : ''}`}
     >
-      <div className="container flex justify-between items-center px-4">
+      <div className={`${CONTAINER} flex justify-between items-center`}>
         {/* Start: Logo (doubles as Home). Not raised above the mobile drawer, so the
             open drawer covers it instead of white text landing on a white panel. */}
         <Link href="/" className="flex items-center shrink-0" onClick={closeMenu} aria-label="DreamerxDay home">
@@ -104,7 +95,7 @@ const Header = () => {
             className="mr-2"
             priority
           />
-          <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors ${solid ? 'text-fg' : 'text-white'}`}>
+          <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors text-fg`}>
             DreamerxDay
           </span>
         </Link>
@@ -117,8 +108,7 @@ const Header = () => {
                 <Link
                   href={item.href}
                   onClick={(e) => handleHashLinkClick(e, item.href)}
-                  className={`font-medium whitespace-nowrap transition-all duration-300 border-b-2 border-transparent hover:border-primary pb-1 text-sm lg:text-base inline-flex items-center ${solid ? 'text-fg-soft hover:text-primary-ink' : 'text-white/90 hover:text-white'
-                    }`}
+                  className={`font-medium whitespace-nowrap transition-all duration-300 border-b-2 border-transparent hover:border-primary pb-1 text-sm lg:text-base inline-flex items-center text-fg-soft hover:text-primary-ink`}
                 >
                   {item.text}
                 </Link>
@@ -133,7 +123,7 @@ const Header = () => {
             drawer (z-20) like the menu button, so it stays usable there. */}
         {!isAdmin && (
           <ThemeToggle
-            className={`relative z-20 ${solid || isMenuOpen ? 'text-fg-soft hover:text-primary-ink hover:bg-raised' : 'text-white/90 hover:text-white hover:bg-white/10'}`}
+            className="relative z-20 text-fg-soft hover:text-primary-ink hover:bg-raised"
           />
         )}
         <div className="hidden md:block shrink-0">
@@ -141,11 +131,11 @@ const Header = () => {
             href={PLAY_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium whitespace-nowrap transition-all shadow-sm select-none inline-block"
+            className="bg-primary hover:bg-primary-hover text-cta-ink px-4 lg:px-5 py-2 rounded-xl text-sm lg:text-base font-semibold whitespace-nowrap transition-colors select-none inline-block"
             draggable="false"
             onMouseDown={(e) => e.preventDefault()}
           >
-            Download Application
+            Download
           </a>
         </div>
 
@@ -159,7 +149,7 @@ const Header = () => {
         >
           {isMenuOpen
             ? <FaTimes size={22} className="text-fg" />
-            : <FaBars size={22} className={solid ? 'text-fg' : 'text-white'} />
+            : <FaBars size={22} className="text-fg" />
           }
         </button>
         </div>
@@ -206,12 +196,12 @@ const Header = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={isMenuOpen ? undefined : -1}
-                className="block w-full bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary px-5 py-3 rounded-md font-medium transition-all text-center select-none"
+                className="block w-full bg-primary hover:bg-primary-hover text-cta-ink px-5 py-3 rounded-xl font-semibold transition-colors text-center select-none"
                 draggable="false"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={closeMenu}
               >
-                Download Application
+                Get it on Google Play
               </a>
             </div>
           </div>

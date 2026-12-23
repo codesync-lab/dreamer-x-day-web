@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { motion } from 'framer-motion';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebook, FaInstagram, FaQuora } from 'react-icons/fa';
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SOCIAL_LINKS } from '../helpers/constants';
 import { insertCollection } from "@/app/firebase/insertCollection";
+import { Section, SectionHeading, CARD } from '../components/site/ui';
 
 type FormData = {
  name: string;
@@ -53,206 +53,124 @@ const ContactSection = () => {
     }
   };
 
+  // Restyled onto the shared kit; the form logic above is unchanged.
+  const field = (hasError: boolean) =>
+    `w-full rounded-xl border bg-field px-4 py-2.5 text-fg placeholder-subtle ${hasError ? 'border-danger' : 'border-field-line'}`;
+  const label = 'mb-1.5 block text-sm font-medium text-fg-soft';
+  const errorText = 'mt-1 text-sm text-danger-ink';
+
+  const socials = [
+    { href: SOCIAL_LINKS.facebook, label: 'DreamerxDay on Facebook', Icon: FaFacebook },
+    { href: SOCIAL_LINKS.instagram, label: 'DreamerxDay on Instagram', Icon: FaInstagram },
+    { href: SOCIAL_LINKS.quora, label: 'DreamerxDay on Quora', Icon: FaQuora },
+  ];
+
   return (
-    <section id="contact" className="section bg-section py-20">
-      <div className="container mx-auto px-4">
-        <motion.div 
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
-            CONTACT
+    <Section id="contact" tone="canvas">
+      <SectionHeading
+        eyebrow="Contact"
+        title="Talk to support"
+        intro={<p>Questions about your account, a payout or the app? Send us a message and include your registered email.</p>}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className={CARD}>
+          <h3 className="mb-5 text-xl font-semibold text-fg">Send a message</h3>
+
+          {submitSuccess && (
+            <div className="mb-5 rounded-xl bg-success-soft p-4 text-success-ink" role="status">
+              Thank you for your message! We&apos;ll get back to you soon.
+            </div>
+          )}
+          {submitError && (
+            <div className="mb-5 rounded-xl bg-danger-soft p-4 text-danger-ink" role="alert">
+              {submitError}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="name" className={label}>Name</label>
+              <input id="name" type="text" autoComplete="name" className={field(!!errors.name)} placeholder="Your name"
+                {...register('name', { required: 'Name is required' })} />
+              {errors.name && <p className={errorText}>{errors.name.message}</p>}
+            </div>
+            <div>
+              <label htmlFor="email" className={label}>Email</label>
+              <input id="email" type="email" autoComplete="email" className={field(!!errors.email)} placeholder="Your registered email"
+                {...register('email', {
+                  required: 'Email is required',
+                  pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email address' },
+                })} />
+              {errors.email && <p className={errorText}>{errors.email.message}</p>}
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="subject" className={label}>Subject</label>
+              <input id="subject" type="text" className={field(!!errors.subject)} placeholder="What is it about?"
+                {...register('subject', { required: 'Subject is required' })} />
+              {errors.subject && <p className={errorText}>{errors.subject.message}</p>}
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="message" className={label}>Message</label>
+              <textarea id="message" rows={5} className={field(!!errors.message)} placeholder="Your message"
+                {...register('message', { required: 'Message is required' })} />
+              {errors.message && <p className={errorText}>{errors.message.message}</p>}
+            </div>
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-base font-semibold text-cta-ink transition-colors hover:bg-primary-hover disabled:opacity-70 sm:w-auto"
+              >
+                {isSubmitting ? 'Sending...' : 'Send message'}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div className={`${CARD} space-y-6`}>
+          <h3 className="text-xl font-semibold text-fg">Other ways to reach us</h3>
+          <ul className="space-y-4">
+            {[
+              { Icon: FaEnvelope, k: 'Email', v: <a href={`mailto:${CONTACT_EMAIL}`} className="break-all text-fg hover:text-primary-ink">{CONTACT_EMAIL}</a> },
+              { Icon: FaPhone, k: 'Phone', v: <span className="text-fg">{CONTACT_PHONE}</span> },
+              { Icon: FaMapMarkerAlt, k: 'Office', v: <span className="text-fg">{CONTACT_ADDRESS}</span> },
+            ].map(({ Icon, k, v }) => (
+              <li key={k} className="flex items-start gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+                  <Icon aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm text-muted">{k}</p>
+                  <div className="text-base">{v}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div>
+            <p className="mb-2 text-sm text-muted">Business hours (PKT)</p>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-muted">Mon to Fri</dt><dd className="text-fg">9:00 AM to 6:00 PM</dd>
+              <dt className="text-muted">Saturday</dt><dd className="text-fg">10:00 AM to 4:00 PM</dd>
+              <dt className="text-muted">Sunday</dt><dd className="text-fg">Closed</dd>
+            </dl>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Contact Us</h2>
-          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
-          <p className="text-muted max-w-3xl mx-auto">
-            Have questions about DreamerxDay? Reach out to us and our team will get back to you as soon as possible.
-          </p>
-        </motion.div>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-12">
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <div className="bg-surface p-6 rounded-lg shadow-md">
-              <h3 className="text-2xl font-bold mb-6">Send Us a Message</h3>
-              
-              {submitSuccess && (
-                <div className="mb-6 p-4 bg-success-soft text-success-ink rounded-md">
-                  Thank you for your message! We'll get back to you soon.
-                </div>
-              )}
-              
-              {submitError && (
-                <div className="mb-6 p-4 bg-danger-soft text-danger-ink rounded-md">
-                  {submitError}
-                </div>
-              )}
-              <form onSubmit={handleSubmit(onSubmit)}>
-  {/* Name Field */}
-  <div className="mb-4">
-    <label htmlFor="name" className="block text-fg-soft font-medium mb-2">Name</label>
-    <input
-      type="text"
-      id="name"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.name ? 'border-danger' : 'border-field-line'}`}
-      placeholder="Your name"
-      {...register('name', { required: 'Name is required' })}
-    />
-    {errors.name && (
-      <p className="text-danger text-sm mt-1">{errors.name.message}</p>
-    )}
-  </div>
-  
-  {/* Email Field */}
-  <div className="mb-4">
-    <label htmlFor="email" className="block text-fg-soft font-medium mb-2">Email</label>
-    <input
-      type="email"
-      id="email"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.email ? 'border-danger' : 'border-field-line'}`}
-      placeholder="Your email address"
-      {...register('email', { 
-        required: 'Email is required',
-        pattern: {
-          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-          message: 'Invalid email address'
-        }
-      })}
-    />
-    {errors.email && (
-      <p className="text-danger text-sm mt-1">{errors.email.message}</p>
-    )}
-  </div>
-  
-  {/* Subject Field */}
-  <div className="mb-4">
-    <label htmlFor="subject" className="block text-fg-soft font-medium mb-2">Subject</label>
-    <input
-      type="text"
-      id="subject"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.subject ? 'border-danger' : 'border-field-line'}`}
-      placeholder="Subject of your message"
-      {...register('subject', { required: 'Subject is required' })}
-    />
-    {errors.subject && (
-      <p className="text-danger text-sm mt-1">{errors.subject.message}</p>
-    )}
-  </div>
-  
-  {/* Message Field */}
-  <div className="mb-6">
-    <label htmlFor="message" className="block text-fg-soft font-medium mb-2">Message</label>
-    <textarea
-      id="message"
-      rows={5}
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.message ? 'border-danger' : 'border-field-line'}`}
-      placeholder="Your message"
-      {...register('message', { required: 'Message is required' })}
-    ></textarea>
-    {errors.message && (
-      <p className="text-danger text-sm mt-1">{errors.message.message}</p>
-    )}
-  </div>
-  
-  {/* Submit Button */}
-  <button
-    type="submit"
-    className="w-full bg-primary hover:bg-primary-hover text-on-primary font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface disabled:opacity-70"
-    disabled={isSubmitting}
-  >
-    {isSubmitting ? 'Sending...' : 'Send Message'}
-  </button>
-</form>
+
+          <div>
+            <p className="mb-2 text-sm text-muted">Follow us</p>
+            <div className="flex gap-3">
+              {socials.map(({ href, label: l, Icon }) => (
+                <a key={l} href={href} aria-label={l} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-fg-soft hover:bg-raised hover:text-primary-ink">
+                  <Icon aria-hidden />
+                </a>
+              ))}
             </div>
-          </motion.div>
-          
-          {/* Contact Information */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
-            <div className="bg-surface-alt p-6 rounded-lg shadow-md h-full">
-              <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
-              
-              <div className="space-y-6">
-                <div className="flex items-start">
-                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <FaMapMarkerAlt className="text-primary text-xl" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-lg mb-1">Our Location</h4>
-                    <p className="text-muted">{CONTACT_ADDRESS}</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start">
-                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <FaPhone className="text-primary text-xl" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-lg mb-1">Phone Number</h4>
-                    <p className="text-muted">{CONTACT_PHONE}</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start">
-                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <FaEnvelope className="text-primary text-xl" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-lg mb-1">Email Address</h4>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-muted hover:text-primary-ink break-all">{CONTACT_EMAIL}</a>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-10">
-                <h4 className="font-bold text-lg mb-4">Follow Us</h4>
-                <div className="flex space-x-4">
-                  <a href={SOCIAL_LINKS.facebook} aria-label="DreamerxDay on Facebook" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary text-on-primary rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors">
-                    <FaFacebook />
-                  </a>
-                  <a href={SOCIAL_LINKS.instagram} aria-label="DreamerxDay on Instagram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary text-on-primary rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors">
-                    <FaInstagram />
-                  </a>
-                  <a href={SOCIAL_LINKS.quora} aria-label="DreamerxDay on Quora" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary text-on-primary rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors">
-                    <FaQuora />
-                  </a>
-                </div>
-              </div>
-              
-              <div className="mt-10">
-                <h4 className="font-bold text-lg mb-4">Business Hours</h4>
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-muted">Monday - Friday:</span>
-                    <span className="font-medium">9:00 AM - 6:00 PM</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted">Saturday:</span>
-                    <span className="font-medium">10:00 AM - 4:00 PM</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted">Sunday:</span>
-                    <span className="font-medium">Closed</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
 

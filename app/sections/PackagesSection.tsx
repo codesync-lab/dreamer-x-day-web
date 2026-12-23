@@ -1,8 +1,7 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { FaCheck, FaTimes, FaInfoCircle, FaAd, FaClock, FaCalendarAlt, FaLock, FaTrophy } from 'react-icons/fa';
+import { FaCheck, FaAd, FaClock, FaCalendarAlt, FaLock, FaTrophy } from 'react-icons/fa';
 import { PLAY_STORE_URL } from '../helpers/constants';
+import { Section, SectionHeading, CARD, ButtonLink } from '../components/site/ui';
 
 type Package = {
   id: string;
@@ -23,20 +22,10 @@ type Package = {
 };
 
 const PackagesSection = () => {
-  const [expandedPackage, setExpandedPackage] = useState<string | null>(null);
-  const [packages, setPackages] = useState<Package[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  // The grid below is authored from the mobile defaults, not fetched: the app's
+  // The grid is authored from the mobile defaults, not fetched: the app's
   // PackageProvider writes its own code defaults over the `packages` collection
   // on launch, so Firestore is not the source of truth and there is nothing to
-  // read. This used to be an async fetch wrapped in a try/catch around a single
-  // synchronous setState, with Firebase imported but never called.
-  useEffect(() => {
-    setPackages(getDefaultPackages());
-    setLoading(false);
-  }, []);
-
+  // read.
   // Match mobile `PackageProvider.initializeDefaultPackages()` (source of truth).
   const getDefaultPackages = (): any[] => {
     return [
@@ -142,180 +131,73 @@ const PackagesSection = () => {
     ];
   };
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
+  // Computed during render (not in an effect) so the grid is in the static
+  // HTML: crawlers see it, and the sections below do not jump when it hydrates.
+  const packages: Package[] = getDefaultPackages();
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5 }
-    }
-  };
-
-  const togglePackageDetails = (id: string) => {
-    if (expandedPackage === id) {
-      setExpandedPackage(null);
-    } else {
-      setExpandedPackage(id);
-    }
-  };
-
-  if (loading) {
-    return (
-      <section id="packages" className="section bg-canvas py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
-              PACKAGES
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">All Available Packages</h2>
-            <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
-            <p className="text-muted max-w-3xl mx-auto">
-              Loading packages...
-            </p>
-          </div>
-          <div className="flex justify-center items-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
+  // Restyled onto the shared section/card/button kit. The data above is
+  // untouched (it mirrors lib/providers/package_provider.dart:19-132); the
+  // per-package `color` stays in the data but is no longer painted as a
+  // full-bleed header, which clashed with the token palette in both themes.
   return (
-    <section id="packages" className="section bg-canvas py-20">
-      <div className="container mx-auto px-4">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
-            PACKAGES
-          </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">All Available Packages</h2>
-          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
-          <p className="text-muted max-w-3xl mx-auto">
-            Choose from our variety of packages designed to fit your earning needs and schedule.
-            Each package offers different refresh rates and numbers of ads to watch.
+    <Section id="packages" tone="section">
+      <SectionHeading
+        eyebrow="Task packages"
+        title="Seven packages, each on its own schedule"
+        intro={
+          <p>
+            A package holds a set number of ads that refresh on a schedule. Watch them for points, or
+            pay the package amount in the app to skip the ads and get the points. Paying is optional.
           </p>
-        </motion.div>
+        }
+      />
 
-        {/* Packages grid */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
-          {packages.map(pkg => (
-            <motion.div
-              key={pkg.id}
-              variants={itemVariants}
-              className={`bg-surface rounded-xl overflow-hidden shadow-lg border transition-all ${pkg.special ? 'ring-2 ring-primary shadow-xl' : ''
-                } ${pkg.disabled ? 'opacity-75' : ''}`}
-            >
-              {/* Package header */}
-              <div className="p-4 text-white" style={{ backgroundColor: pkg.color }}>
-                {pkg.special && (
-                  <div className="bg-white/20 inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2">
-                    SPECIAL
-                  </div>
-                )}
-                <div className="flex items-center">
-                  <div className="mr-3 p-2 bg-white/20 rounded-lg">
-                    {pkg.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg">{pkg.name}</h3>
-                    <div className="text-white/80 text-xs">
-                      Refresh: {pkg.refreshRate}
-                    </div>
-                  </div>
-                </div>
-              </div>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {packages.map((pkg) => (
+          <li key={pkg.id} className={`${CARD} flex flex-col ${pkg.special ? 'border-primary' : ''}`}>
+            <div className="flex items-start justify-between gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
+                {pkg.icon}
+              </span>
+              {pkg.special && (
+                <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-ink">
+                  Special
+                </span>
+              )}
+            </div>
+            <h3 className="mt-3 text-lg font-semibold text-fg">{pkg.name}</h3>
+            <p className="text-sm text-muted">Refreshes: {pkg.refreshRate}</p>
 
-              {/* Package content */}
-              <div className="p-5">
-                <div className="mb-4">
-                  <div className="flex items-center">
-                    {pkg.adCount > 0 ? (
-                      <>
-                        <span className="text-2xl font-bold">{pkg.adCount}</span>
-                        <span className="text-subtle ml-2 text-sm">ads per cycle</span>
-                      </>
-                    ) : (
-                      <span className="text-sm font-medium bg-primary-soft text-primary-ink-strong px-2 py-1 rounded-full">
-                        Unlock by payment · no ads
-                      </span>
-                    )}
-                  </div>
-                </div>
+            <p className="mt-4">
+              {pkg.adCount > 0 ? (
+                <>
+                  <span className="text-3xl font-bold text-fg">{pkg.adCount.toLocaleString('en-US')}</span>
+                  <span className="ml-2 text-sm text-muted">ads per cycle</span>
+                </>
+              ) : (
+                <span className="text-base font-semibold text-fg">No ads · unlock by payment</span>
+              )}
+            </p>
 
-                <p className="text-muted text-sm mb-4">{pkg.description}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{pkg.description}</p>
 
-                <div className="space-y-2 mb-5">
-                  {pkg.features.slice(0, expandedPackage === pkg.id ? undefined : 3).map((feature, idx) => (
-                    <div key={idx} className="flex items-start text-sm">
-                      {feature.included ? (
-                        <FaCheck className="text-success mt-1 mr-2 flex-shrink-0" />
-                      ) : (
-                        <FaTimes className="text-danger mt-1 mr-2 flex-shrink-0" />
-                      )}
-                      <span className={feature.included ? 'text-fg-soft' : 'text-subtle'}>
-                        {feature.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+            <ul className="mt-4 mb-6 space-y-2">
+              {pkg.features.map((feature, idx) => (
+                <li key={idx} className="flex items-start text-sm">
+                  <FaCheck className="mt-1 mr-2 shrink-0 text-success-ink" aria-hidden />
+                  <span className="text-fg-soft">{feature.title}</span>
+                </li>
+              ))}
+            </ul>
 
-                {pkg.features.length > 3 && (
-                  <button
-                    onClick={() => togglePackageDetails(pkg.id)}
-                    className="text-primary hover:text-primary-ink text-sm font-medium flex items-center mb-5"
-                  >
-                    {expandedPackage === pkg.id ? 'Show less' : 'Show more features'}
-                    <FaInfoCircle className="ml-1" />
-                  </button>
-                )}
-
-                {pkg.disabled ? (
-                  <button
-                    className="w-full py-2 rounded-md text-center font-medium bg-raised-2 text-subtle cursor-not-allowed"
-                    disabled
-                  >
-                    {pkg.buttonText || 'Coming Soon'}
-                  </button>
-                ) : (
-                  <a
-                    href={PLAY_STORE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-2 rounded-md text-center font-medium bg-primary hover:bg-primary-hover text-on-primary"
-                  >
-                    {pkg.buttonText || 'Download App to Access'}
-                  </a>
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-    </section>
+            <ButtonLink href={PLAY_STORE_URL} external variant="secondary" className="mt-auto w-full">
+              {pkg.buttonText || 'Open in the app'}
+            </ButtonLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 };
 
-export default PackagesSection; 
+export default PackagesSection;
