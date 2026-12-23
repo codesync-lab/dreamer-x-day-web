@@ -95,7 +95,10 @@ export default function Payments() {
         method: str(d.paymentMethod),
         imageUrl: str(d.imageUrl),
         source: str(d.source),
-        pointsAdded: d.pointsAdded == null ? null : Number(d.pointsAdded),
+        // A number on IAP unlocks (firebase_provider.dart:1257) but the boolean
+        // false on old receipt uploads (:2068, "not claimed yet"), which
+        // Number() would have shown as 0 points credited.
+        pointsAdded: typeof d.pointsAdded === "number" ? d.pointsAdded : null,
         status: readPaymentStatus(d.status),
         startDate: d.startDate,
       } satisfies PaymentRow;
