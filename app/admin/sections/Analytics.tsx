@@ -18,7 +18,7 @@ import { Note, RefreshButton, Section } from "../ui/Page";
 import { StateBlock } from "../ui/DataList";
 import { v } from "../ui/tokens";
 import { describeError } from "../lib/firestore";
-import { APP_PACKAGES } from "../lib/appConstants";
+import { APP_PACKAGES, pkr } from "../lib/appConstants";
 
 /**
  * Real figures only. The old page read analytics/user_analytics, which
@@ -71,6 +71,10 @@ async function loadFigures(): Promise<Figures> {
   const sums: Record<string, () => Promise<{ n: number; total: number }>> = {
     redeemPending: () => sumOf(query(redeem, where("status", "==", "pending")), "pkrAmount"),
     redeemPaid: () => sumOf(query(redeem, where("status", "==", "paid")), "pkrAmount"),
+    // Daily-bonus points earned but not credited (payout mode "deferred",
+    // lib/services/streak_service.dart:22-25; accrued at :155-166). A
+    // liability until someone decides how it is paid.
+    bonusOwed: () => sumOf(query(users, where("dailyBonus.accruedPoints", ">", 0)), "dailyBonus.accruedPoints"),
   };
 
   const out: Figures = {};
@@ -86,9 +90,9 @@ async function loadFigures(): Promise<Figures> {
       try {
         const r = await run();
         out[`${k}Count`] = { value: r.n };
-        out[`${k}Pkr`] = { value: r.total };
+        out[`${k}Total`] = { value: r.total };
       } catch (e) {
-        out[`${k}Count`] = out[`${k}Pkr`] = { value: null, error: describeError(e) };
+        out[`${k}Count`] = out[`${k}Total`] = { value: null, error: describeError(e) };
       }
     }),
   ]);
@@ -171,9 +175,15 @@ export default function Analytics() {
             <Tile label="Admins" figure={f.admins} />
             <Tile label="Approved payments" figure={f.approvedPayments} />
             <Tile label="Point movements, last 7 days" figure={f.ledger7d} hint="pointsTransactions entries" />
-            <Tile label="Payouts waiting" figure={f.redeemPendingPkr} format={rs} hint={f.redeemPendingCount?.value != null ? `${f.redeemPendingCount.value} pending claims` : undefined} />
-            <Tile label="Paid out" figure={f.redeemPaidPkr} format={rs} hint={f.redeemPaidCount?.value != null ? `${f.redeemPaidCount.value} paid claims` : undefined} />
+            <Tile label="Payouts waiting" figure={f.redeemPendingTotal} format={rs} hint={f.redeemPendingCount?.value != null ? `${f.redeemPendingCount.value} pending claims` : undefined} />
+            <Tile label="Paid out" figure={f.redeemPaidTotal} format={rs} hint={f.redeemPaidCount?.value != null ? `${f.redeemPaidCount.value} paid claims` : undefined} />
             <Tile label="Support tickets" figure={f.tickets} />
+            <Tile
+              label="Daily bonus owed"
+              figure={f.bonusOwedTotal}
+              format={(n) => `${n.toLocaleString()} pts`}
+              hint={f.bonusOwedTotal?.value != null ? `≈ ${pkr(f.bonusOwedTotal.value)} · ${f.bonusOwedCount?.value ?? 0} users · not paid yet` : undefined}
+            />
           </Box>
 
           <Box>
