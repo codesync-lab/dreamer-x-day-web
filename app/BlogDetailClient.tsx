@@ -30,7 +30,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
 
   // Get ID from params and log it
   const blogId = params?.id as string;
-  console.log("🎯 Blog ID from params:", blogId);
 
   useEffect(() => {
     setMounted(true);
@@ -66,7 +65,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
     try {
       const date = new Date(dateString);
       if (isNaN(date.getTime())) {
-        console.log("⚠️ Invalid date string:", dateString);
         return "Date not available";
       }
       return date.toLocaleDateString('en-US', {
@@ -89,7 +87,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
           title: currentBlog.title,
           text: currentBlog.description.substring(0, 200) + '...',
           url: window.location.href,
-        }).catch(err => console.log('Share cancelled:', err));
+        }).catch(() => {});
       }
     }
   };
@@ -155,7 +153,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
 
   // Error state
   if (displayError || !displayBlog) {
-    console.log("❌ Client Component - Showing error state:", displayError);
     return (
       <div className="min-h-screen bg-gray-50 py-20">
         <div className="container mx-auto px-4 text-center">
@@ -183,14 +180,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
   }
 
   // Success state - Show ALL data
-  console.log("✅ Client Component - Rendering blog with data:", {
-    title: displayBlog.title,
-    description: displayBlog.description?.length || 0,
-    date: displayBlog.date,
-    imageUrl: displayBlog.imageUrl,
-    docId: displayBlog.docId,
-    source: blogData ? 'Client-fetched' : 'Server-props'
-  });
 
   return (
     <div className="min-h-screen bg-gray-50 mt-20">
@@ -246,7 +235,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
                   alt={displayBlog.title}
                   className="w-full h-auto max-h-[500px] object-cover"
                   onError={(e) => {
-                    console.log("🖼️ Image failed to load:", displayBlog.imageUrl);
                     (e.target as HTMLImageElement).style.display = 'none';
                     const parent = (e.target as HTMLImageElement).parentElement;
                     if (parent) {
@@ -257,7 +245,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
                       `;
                     }
                   }}
-                  onLoad={() => console.log("🖼️ Image loaded successfully:", displayBlog.imageUrl)}
+
                 />
                
               </div>

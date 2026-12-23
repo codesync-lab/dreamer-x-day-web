@@ -61,7 +61,6 @@ export const getAllUsers = async (): Promise<Document[]> => {
       let adProgressArray: AdProgress[] = [];
       
       if (data.adProgress) {
-        console.log("Raw adProgress data:", JSON.stringify(data.adProgress, null, 2));
         
         adProgressData = {};
         
@@ -87,8 +86,6 @@ export const getAllUsers = async (): Promise<Document[]> => {
           adProgressArray.push(convertedItem);
         });
         
-        console.log("Converted adProgress record:", adProgressData);
-        console.log("Converted adProgress array:", adProgressArray);
       }
 
       return {
@@ -122,7 +119,6 @@ export const getAllUsers = async (): Promise<Document[]> => {
       };
     });
 
-    console.log("Documents with adProgress===============>::", JSON.stringify(documents, null, 2));
     return documents;
   } catch (error) {
     console.error("Error fetching users:", error);

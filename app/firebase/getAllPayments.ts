@@ -40,7 +40,6 @@ export const getAllPayments = async (): Promise<Document[]> => {
         };
     });
 
-    console.log("Normalized Documents===============>::", documents);
     return documents;
 };
 

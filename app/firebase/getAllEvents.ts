@@ -32,7 +32,6 @@ export const getAllEvents = async (): Promise<Document[]> => {
            // Assuming dateTime is a Firestore Timestamp
         };
     });
-    console.log("Documents===============>::"+JSON.stringify(documents,null,2));
     return documents;
 };
 

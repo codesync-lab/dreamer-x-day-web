@@ -241,7 +241,6 @@ const Payments: React.FC = () => {
             
             // Filter by status if selected
             if (selectedStatus !== "all") {
-                console.log("Filtering by status:", selectedStatus);
                 
                 filtered = filtered.filter(payment => {
                     if (selectedStatus === "true") return payment.status === "Approved";

@@ -61,7 +61,6 @@ const chat: React.FC = () => {
  const fetchDocuments = async () => {
     const querySnapshot = await getDocs(collection(db, "CustomerSupport"));
     const docs = querySnapshot.docs.map(doc => ({ id: doc.id,...doc.data() }));
-   console.log("Documents:", JSON.stringify(docs, null, 2));
  
   };
 
