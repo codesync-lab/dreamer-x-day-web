@@ -3,6 +3,11 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { storage } from "@/app/firebase/firebase";
 import { getAllPayments } from "@/app/firebase/getAllPayments";
 import { documentStatusUpdate } from "@/app/firebase/updatePaymentStatus";
+import {
+    PAYMENT_STATUS,
+    PAYMENT_STATUS_LABEL,
+    type PaymentStatus,
+} from "@/app/helpers/paymentStatus";
 
 import {
     Alert,
@@ -73,8 +78,18 @@ type Document = {
     amount: string;
     paymentMethod: string;
     imageUrl: string;
-    status: string;
+    status: PaymentStatus;
     startDate: string;
+};
+
+// Chip colours per status; labels come from PAYMENT_STATUS_LABEL so the table
+// and the mobile cards can't disagree again.
+const STATUS_COLOR: Record<PaymentStatus, { color: string; bg: string }> = {
+    approved: { color: "#2e7d32", bg: "#e8f5e9" },
+    rejected: { color: "#d32f2f", bg: "#fdecea" },
+    pending: { color: "#ed6c02", bg: "#fff3e0" },
+    expired: { color: "#616161", bg: "#f5f5f5" },
+    unknown: { color: "#616161", bg: "#f5f5f5" },
 };
 
 const initialState = {
@@ -148,13 +163,23 @@ const Payments: React.FC = () => {
     };
 
     // Payment status handlers
-    const handleApprove = async (status: string) => {
+    const handleApprove = async (status: "approved" | "rejected") => {
         if (!selectedPayment) return;
-
-     
+        const what = `${selectedPayment.packageName || "this package"} payment (${selectedPayment.amount ?? "no amount"})`;
+        // Approve can hand out points: the app's earn screen reads 'approved'
+        // and, for a receipt in the current refresh cycle, unlocks the package
+        // and credits its remaining points. Reject is only a status change.
+        const message = status === "approved"
+            ? `Approve this ${what}? If it is in the user's current refresh cycle, the app will unlock the package and credit its remaining points.`
+            : `Reject this ${what}? This only changes the status. It does not refund the user, take back points already credited, or re-lock a package the app has already unlocked.`;
+        if (!confirm(message)) {
+            handleMenuClose();
+            return;
+        }
 
         try {
-            const result = await documentStatusUpdate(selectedPayment.docId, "Payments", { status: status });
+            // Write the exact lowercase value the app reads, never the label.
+            const result = await documentStatusUpdate(selectedPayment.docId, "Payments", { status: PAYMENT_STATUS[status] });
             if (result.success) {
                 setAlert({ type: "success", message: `Payment successfully updated!` });
                 handleRefresh();
@@ -170,6 +195,10 @@ const Payments: React.FC = () => {
 
     const handleDelete = async () => {
         if (!selectedPayment?.docId) return;
+        if (!confirm(`Delete this ${selectedPayment.packageName || ""} payment record? This cannot be undone, and it does not take back access or points already granted.`)) {
+            handleMenuClose();
+            return;
+        }
         const result = await deleteDocument(selectedPayment.docId, "Payments");
         if (result.success) {
             setAlert({ type: "success", message: "Deleted successfully!" });
@@ -242,12 +271,7 @@ const Payments: React.FC = () => {
             // Filter by status if selected
             if (selectedStatus !== "all") {
                 
-                filtered = filtered.filter(payment => {
-                    if (selectedStatus === "true") return payment.status === "Approved";
-                    if (selectedStatus === "false") return payment.status === "Rejected";
-                    if (selectedStatus === "pending") return payment.status === "pending";
-                    return true;
-                });
+                filtered = filtered.filter(payment => payment.status === selectedStatus);
             }
             
             // Filter by user if selected
@@ -335,25 +359,9 @@ const Payments: React.FC = () => {
                     header: "Status",
                     size: 100,
                     cell: (info) => {
-                        const status = info.getValue();
-                     
-                        let label = "";
-                        let color = "";
-                        let bgColor = "";
-
-                        if (status === "Approved") {
-                            label = "Approved";
-                            color = "#2e7d32";
-                            bgColor = "#e8f5e9";
-                        } else if (status === "Rejected") {
-                            label = "Rejected";
-                            color = "#d32f2f";
-                            bgColor = "#fdecea";
-                        } else if (status === "pending") {
-                            label = "Pending";
-                            color = "#ed6c02";
-                            bgColor = "#fff3e0";
-                        }
+                        const status = info.getValue() as PaymentStatus;
+                        const label = PAYMENT_STATUS_LABEL[status];
+                        const { color, bg: bgColor } = STATUS_COLOR[status];
 
                         return (
                             <Chip
@@ -519,9 +527,10 @@ const Payments: React.FC = () => {
                                             input={<OutlinedInput label="Status" />}
                                         >
                                             <MenuItem value="all">All Status</MenuItem>
-                                            <MenuItem value="true">Approved</MenuItem>
-                                            <MenuItem value="false">Rejected</MenuItem>
-                                            <MenuItem value="pending">Pending</MenuItem>
+                                            <MenuItem value="approved">{PAYMENT_STATUS_LABEL.approved}</MenuItem>
+                                            <MenuItem value="rejected">{PAYMENT_STATUS_LABEL.rejected}</MenuItem>
+                                            <MenuItem value="pending">{PAYMENT_STATUS_LABEL.pending}</MenuItem>
+                                            <MenuItem value="expired">{PAYMENT_STATUS_LABEL.expired}</MenuItem>
                                         </Select>
                                     </FormControl>
                                 </Grid>
@@ -616,8 +625,8 @@ const Payments: React.FC = () => {
                         open={Boolean(anchorEl)}
                         onClose={handleMenuClose}
                     >
-                        <MenuItem onClick={() => handleApprove("Approved")}>Approve</MenuItem>
-                        <MenuItem onClick={() => handleApprove("Rejected")}>Reject</MenuItem>
+                        <MenuItem onClick={() => handleApprove("approved")}>Approve</MenuItem>
+                        <MenuItem onClick={() => handleApprove("rejected")}>Reject</MenuItem>
                         <MenuItem onClick={handleDelete} sx={{ color: 'error.main' }}>Delete</MenuItem>
                     </Menu>
 
@@ -698,11 +707,11 @@ const Payments: React.FC = () => {
                                                         })}
                                                     </Typography>
                                                     <Chip
-                                                        label={row.status === "true" ? "Approved" : row.status === "false" ? "Rejected" : "Pending"}
+                                                        label={PAYMENT_STATUS_LABEL[row.status]}
                                                         variant="outlined"
                                                         sx={{
-                                                            borderColor: row.status === "true" ? "#4caf50" : row.status === "false" ? "#e91e63" : "#ff9800",
-                                                            color: row.status === "true" ? "#4caf50" : row.status === "false" ? "#e91e63" : "#ff9800",
+                                                            borderColor: STATUS_COLOR[row.status].color,
+                                                            color: STATUS_COLOR[row.status].color,
                                                             fontWeight: 600,
                                                         }}
                                                         size={isSmallScreen ? "small" : "medium"}

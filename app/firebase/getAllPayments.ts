@@ -2,6 +2,7 @@
 import { db } from "./firebase"
 import { collection, getDocs, query } from "firebase/firestore";
 import { storeSafePackageName } from "@/app/helpers/packageDisplay";
+import { readPaymentStatus, type PaymentStatus } from "@/app/helpers/paymentStatus";
 
 
 type Document = {
@@ -11,7 +12,7 @@ type Document = {
     amount: string;
     paymentMethod: string;
     imageUrl: string;
-    status: string;
+    status: PaymentStatus;
     startDate: string;
 
 };
@@ -25,16 +26,16 @@ export const getAllPayments = async (): Promise<Document[]> => {
     const documents: Document[] = querySnapshot.docs.map((doc) => {
         const data = doc.data();
 
-        // Normalize status to string
-     
-
         return {
-            docId: data.docId,
+            // The snapshot id, never a field: the app creates IAP receipts with
+            // .add(), which stores no docId field, so data.docId is undefined
+            // and every Approve/Reject/Delete used to address nothing.
+            docId: doc.id,
             uId: data.uId,
             packageName: storeSafePackageName(data.packageName),
             amount: data.amount,
             paymentMethod: data.paymentMethod,
-            status: data.status,
+            status: readPaymentStatus(data.status),
             imageUrl: data.imageUrl,
             startDate: data.startDate,
         };
