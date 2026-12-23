@@ -231,6 +231,20 @@ a, button {
   @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-canvas;
 }
 
+/* Except inside a field component that draws its own focus state (MUI's
+   outlined text fields, selects and date pickers in the admin console). There
+   the field's outline already turns into a ring around the whole control, and
+   the rule above added a second, rectangular one around the bare <input>.
+   Buttons, links and plain inputs everywhere keep the ring above. */
+.MuiInputBase-root input:focus-visible,
+.MuiInputBase-root textarea:focus-visible,
+.MuiInputBase-root [role="combobox"]:focus-visible,
+.MuiPickersInputBase-root .MuiPickersSectionList-root:focus-visible,
+.MuiPickersInputBase-root [contenteditable]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 @layer components {
   .container {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;

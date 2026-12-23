@@ -1,6 +1,5 @@
-import { collection, doc, getDocs, updateDoc } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase';
-import { storeSafePackageName } from '@/app/helpers/packageDisplay';
 
 export const REFRESH_SCHEDULES = [
   'daily',
@@ -62,48 +61,6 @@ export async function getAllPackages(): Promise<RewardPackage[]> {
     .sort((a, b) => a.id - b.id || a.docId.localeCompare(b.docId));
 }
 
-export type PackagePatch = {
-  name: string;
-  description: string;
-  hasAds: boolean;
-  hasSubscription: boolean;
-  totalAds: number;
-  pointsPerAd: number;
-  subscriptionPoints: number;
-  amount: number;
-  isEnabled: boolean;
-  refreshSchedule: string;
-};
-
-export async function updatePackage(
-  docId: string,
-  patch: PackagePatch
-): Promise<{ success: boolean; error?: string }> {
-  try {
-    const name = storeSafePackageName(patch.name) || patch.name.trim();
-    if (!name) return { success: false, error: 'Name is required.' };
-    if (!Number.isFinite(patch.totalAds) || patch.totalAds < 0) {
-      return { success: false, error: 'Total ads must be 0 or more.' };
-    }
-    if (!Number.isFinite(patch.pointsPerAd) || patch.pointsPerAd < 0) {
-      return { success: false, error: 'Points per ad must be 0 or more.' };
-    }
-    await updateDoc(doc(db, 'packages', docId), {
-      name,
-      description: patch.description.trim(),
-      hasAds: patch.hasAds,
-      hasSubscription: patch.hasSubscription,
-      totalAds: patch.totalAds,
-      pointsPerAd: patch.pointsPerAd,
-      subscriptionPoints: patch.subscriptionPoints,
-      amount: patch.amount,
-      isEnabled: patch.isEnabled,
-      refreshSchedule: patch.refreshSchedule || 'none',
-    });
-    return { success: true };
-  } catch (error) {
-    console.error('updatePackage', error);
-    const message = error instanceof Error ? error.message : 'Failed to update package.';
-    return { success: false, error: message };
-  }
-}
+// No update function: the app overwrites packages/1..7 with its built-in
+// defaults on every launch (dreamer-x-day lib/providers/package_provider.dart:162-195),
+// so any edit made from the panel would be discarded. See app/admin/sections/Packages.tsx.
