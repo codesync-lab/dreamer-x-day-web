@@ -1,6 +1,11 @@
 /**
- * One-off: create or promote admin@dreamerxday.com in Firebase Auth + Firestore.
- * Usage: node scripts/create-admin.mjs
+ * One-off: create or promote an admin in Firebase Auth + Firestore.
+ *
+ * Credentials are read from the environment. They used to be hardcoded here
+ * (and were committed); never put them back in this file.
+ *
+ * Usage:
+ *   DXD_ADMIN_EMAIL=... DXD_ADMIN_PASSWORD=... node scripts/create-admin.mjs
  */
 import { initializeApp } from 'firebase/app';
 import {
@@ -20,8 +25,16 @@ const firebaseConfig = {
   measurementId: 'G-EBDZM87NPE',
 };
 
-const EMAIL = 'admin@dreamerxday.com';
-const PASSWORD = '<REDACTED-rotate-me>';
+const EMAIL = process.env.DXD_ADMIN_EMAIL;
+const PASSWORD = process.env.DXD_ADMIN_PASSWORD;
+
+if (!EMAIL || !PASSWORD) {
+  console.error(
+    'Missing credentials. Run with:\n' +
+      '  DXD_ADMIN_EMAIL=<email> DXD_ADMIN_PASSWORD=<password> node scripts/create-admin.mjs'
+  );
+  process.exit(1);
+}
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);

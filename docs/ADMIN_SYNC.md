@@ -31,23 +31,30 @@
 - PREMIUM / ULTRA / ELITE → Premium / Ultra / Elite Task  
 - MYSTERY BOX → Bonus Task  
 
-## Admin login (created/verified)
-
-- **Email:** `admin@dreamerxday.com`
-- **Password:** `<REDACTED-rotate-me>`
-- **UID:** `V0vOlmLcVSbLgkxJMuQXCbWkoEm2`
-- **Status:** Auth user existed; Firestore `isAdmin:true` confirmed
-- Script: `node scripts/create-admin.mjs`
-
 ## Admin login
 
-- **Email:** `admin@dreamerxday.com`
-- **Password:** `<REDACTED-rotate-me>`
-- **UID:** `V0vOlmLcVSbLgkxJMuQXCbWkoEm2` (Auth + `users/{uid}.isAdmin: true`)
+The live admin email, password and UID used to be written out here in full
+(two duplicate blocks) and hardcoded in `scripts/create-admin.mjs`. They have
+been removed from the working tree. **They are still present in git history at
+commit `91a25a4`, so that password must be treated as compromised and rotated
+in the Firebase console.**
+
+Credentials are not kept in this repo. To create or promote an admin:
+
+```sh
+DXD_ADMIN_EMAIL=<email> DXD_ADMIN_PASSWORD=<password> node scripts/create-admin.mjs
+```
+
+The account needs an Auth user plus `users/{uid}.isAdmin: true` in Firestore.
 
 ## Still TODO (checklist Phase 5–6)
 
 - [x] Packages editor (`packages`)
 - [x] Points transaction history sub-view per user
+- [x] Gate `/admin` behind the auth + `isAdmin` check (was fully unauthenticated)
+- [ ] Rotate the admin password (exposed in git history at `91a25a4`)
 - [ ] Hero banners / settings / live analytics (replace mocks)
-- [ ] Firestore rules: only admins write admin collections
+- [ ] Firestore rules: only admins write admin collections — **no `firestore.rules`
+      exists in this repo, so the deployed rules are unknown and unreviewed.
+      The `/admin` gate is client-side only (static export); rules are the only
+      real enforcement.**
