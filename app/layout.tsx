@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { faqs } from "./helpers/faqs";
 import { SOCIAL_LINKS } from "./helpers/constants";
+import { THEME_KEY } from "./helpers/theme";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -88,13 +89,35 @@ export const viewport: Viewport = {
   themeColor: '#FF6C08',
 };
 
+// Picks the theme before first paint, so nobody sees a flash of the wrong one.
+// This is a static export (no server to read a cookie), so it has to run inline
+// in <head>, ahead of the stylesheet's first use. Order of precedence:
+// a choice stored by the header toggle, then the system preference. It keeps
+// following the system (and other tabs) while the page is open.
+// The admin console (/admin, /dashboard) is not themed yet: it gets no class and
+// so keeps the light token values.
+// No "/" string literals in here: fix-paths.js rewrites every "/" in the build.
+const themeScript = `(function(){try{
+var d=document.documentElement;
+if(/^\\/(admin|dashboard)\\b/.test(location.pathname))return;
+var m=window.matchMedia('(prefers-color-scheme: dark)');
+function apply(){var t=null;try{t=localStorage.getItem('${THEME_KEY}')}catch(e){}
+var dark=t==='dark'||(t!=='light'&&m.matches);
+d.classList.toggle('dark',dark);d.classList.toggle('light',!dark);}
+apply();
+if(m.addEventListener)m.addEventListener('change',apply);
+window.addEventListener('storage',function(e){if(e.key==='${THEME_KEY}')apply()});
+}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    // suppressHydrationWarning: the script above changes <html>'s class before
+    // React hydrates, which is intended.
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -102,6 +125,7 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-tap-highlight" content="no" />
         <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         
         
         {/* JSON-LD Schema */}
@@ -158,7 +182,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${poppins.variable} font-poppins bg-gray-50 text-gray-900 antialiased overflow-x-hidden w-full`}
+        className={`${poppins.variable} font-poppins bg-canvas text-fg antialiased overflow-x-hidden w-full`}
       >
         {children}
       </body>

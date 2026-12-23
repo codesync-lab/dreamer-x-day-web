@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { FaBars, FaTimes } from 'react-icons/fa';
 import { useRouter, usePathname } from 'next/navigation';
 import { PLAY_STORE_URL } from '../helpers/constants';
+import ThemeToggle from './ThemeToggle';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -12,6 +13,8 @@ const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const isDashboard = pathname === '/dashboard';
+  // The admin console is not themed (it keeps the light palette), so no switch there.
+  const isAdmin = /^\/(admin|dashboard)\b/.test(pathname ?? '');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -85,7 +88,7 @@ const Header = () => {
   return (
     <header
       className={`fixed w-full top-0 left-0 z-50 transition-all duration-300 ${solid
-          ? 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-sm dark:shadow-black/30 py-2 sm:py-3'
+          ? 'bg-surface/90 backdrop-blur-md shadow-sm py-2 sm:py-3'
           : 'bg-black/50 backdrop-blur-sm py-3 sm:py-5'
         }`}
     >
@@ -101,7 +104,7 @@ const Header = () => {
             className="mr-2"
             priority
           />
-          <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors ${solid ? 'text-gray-800 dark:text-gray-100' : 'text-white'}`}>
+          <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors ${solid ? 'text-fg' : 'text-white'}`}>
             DreamerxDay
           </span>
         </Link>
@@ -114,7 +117,7 @@ const Header = () => {
                 <Link
                   href={item.href}
                   onClick={(e) => handleHashLinkClick(e, item.href)}
-                  className={`font-medium whitespace-nowrap transition-all duration-300 border-b-2 border-transparent hover:border-orange-500 pb-1 text-sm lg:text-base inline-flex items-center ${solid ? 'text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400' : 'text-white/90 hover:text-white'
+                  className={`font-medium whitespace-nowrap transition-all duration-300 border-b-2 border-transparent hover:border-primary pb-1 text-sm lg:text-base inline-flex items-center ${solid ? 'text-fg-soft hover:text-primary-ink' : 'text-white/90 hover:text-white'
                     }`}
                 >
                   {item.text}
@@ -124,13 +127,21 @@ const Header = () => {
           </ul>
         </nav>
 
-        {/* End: CTA Button - visible on desktop */}
+        {/* End: theme switch, then the CTA (desktop) or the menu button (mobile). */}
+        <div className="flex items-center gap-1 lg:gap-2 shrink-0">
+        {/* Not on the admin console, which is not themed. Sits above the open
+            drawer (z-20) like the menu button, so it stays usable there. */}
+        {!isAdmin && (
+          <ThemeToggle
+            className={`relative z-20 ${solid || isMenuOpen ? 'text-fg-soft hover:text-primary-ink hover:bg-raised' : 'text-white/90 hover:text-white hover:bg-white/10'}`}
+          />
+        )}
         <div className="hidden md:block shrink-0">
           <a
             href={PLAY_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-orange-500 hover:bg-orange-600 text-white px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium whitespace-nowrap transition-all shadow-sm select-none inline-block"
+            className="bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium whitespace-nowrap transition-all shadow-sm select-none inline-block"
             draggable="false"
             onMouseDown={(e) => e.preventDefault()}
           >
@@ -147,10 +158,11 @@ const Header = () => {
           aria-controls="mobile-menu"
         >
           {isMenuOpen
-            ? <FaTimes size={22} className="text-gray-800 dark:text-gray-100" />
-            : <FaBars size={22} className={solid ? 'text-gray-800 dark:text-gray-100' : 'text-white'} />
+            ? <FaTimes size={22} className="text-fg" />
+            : <FaBars size={22} className={solid ? 'text-fg' : 'text-white'} />
           }
         </button>
+        </div>
       </div>
 
       {/* Mobile Menu - Animated slide-in. overflow-hidden keeps the parked (off-screen) drawer
@@ -165,17 +177,17 @@ const Header = () => {
       >
         <div
           id="mobile-menu"
-          className={`absolute right-0 top-0 w-4/5 max-w-sm h-full bg-white dark:bg-gray-900 shadow-lg transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          className={`absolute right-0 top-0 w-4/5 max-w-sm h-full bg-surface shadow-lg transform transition-transform duration-300 ease-in-out ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'
             }`}
         >
           <div className="pt-20 pb-4 px-6 h-full overflow-y-auto">
             <ul className="flex flex-col space-y-3">
               {navItems.map((item) => (
-                <li key={item.text} className="py-2 border-b border-gray-100 dark:border-gray-800">
+                <li key={item.text} className="py-2 border-b border-line-soft">
                   <Link
                     href={item.href}
                     tabIndex={isMenuOpen ? undefined : -1}
-                    className="block font-medium text-gray-800 dark:text-gray-100 hover:text-orange-600 dark:hover:text-orange-400 transition-colors text-lg"
+                    className="block font-medium text-fg hover:text-primary-ink transition-colors text-lg"
                     onClick={(e) => {
                       handleHashLinkClick(e, item.href);
                       closeMenu();
@@ -194,7 +206,7 @@ const Header = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={isMenuOpen ? undefined : -1}
-                className="block w-full bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-md font-medium transition-all text-center select-none"
+                className="block w-full bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary px-5 py-3 rounded-md font-medium transition-all text-center select-none"
                 draggable="false"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={closeMenu}
