@@ -222,7 +222,9 @@ export default function AdminShell({
             px: { xs: 2, sm: 3 },
             py: { xs: 2, sm: 3 },
             pb: "calc(env(safe-area-inset-bottom, 0px) + 32px)",
-            maxWidth: 1440,
+            // No max width: this is a data tool, and the tables are what use
+            // the space. Prose (page descriptions, empty states) caps its own
+            // measure in Page.tsx and DataList.tsx, so lines stay readable.
             minWidth: 0,
           }}
         >
