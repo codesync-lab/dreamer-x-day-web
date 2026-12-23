@@ -1,6 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
-import { FaHandshake, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaHandshake } from 'react-icons/fa';
 import { useEffect, useState } from 'react';
 import { getAllSponPart } from '../firebase/getAllSponPart';
 
@@ -20,7 +20,6 @@ const SponsorsSection = () => {
     const fetchSponsors = async () => {
       try {
         const sponsorsData = await getAllSponPart();
-        console.log('Raw data from Firestore:', sponsorsData);
 
         const formattedData = sponsorsData.map((item: any) => ({
           docId: item.docId || item.id || '',
@@ -29,7 +28,6 @@ const SponsorsSection = () => {
           imageUrl: item.imageUrl || item.image || '',
         }));
 
-        console.log('Formatted data:', formattedData);
         setSponsors(formattedData);
       } catch (err) {
         console.error('Error fetching sponsors:', err);
@@ -118,8 +116,7 @@ const SponsorsSection = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Sponsors & Partners</h2>
           <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
           <p className="text-gray-600 max-w-3xl mx-auto">
-            DreamerX Day is made possible through the generous support of our sponsors and partners.
-            These organizations share our commitment to fostering creativity and innovation.
+            DreamerxDay works with sponsors and advertising partners who help fund the rewards our users earn.
           </p>
         </motion.div>
         
@@ -161,12 +158,6 @@ const SponsorsSection = () => {
                       </div>
                     )}
                     <h4 className="font-bold text-gray-800 mb-2">{sponsor.title}</h4>
-                    <a 
-                      href="#" 
-                      className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium text-sm"
-                    >
-                      Learn More <FaExternalLinkAlt className="ml-1 text-xs" />
-                    </a>
                   </motion.div>
                 );
               })}
@@ -214,12 +205,6 @@ const SponsorsSection = () => {
                       </div>
                     )}
                     <h4 className="font-bold text-sm text-gray-800 mb-1">{sponsor.title}</h4>
-                    <a 
-                      href="#" 
-                      className="inline-flex items-center text-orange-600 hover:text-orange-800 font-medium text-xs"
-                    >
-                      Details
-                    </a>
                   </motion.div>
                 );
               })}
@@ -236,8 +221,8 @@ const SponsorsSection = () => {
           </div>
           <h3 className="text-xl font-bold mb-2">Join Our Community</h3>
           <p className="text-gray-600 mb-6">
-            Become a sponsor or partner and connect with a diverse audience of creators, 
-            innovators, and problem-solvers. Support DreamerX Day and be part of our mission.
+            Become a sponsor or advertising partner and reach an engaged audience of
+            DreamerxDay users across Pakistan.
           </p>
           <a 
             href="#contact"

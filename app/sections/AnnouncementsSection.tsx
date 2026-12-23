@@ -23,7 +23,6 @@ const AnnouncementsSection = () => {
       try {
         setLoading(true);
         const data = await getAllAnnoucements();
-        console.log("Raw data from Firebase:", data);
 
         const mappedData: Announcement[] = data.map((item: any) => ({
           id: item.docId || item.id,
@@ -32,7 +31,6 @@ const AnnouncementsSection = () => {
           date: item.date?.toDate ? item.date.toDate() : item.date,
         }));
 
-        console.log("Mapped data:", mappedData);
 
         // Sort: Newest first
         mappedData.sort((a, b) => {
@@ -116,7 +114,7 @@ const AnnouncementsSection = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Announcements</h2>
           <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
           <p className="text-gray-600 max-w-3xl mx-auto">
-            Latest updates about DreamerX Day
+            Latest updates from the DreamerxDay team
           </p>
         </motion.div>
 

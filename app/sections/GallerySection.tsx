@@ -25,11 +25,7 @@ const GallerySection = () => {
 
     // Gallery categories
     const categories = [
-        { id: 'all', name: 'All Moments' },
-        { id: 'workshops', name: 'Workshops' },
-        { id: 'ceremonies', name: 'Award Ceremonies' },
-        { id: 'networking', name: 'Networking' },
-        { id: 'presentations', name: 'Presentations' }
+        { id: 'all', name: 'All Moments' }
     ];
 
     useEffect(() => {
@@ -113,10 +109,10 @@ const GallerySection = () => {
                     <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
                         GALLERY
                     </div>
-                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Event Moments</h2>
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Community Moments</h2>
                     <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
                     <p className="text-gray-600 max-w-3xl mx-auto">
-                        Relive the excitement and inspiration of our events through our collection of memorable moments.
+                        Highlights from the DreamerxDay community: top earners, reward payouts and milestones.
                     </p>
                 </motion.div>
 

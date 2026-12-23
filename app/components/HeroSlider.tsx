@@ -2,7 +2,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { FaChevronLeft, FaChevronRight, FaPlay } from 'react-icons/fa';
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { PLAY_STORE_URL } from '../helpers/constants';
 
 const HeroSlider = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -10,13 +11,13 @@ const HeroSlider = () => {
   const [isTouching, setIsTouching] = useState(false);
   const [touchStart, setTouchStart] = useState(0);
 
-  // Slider data with DreamerX Day images and captions
+  // Slider data with DreamerxDay images and captions
   const slides = [
     {
       id: 1,
       image: "./images/hero1.png", 
       caption: "Watch Ads, Earn Rewards",
-      description: "Join thousands of users and start earning with DreamerX"
+      description: "Join thousands of users and start earning with DreamerxDay"
     },
     {
       id: 2,
@@ -212,12 +213,22 @@ const HeroSlider = () => {
                 </p>
                 
                 <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-8 sm:mb-12">
-                  <button className="btn btn-primary bg-orange-500 hover:bg-orange-600 px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg text-white font-medium transition-all shadow-md">
+                  {/* "Get Started" was a dead button; it now goes where starting actually happens.
+                      "Watch Demo" was removed: there is no demo video. */}
+                  <a
+                    href={PLAY_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary bg-orange-500 hover:bg-orange-600 px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg text-white font-medium transition-all shadow-md"
+                  >
                     Get Started
-                  </button>
-                  <button className="btn border-2 border-orange-500 text-white px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg font-medium hover:bg-orange-500/20 transition-all flex items-center shadow-md">
-                    <FaPlay className="mr-2" size={14} /> Watch Demo
-                  </button>
+                  </a>
+                  <a
+                    href="#packages"
+                    className="btn border-2 border-orange-500 text-white px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg font-medium hover:bg-orange-500/20 transition-all flex items-center shadow-md"
+                  >
+                    See Packages
+                  </a>
                 </div>
               </motion.div>
             </div>

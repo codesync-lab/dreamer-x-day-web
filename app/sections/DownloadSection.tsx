@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { FaApple, FaAndroid, FaQrcode } from 'react-icons/fa';
+import { FaApple, FaAndroid } from 'react-icons/fa';
 import { PLAY_STORE_URL } from '../helpers/constants';
 
 const DownloadSection = () => {
@@ -21,7 +21,7 @@ const DownloadSection = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Download Our App</h2>
           <div className="w-20 h-1 bg-white mx-auto mb-6"></div>
           <p className="text-orange-100 max-w-3xl mx-auto">
-            Get the DreamerX app on your mobile device and start earning points by watching ads. Available for both iOS and Android.
+            Get the DreamerxDay app on your Android device and start earning points by watching ads. An iOS version is not available yet.
           </p>
         </motion.div>
 
@@ -65,23 +65,7 @@ const DownloadSection = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span>Session saving feature to resume from where you left off</span>
-              </li>
-              <li className="flex items-start">
-                <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
                 <span>Subscription options available to bypass watching ads</span>
-              </li>
-              <li className="flex items-start">
-                <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span>Top earners featured on the 25th of every month</span>
               </li>
             </ul>
           </motion.div>
@@ -96,36 +80,10 @@ const DownloadSection = () => {
           >
             <div className="text-center mb-8">
               <h3 className="text-2xl font-bold mb-2">Get the App Now</h3>
-              <p className="text-orange-100">Scan the QR code or click the download buttons below</p>
+              <p className="text-orange-100">Scan the QR code or tap the download button below</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* iOS */}
-              <div className="text-center p-4 bg-white bg-opacity-5 rounded-lg">
-                <div className="flex justify-center mb-4">
-                  {/* //<FaApple size={40} /> */}
-                  <FaApple size={40} />
-                </div>
-                <h4 className="text-xl font-bold mb-4">Ios App</h4>
-
-                {/* QR Code Placeholder */}
-                <div className="w-32 h-32 mx-auto mb-4 bg-white p-2 rounded-lg">
-                  <div className="w-full h-full flex items-center justify-center bg-orange-100 text-orange-500">
-                    <FaQrcode size={80} />
-                  </div>
-                </div>
-
-                <a
-                 
-                  className="block py-2 px-4 bg-black text-white rounded-lg hover:bg-gray-900 transition-colors"
-                >
-                  <div className="flex items-center justify-center">
-                     <FaApple className="mr-2" />
-                    <span>Coming Soon</span>
-                  </div>
-                </a>
-              </div>
-
               {/* Android */}
               <div className="text-center p-4 bg-white bg-opacity-5 rounded-lg">
                 <div className="flex justify-center mb-4">
@@ -133,11 +91,15 @@ const DownloadSection = () => {
                 </div>
                 <h4 className="text-xl font-bold mb-4">Android App</h4>
 
-                {/* QR Code Placeholder */}
+                {/* Real QR for PLAY_STORE_URL, generated into public/images */}
                 <div className="w-32 h-32 mx-auto mb-4 bg-white p-2 rounded-lg">
-                  <div className="w-full h-full flex items-center justify-center bg-orange-100 text-orange-500">
-                    <FaQrcode size={80} />
-                  </div>
+                  <Image
+                    src="/images/play-store-qr.svg"
+                    alt="QR code linking to the DreamerxDay app on Google Play"
+                    width={112}
+                    height={112}
+                    className="w-full h-full"
+                  />
                 </div>
 
                 <a
@@ -151,6 +113,25 @@ const DownloadSection = () => {
                     <span>Download Application</span>
                   </div>
                 </a>
+              </div>
+
+              {/* iOS — not released, so no QR and no link to pretend otherwise */}
+              <div className="text-center p-4 bg-white bg-opacity-5 rounded-lg">
+                <div className="flex justify-center mb-4">
+                  <FaApple size={40} />
+                </div>
+                <h4 className="text-xl font-bold mb-4">iOS App</h4>
+
+                <div className="w-32 h-32 mx-auto mb-4 rounded-lg border-2 border-dashed border-white/30 flex items-center justify-center">
+                  <span className="text-xs text-orange-100 px-3">Not available yet</span>
+                </div>
+
+                <div className="block py-2 px-4 bg-white/10 text-orange-100 rounded-lg cursor-default">
+                  <div className="flex items-center justify-center">
+                    <FaApple className="mr-2" />
+                    <span>Coming Soon</span>
+                  </div>
+                </div>
               </div>
             </div>
 

@@ -1,12 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FaCheck, FaTimes, FaInfoCircle, FaAd, FaClock, FaCalendarAlt, FaLock, FaTrophy, FaRandom, FaLockOpen, FaUserAlt } from 'react-icons/fa';
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, getDocs } from 'firebase/firestore';
-
-// Firebase configuration
-import { auth, db } from '../firebase/firebase';
+import { FaCheck, FaTimes, FaInfoCircle, FaAd, FaClock, FaCalendarAlt, FaLock, FaTrophy } from 'react-icons/fa';
 import { PLAY_STORE_URL } from '../helpers/constants';
 
 type Package = {
@@ -32,85 +27,15 @@ const PackagesSection = () => {
   const [packages, setPackages] = useState<Package[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // The grid below is authored from the mobile defaults, not fetched: the app's
+  // PackageProvider writes its own code defaults over the `packages` collection
+  // on launch, so Firestore is not the source of truth and there is nothing to
+  // read. This used to be an async fetch wrapped in a try/catch around a single
+  // synchronous setState, with Firebase imported but never called.
   useEffect(() => {
-    // Fetch packages from Firebase
-    const fetchPackages = async () => {
-      try {
-
-        setPackages(getDefaultPackages());
-        // If we got data from Firebase, use it
-
-      } catch (error) {
-        console.error("Error fetching packages:", error);
-        // Fall back to default packages
-        setPackages(getDefaultPackages());
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPackages();
+    setPackages(getDefaultPackages());
+    setLoading(false);
   }, []);
-
-  // Helper function to convert hex color to Tailwind color class
-  const convertFirebaseColorToTailwind = (color: string): string => {
-    const colorMap: { [key: string]: string } = {
-      '#FF5722': 'bg-orange-500',
-      '#3F51B5': 'bg-purple-500',
-      '#009688': 'bg-indigo-500',
-      '#4CAF50': 'bg-green-500',
-      '#607D8B': 'bg-gray-500',
-      '#FF9800': 'bg-amber-500',
-      '#E91E63': 'bg-pink-500',
-      '#00BCD4': 'bg-cyan-500',
-    };
-
-    return colorMap[color] || 'bg-blue-500';
-  };
-
-  // Helper function to get icon based on package ID
-  const getIconForPackage = (id: string): React.ReactNode => {
-    const iconMap: { [key: string]: React.ReactNode } = {
-      'package1': <FaAd />,
-      'package2': <FaCalendarAlt />,
-      'package3': <FaClock />,
-      'package4': <FaCalendarAlt />,
-      'package5': <FaLock />,
-      'package6': <FaCalendarAlt />,
-      'package7': <FaTrophy />,
-      'package8': <FaLockOpen />,
-    };
-
-    return iconMap[id] || <FaAd />;
-  };
-
-  // Helper function to generate default features
-  const getDefaultFeaturesForPackage = (id: string, adCount: number): { title: string, included: boolean }[] => {
-    const baseFeatures = [
-      { title: `${adCount} ads per refresh`, included: true },
-      { title: 'Watch ads to earn points', included: true },
-      { title: 'Session saving feature', included: true },
-    ];
-
-    if (id === 'package7') {
-      return [
-        { title: 'Admin features top earners monthly', included: true },
-        { title: 'Rewards based on points earned', included: true },
-        { title: 'Based on activity from engaged users', included: true },
-        { title: 'Special rewards and announcements', included: true },
-      ];
-    }
-
-    if (['package2', 'package3', 'package4', 'package6'].includes(id)) {
-      baseFeatures.push({ title: 'Subscription option available', included: true });
-    }
-
-    if (['package3', 'package4', 'package6'].includes(id)) {
-      baseFeatures.push({ title: 'Higher point earning potential', included: true });
-    }
-
-    return baseFeatures;
-  };
 
   // Match mobile `PackageProvider.initializeDefaultPackages()` (source of truth).
   const getDefaultPackages = (): any[] => {
@@ -302,7 +227,6 @@ const PackagesSection = () => {
               variants={itemVariants}
               className={`bg-white rounded-xl overflow-hidden shadow-lg border transition-all ${pkg.special ? 'ring-2 ring-orange-500 shadow-xl' : ''
                 } ${pkg.disabled ? 'opacity-75' : ''}`}
-              style={{ display: false ? 'none' : 'block' }}
             >
               {/* Package header */}
               <div className="p-4 text-white" style={{ backgroundColor: pkg.color }}>

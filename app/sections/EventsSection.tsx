@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaChevronRight } from 'react-icons/fa';
+import { FaClock, FaMapMarkerAlt, FaChevronRight } from 'react-icons/fa';
 import { getAllUpcommingEvents } from '../firebase/getAllUpcommingEvents';
 
 type Event = {
@@ -196,16 +196,6 @@ const EventsSection = () => {
           </div>
         )}
 
-        {/* Calendar link */}
-        <div className="text-center mt-6">
-          <a
-            href="#calendar-subscription"
-            className="inline-flex items-center text-sm text-orange-600 hover:text-orange-800 font-medium"
-          >
-            <FaCalendarAlt className="mr-2" />
-            Subscribe to our events calendar
-          </a>
-        </div>
       </div>
     </section>
   );
