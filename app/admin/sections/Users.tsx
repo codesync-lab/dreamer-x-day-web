@@ -11,7 +11,6 @@ import {
   IconButton,
   InputAdornment,
   LinearProgress,
-  Link,
   Menu,
   MenuItem,
   Stack,
@@ -50,10 +49,11 @@ import { Facts, Mono, Muted, Note, RefreshButton, Section, StatusChip } from "..
 import { useFeedback } from "../ui/Feedback";
 import { v } from "../ui/tokens";
 import { describeError, fmtDate, num, SEARCH_DEBOUNCE_MS, SEARCH_MIN_CHARS, shortId, str, usePagedQuery, type LoadStatus } from "../lib/firestore";
-import { ADJUST_CONFIRM_ABOVE, ADJUST_HARD_CAP, pkr } from "../lib/appConstants";
+import { accountIsActive, ADJUST_CONFIRM_ABOVE, ADJUST_HARD_CAP, pkr } from "../lib/appConstants";
+import { CnicBlock, DailyBonusBlock, readDailyBonus, type DailyBonus } from "./UserDetail";
 
 /**
- * Users. Field names follow the app's UserModel (lib/models/user_model.dart:1-93):
+ * Users. Field names follow the app's UserModel (lib/models/user_model.dart:24-118):
  * createdAt/lastLoginAt are epoch millis, points an int, paymentAccount a map
  * of bankName/accountNumber/accountHolderName (account_screen.dart:568-570).
  */
@@ -76,8 +76,13 @@ export type UserRow = {
   accountHolderName: string;
   cnicFront: string;
   cnicBack: string;
+  cnicVerified: boolean;
   totalAdsWatched: number;
   adProgress: AdProgress[];
+  dailyBonus: DailyBonus | null;
+  referralCode: string;
+  referredBy: string;
+  referralBonusGranted: boolean;
 };
 
 export function mapUser(id: string, d: DocumentData): UserRow {
@@ -89,8 +94,8 @@ export function mapUser(id: string, d: DocumentData): UserRow {
     email: str(d.email),
     username: str(d.username),
     country: str(d.country),
-    // The app treats a missing flag as active (user_model.dart:82).
-    isActive: d.isActive !== false,
+    // Same rule as the app's accountIsActive (user_model.dart:17-22).
+    isActive: accountIsActive(d.isActive),
     isAdmin: d.isAdmin === true,
     points: num(d.points),
     createdAt: d.createdAt,
@@ -101,6 +106,7 @@ export function mapUser(id: string, d: DocumentData): UserRow {
     accountHolderName: str(pa.accountHolderName ?? pa.accountName),
     cnicFront: str(d.cnicFrontImageUrl),
     cnicBack: str(d.cnicBackImageUrl),
+    cnicVerified: d.cnicVerified === true,
     totalAdsWatched: num(d.totalAdsWatched),
     adProgress: Object.entries(ap).map(([key, p]) => ({
       key,
@@ -110,21 +116,38 @@ export function mapUser(id: string, d: DocumentData): UserRow {
       isCompleted: p?.isCompleted === true,
       lastUpdated: p?.lastUpdated,
     })),
+    dailyBonus: readDailyBonus(d.dailyBonus),
+    // Referral fields: referralCode (firebase_provider.dart:552, :1751),
+    // referredBy = the code typed at sign-up (:1505-1506, register.dart:150-151),
+    // referralBonusGranted set on this (referred) user's doc once the
+    // referrer was credited (:3000-3018).
+    referralCode: str(d.referralCode),
+    referredBy: str(d.referredBy).trim(),
+    referralBonusGranted: d.referralBonusGranted === true,
   };
 }
 
-type Role = "all" | "admin";
+type Role = "all" | "blocked" | "admin";
 
 export default function Users() {
   const { confirm, notify } = useFeedback();
   const [role, setRole] = useState<Role>("all");
   const users = collection(db, "users");
 
-  // Newest first. Admins are few, so that filter needs no order (and an
-  // equality filter + orderBy on another field would need a composite index).
+  // Newest first. Admins and blocked accounts are few, so those filters need
+  // no order (an equality filter + orderBy on another field would need a
+  // composite index). "Blocked" is isActive == false, which also matches
+  // accounts the user deleted in the app (firebase_provider.dart:1635-1637);
+  // their chip says so. A hand-typed string "false" (blocked to the app) is
+  // not matched by this query but is shown as Blocked wherever it loads.
   const paged = usePagedQuery(
     `users|${role}`,
-    () => (role === "admin" ? query(users, where("isAdmin", "==", true)) : query(users, orderBy("createdAt", "desc"))),
+    () =>
+      role === "admin"
+        ? query(users, where("isAdmin", "==", true))
+        : role === "blocked"
+          ? query(users, where("isActive", "==", false))
+          : query(users, orderBy("createdAt", "desc")),
     (s) => mapUser(s.id, s.data())
   );
 
@@ -226,7 +249,7 @@ export default function Users() {
     if (!ok) return;
     try {
       await updateDoc(doc(db, "users", u.id), { isActive });
-      patch(u.id, (r) => ({ ...r, isActive }));
+      patch(u.id, (r) => (role === "blocked" && isActive ? null : { ...r, isActive }));
       notify("success", `${who(u)} ${isActive ? "unblocked" : "blocked"}.`);
     } catch (e) {
       notify("error", describeError(e));
@@ -339,23 +362,15 @@ export default function Users() {
         ),
     },
     {
+      // Status only. The images are sensitive and appear only in the detail view.
       key: "cnic",
       header: "CNIC",
       nowrap: true,
       render: (u) =>
-        u.cnicFront || u.cnicBack ? (
-          <Stack direction="row" spacing={1}>
-            {u.cnicFront && (
-              <Link href={u.cnicFront} target="_blank" rel="noopener noreferrer" fontSize={13}>
-                Front
-              </Link>
-            )}
-            {u.cnicBack && (
-              <Link href={u.cnicBack} target="_blank" rel="noopener noreferrer" fontSize={13}>
-                Back
-              </Link>
-            )}
-          </Stack>
+        u.cnicVerified ? (
+          <StatusChip label="Verified" tone="success" />
+        ) : u.cnicFront || u.cnicBack ? (
+          <StatusChip label="To review" tone="warning" />
         ) : (
           <Muted>—</Muted>
         ),
@@ -414,6 +429,7 @@ export default function Users() {
             aria-label="Role"
           >
             <ToggleButton value="all">All users</ToggleButton>
+            <ToggleButton value="blocked">Blocked</ToggleButton>
             <ToggleButton value="admin">Admins</ToggleButton>
           </ToggleButtonGroup>
         </>
@@ -427,7 +443,7 @@ export default function Users() {
         error={paged.error}
         onRetry={paged.reload}
         busy={remoteBusy}
-        emptyTitle={searching ? (remoteBusy || q.length >= SEARCH_MIN_CHARS && remote.term !== q ? "Searching…" : `No user matches “${q}”`) : role === "admin" ? "No admins" : "No users yet"}
+        emptyTitle={searching ? (remoteBusy || q.length >= SEARCH_MIN_CHARS && remote.term !== q ? "Searching…" : `No user matches “${q}”`) : role === "admin" ? "No admins" : role === "blocked" ? "No blocked accounts" : "No users yet"}
         emptyHint={
           searching
             ? remote.status === "error"
@@ -458,8 +474,30 @@ export default function Users() {
                 ["Ads watched", u.totalAdsWatched.toLocaleString()],
                 ["Last sign-in", fmtDate(u.lastLoginAt, true)],
                 ["Account holder", u.accountHolderName || "—"],
+                ["Referral code", u.referralCode ? <Mono key="rc" value={u.referralCode} /> : "—"],
+                [
+                  "Referred by code",
+                  u.referredBy ? (
+                    <span key="rb">
+                      <Mono value={u.referredBy} /> · {u.referralBonusGranted ? "referrer credited" : "referrer not credited yet"}
+                    </span>
+                  ) : (
+                    "—"
+                  ),
+                ],
               ]}
             />
+            <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" } }}>
+              <DailyBonusBlock bonus={u.dailyBonus} />
+              <CnicBlock
+                uid={u.id}
+                name={who(u)}
+                front={u.cnicFront}
+                back={u.cnicBack}
+                verified={u.cnicVerified}
+                onChange={(cnicVerified) => patch(u.id, (r) => ({ ...r, cnicVerified }))}
+              />
+            </Box>
             <Box>
               <Button size="small" variant="outlined" onClick={() => setHistoryFor(u)}>
                 Payments, points and ad progress

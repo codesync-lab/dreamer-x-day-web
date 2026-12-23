@@ -1,5 +1,5 @@
 /**
- * Values the Flutter app (dreamer-x-day, branch main) hard-codes, mirrored here
+ * Values the Flutter app (dreamer-x-day, branch ahmed = local main 36aef33) hard-codes, mirrored here
  * so the panel writes exactly what the app reads. Each block cites its source.
  */
 
@@ -46,8 +46,8 @@ export function topEarnerLabel(key: string | null): string {
 
 /**
  * The seven packages, as the app defines them in code
- * (lib/providers/package_provider.dart:19-132). The app overwrites
- * Firestore `packages/1..7` with these on every load (:162-195), so these, not
+ * (lib/providers/package_provider.dart:19-136). The app overwrites
+ * Firestore `packages/1..7` with these on every load (:163-195), so these, not
  * Firestore, are what users see. Used for Analytics labels.
  */
 export const APP_PACKAGES = [
@@ -60,7 +60,7 @@ export const APP_PACKAGES = [
   { id: 7, name: "Elite Task" },
 ] as const;
 
-/** lib/constants/app_config.dart:7 — 250 points = Rs 1. */
+/** lib/constants/app_config.dart:15 — 250 points = Rs 1. */
 export const POINTS_PER_PKR = 250;
 
 export function pkr(points: number): string {
@@ -70,9 +70,47 @@ export function pkr(points: number): string {
 
 /**
  * Manual points adjustment limits. The largest single package payout in the
- * app is Elite's 59,590 points (package_provider.dart:122), so one adjustment
+ * app is Elite's 59,590 points (package_provider.dart:126), so one adjustment
  * of up to 100,000 points (Rs 400) covers any honest correction; anything above
  * is refused. Above 10,000 points (Rs 40) the admin confirms the amount again.
  */
 export const ADJUST_HARD_CAP = 100_000;
 export const ADJUST_CONFIRM_ABOVE = 10_000;
+
+/**
+ * Whether a users/{uid} document is an active account, exactly as the app
+ * decides it (lib/models/user_model.dart:17-22, `accountIsActive`): only
+ * `false` or the string "false" (any case, trimmed) is blocked; missing or any
+ * other value is active. The panel itself only ever writes booleans.
+ */
+export function accountIsActive(value: unknown): boolean {
+  if (value === false) return false;
+  if (typeof value === "string" && value.trim().toLowerCase() === "false") return false;
+  return true;
+}
+
+/**
+ * The 7-day daily-bonus ladder (lib/services/streak_service.dart:354-360,
+ * `StreakService.dailyBonusTiers`; cycle length :335). Watch `ads` package ads
+ * on day `day` to earn `points`. Code constants in the app, mirrored for
+ * display only: changing them here changes nothing in the app.
+ */
+export const BONUS_CYCLE_DAYS = 7;
+export const DAILY_BONUS_TIERS = [
+  { day: 1, points: 500, ads: 15 },
+  { day: 2, points: 700, ads: 25 },
+  { day: 3, points: 900, ads: 35 },
+  { day: 4, points: 1100, ads: 45 },
+  { day: 5, points: 1300, ads: 55 },
+  { day: 6, points: 1500, ads: 57 },
+  { day: 7, points: 1700, ads: 59 },
+] as const;
+
+/** StreakService.tierForDay (streak_service.dart:364-365): clamps to 1..7. */
+export function bonusTier(day: number) {
+  return DAILY_BONUS_TIERS[Math.min(BONUS_CYCLE_DAYS, Math.max(1, Math.trunc(day) || 1)) - 1];
+}
+
+/** Referrer credit, app_config.dart:21-22: Rs 300, i.e. 75,000 points. */
+export const REFERRAL_BONUS_PKR = 300;
+export const REFERRAL_BONUS_POINTS = REFERRAL_BONUS_PKR * POINTS_PER_PKR;
