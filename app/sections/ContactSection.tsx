@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebook, FaTwitter, FaInstagram } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaFacebook, FaInstagram, FaQuora } from 'react-icons/fa';
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SOCIAL_LINKS } from '../helpers/constants';
 import { insertCollection } from "@/app/firebase/insertCollection";
 
 type FormData = {
@@ -68,7 +69,7 @@ const ContactSection = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Contact Us</h2>
           <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
           <p className="text-gray-600 max-w-3xl mx-auto">
-            Have questions about DreamerX? Reach out to us and our team will get back to you as soon as possible.
+            Have questions about DreamerxDay? Reach out to us and our team will get back to you as soon as possible.
           </p>
         </motion.div>
         
@@ -101,7 +102,7 @@ const ContactSection = () => {
     <input
       type="text"
       id="name"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.name ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.name ? 'border-red-500' : 'border-gray-600'}`}
       placeholder="Your name"
       {...register('name', { required: 'Name is required' })}
     />
@@ -116,7 +117,7 @@ const ContactSection = () => {
     <input
       type="email"
       id="email"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.email ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.email ? 'border-red-500' : 'border-gray-600'}`}
       placeholder="Your email address"
       {...register('email', { 
         required: 'Email is required',
@@ -137,7 +138,7 @@ const ContactSection = () => {
     <input
       type="text"
       id="subject"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.subject ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.subject ? 'border-red-500' : 'border-gray-600'}`}
       placeholder="Subject of your message"
       {...register('subject', { required: 'Subject is required' })}
     />
@@ -152,7 +153,7 @@ const ContactSection = () => {
     <textarea
       id="message"
       rows={5}
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-white bg-gray-800 placeholder-gray-400 ${errors.message ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.message ? 'border-red-500' : 'border-gray-600'}`}
       placeholder="Your message"
       {...register('message', { required: 'Message is required' })}
     ></textarea>
@@ -190,7 +191,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Our Location</h4>
-                    <p className="text-gray-600">Office# LG2 imperial shopping centre block D civic centre phase 4 Islamabad</p>
+                    <p className="text-gray-600">{CONTACT_ADDRESS}</p>
                   </div>
                 </div>
                 
@@ -200,7 +201,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Phone Number</h4>
-                    <p className="text-gray-600">+923479620863</p>
+                    <p className="text-gray-600">{CONTACT_PHONE}</p>
                   </div>
                 </div>
                 
@@ -210,8 +211,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Email Address</h4>
-                    <p className="text-gray-600">Dreamerxday@gmail.com</p>
-                    <p className="text-gray-600">support@dreamerx.com</p>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-gray-600 hover:text-orange-600 break-all">{CONTACT_EMAIL}</a>
                   </div>
                 </div>
               </div>
@@ -219,14 +219,14 @@ const ContactSection = () => {
               <div className="mt-10">
                 <h4 className="font-bold text-lg mb-4">Follow Us</h4>
                 <div className="flex space-x-4">
-                  <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                  <a href={SOCIAL_LINKS.facebook} aria-label="DreamerxDay on Facebook" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
                     <FaFacebook />
                   </a>
-                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
-                    <FaTwitter />
-                  </a>
-                  <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                  <a href={SOCIAL_LINKS.instagram} aria-label="DreamerxDay on Instagram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
                     <FaInstagram />
+                  </a>
+                  <a href={SOCIAL_LINKS.quora} aria-label="DreamerxDay on Quora" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                    <FaQuora />
                   </a>
                 </div>
               </div>

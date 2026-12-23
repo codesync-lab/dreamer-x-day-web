@@ -4,7 +4,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaEnvelope, FaPhone, FaMapMarkerAlt, FaHeart, FaTimes } from 'react-icons/fa';
+import { FaFacebook, FaInstagram, FaQuora, FaEnvelope, FaPhone, FaMapMarkerAlt, FaHeart, FaTimes } from 'react-icons/fa';
+import {
+  CONTACT_ADDRESS,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  SOCIAL_LINKS,
+} from '../helpers/constants';
 
 interface PolicyContent {
   title: string;
@@ -82,14 +88,14 @@ const policies: Record<string, PolicyContent> = {
     title: "Terms & Conditions",
     body: (
       <div>
-        <h3>DreamerX Terms and Conditions</h3>
+        <h3>DreamerxDay Terms and Conditions</h3>
         <p>Last updated: {new Date().toLocaleDateString()}</p>
         
         <h4>1. Introduction</h4>
-        <p>Welcome to DreamerX! These terms and conditions outline the rules and regulations for the use of our platform.</p>
+        <p>Welcome to DreamerxDay! These terms and conditions outline the rules and regulations for the use of our platform.</p>
         
         <h4>2. Eligibility</h4>
-        <p>You must be at least 18 years old to use our services. By using DreamerX, you warrant that you meet this requirement.</p>
+        <p>You must be at least 18 years old to use our services. By using DreamerxDay, you warrant that you meet this requirement.</p>
         
         <h4>3. User Accounts</h4>
         <p>You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.</p>
@@ -101,7 +107,7 @@ const policies: Record<string, PolicyContent> = {
         <p>You agree not to engage in any fraudulent activity, including but not limited to creating multiple accounts or using automated systems to watch ads.</p>
         
         <h4>6. Limitation of Liability</h4>
-        <p>DreamerX shall not be liable for any indirect, incidental, special, consequential or punitive damages resulting from your use of the platform.</p>
+        <p>DreamerxDay shall not be liable for any indirect, incidental, special, consequential or punitive damages resulting from your use of the platform.</p>
         
         <h4>7. Changes to Terms</h4>
         <p>We may modify these terms at any time. Your continued use of the platform constitutes acceptance of the modified terms.</p>
@@ -112,7 +118,7 @@ const policies: Record<string, PolicyContent> = {
     title: "Privacy Policy",
     body: (
       <div>
-        <h3>DreamerX Privacy Policy</h3>
+        <h3>DreamerxDay Privacy Policy</h3>
         <p>Last updated: {new Date().toLocaleDateString()}</p>
         
         <h4>1. Information We Collect</h4>
@@ -128,7 +134,7 @@ const policies: Record<string, PolicyContent> = {
         <p>We implement appropriate security measures to protect your personal information from unauthorized access or disclosure.</p>
         
         <h4>5. Your Rights</h4>
-        <p>You may access, correct, or request deletion of your personal information by contacting us at dreamerxday@gmail.com.</p>
+        <p>You may access, correct, or request deletion of your personal information by contacting us at {CONTACT_EMAIL}.</p>
         
         <h4>6. Cookies</h4>
         <p>We use cookies to enhance your experience. You can set your browser to refuse cookies, but some platform features may not function properly.</p>
@@ -143,7 +149,7 @@ const policies: Record<string, PolicyContent> = {
     title: "Cookies Policy",
     body: (
       <div>
-        <h3>DreamerX Cookies Policy</h3>
+        <h3>DreamerxDay Cookies Policy</h3>
         <p>Last updated: {new Date().toLocaleDateString()}</p>
         
         <h4>1. What Are Cookies</h4>
@@ -185,37 +191,24 @@ const Footer = () => {
   return (
     <footer className="bg-gradient-to-r from-black to-gray-900 text-white">
       <div className="container py-10 sm:py-12 md:py-16">
-        {/* Top section with logo and newsletter */}
+        {/* Top section with logo */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-8 sm:mb-10 md:mb-12 pb-8 sm:pb-10 md:pb-12 border-b border-white/10">
           <div className="mb-8 md:mb-0 text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start mb-4">
               <Image
                 src="/assets/logo.svg"
-                alt="DreamerX Logo"
+                alt="DreamerxDay logo"
                 width={36}
                 height={36}
                 className="mr-2"
               />
-              <span className="text-lg md:text-xl font-bold text-white">DreamerX</span>
+              <span className="text-lg md:text-xl font-bold text-white">DreamerxDay</span>
             </div>
             <p className="text-gray-300 max-w-md text-sm md:text-base px-4 md:px-0">
               Your gateway to earning rewards by watching ads. Join our platform and start earning points today!
             </p>
           </div>
 
-          <div className="w-full md:w-auto max-w-sm mx-auto md:mx-0 px-4 md:px-0">
-            <h4 className="text-base md:text-lg font-semibold mb-3 text-center md:text-left">Subscribe to our newsletter</h4>
-            <div className="flex flex-col sm:flex-row">
-              <input 
-                type="email" 
-                placeholder="Enter your email" 
-                className="px-4 py-3 rounded-t-md sm:rounded-t-none sm:rounded-l-md w-full bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[44px]"
-              />
-              <button className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-b-md sm:rounded-b-none sm:rounded-r-md font-medium transition-all min-h-[44px]">
-                Subscribe
-              </button>
-            </div>
-          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
@@ -223,21 +216,20 @@ const Footer = () => {
           <div className="text-center sm:text-left px-4 sm:px-0">
             <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">About Us</h3>
             <p className="mb-4 text-gray-300 text-sm leading-relaxed">
-              DreamerX is a revolutionary platform that rewards users for their time and attention. Our mission is to create a win-win ecosystem for both advertisers and users.
+              DreamerxDay is a platform that rewards users for their time and attention. Our mission is to create a win-win ecosystem for both advertisers and users.
             </p>
             <div className="flex space-x-4 justify-center sm:justify-start">
               {[
-                { icon: <FaFacebook size={16} />, url: "https://facebook.com" },
-                { icon: <FaTwitter size={16} />, url: "https://twitter.com" },
-                { icon: <FaInstagram size={16} />, url: "https://instagram.com" },
-                { icon: <FaYoutube size={16} />, url: "https://youtube.com" }
+                { icon: <FaFacebook size={16} />, url: SOCIAL_LINKS.facebook, label: "DreamerxDay on Facebook" },
+                { icon: <FaInstagram size={16} />, url: SOCIAL_LINKS.instagram, label: "DreamerxDay on Instagram" },
+                { icon: <FaQuora size={16} />, url: SOCIAL_LINKS.quora, label: "DreamerxDay on Quora" }
               ].map((social, index) => (
                 <a 
                   key={index}
                   href={social.url} 
                   target="_blank" 
                   rel="noopener noreferrer" 
-                  aria-label={`Social media link ${index + 1}`}
+                  aria-label={social.label}
                   className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-orange-500 transition-all"
                 >
                   {social.icon}
@@ -253,7 +245,7 @@ const Footer = () => {
               {[
                 { name: "Home", href: "/" },
                 { name: "About Us", href: "#about" },
-                { name: "Winners", href: "#winners" },
+                { name: "Top Earners", href: "#winners" },
                 { name: "Packages", href: "#packages" },
                 { name: "Gallery", href: "#gallery" },
                 { name: "Contact", href: "#contact" }
@@ -281,7 +273,7 @@ const Footer = () => {
                 { name: "Terms & Conditions", href: "#", onClick: () => openPolicy('terms') },
                 { name: "Privacy Policy", href: "#", onClick: () => openPolicy('privacy') },
                 { name: "Support", href: "#contact" },
-                { name: "Annoucements", href: "#announcements" },
+                { name: "Announcements", href: "#announcements" },
                 { name: "App Download", href: "#download" }
               ].map((link, index) => (
                 <li key={index}>
@@ -314,15 +306,15 @@ const Footer = () => {
             <ul className="space-y-4 text-sm">
               <li className="flex items-start min-h-[40px] justify-center sm:justify-start">
                 <FaMapMarkerAlt className="mt-1 mr-3 text-orange-400 flex-shrink-0" />
-                <span className="text-gray-300">Office# LG2 imperial shopping centre block D civic centre phase 4 Islamabad</span>
+                <span className="text-gray-300">{CONTACT_ADDRESS}</span>
               </li>
               <li className="flex items-center min-h-[40px] justify-center sm:justify-start">
                 <FaPhone className="mr-3 text-orange-400 flex-shrink-0" />
-                <span className="text-gray-300">+923479620863</span>
+                <span className="text-gray-300">{CONTACT_PHONE}</span>
               </li>
               <li className="flex items-center min-h-[40px] justify-center sm:justify-start">
                 <FaEnvelope className="mr-3 text-orange-400 flex-shrink-0" />
-                <span className="text-gray-300 break-all">Dreamerxday@gmail.com</span>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-gray-300 hover:text-white break-all">{CONTACT_EMAIL}</a>
               </li>
             </ul>
           </div>
@@ -334,8 +326,8 @@ const Footer = () => {
         <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-center text-xs sm:text-sm">
             <p className="text-gray-400 text-center md:text-left flex flex-wrap justify-center md:justify-start">
-              &copy; {currentYear} DreamerX. All rights reserved. 
-              <span className="md:ml-1 hidden sm:flex items-center mt-2 md:mt-0">Made with <FaHeart className="text-orange-500 mx-1" size={12} /> by DreamX Team</span>
+              &copy; {currentYear} DreamerxDay. All rights reserved. 
+              <span className="md:ml-1 hidden sm:flex items-center mt-2 md:mt-0">Made with <FaHeart className="text-orange-500 mx-1" size={12} /> by the DxD team</span>
             </p>
             <div className="mt-3 md:mt-0">
               <ul className="flex space-x-4 sm:space-x-6 text-gray-400">

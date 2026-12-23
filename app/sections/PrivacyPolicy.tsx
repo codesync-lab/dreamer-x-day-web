@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
         <h1 className="text-3xl font-bold mb-6 mt-20">Privacy Policy</h1>
 
         <p className="mb-4">
-          This Privacy Policy explains how DreamerX collects, uses, and protects
+          This Privacy Policy explains how DreamerxDay collects, uses, and protects
           your personal information.
         </p>
 

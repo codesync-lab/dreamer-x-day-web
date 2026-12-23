@@ -22,7 +22,6 @@ const AllBlogSection = () => {
     const fetchBlogs = async () => {
       try {
         const blogsData = await getAllBlogs();
-        console.log('Raw data from Firestore:', blogsData);
 
         // Sort by date (newest first)
         const sortedBlogs = [...blogsData].sort((a, b) =>
@@ -37,7 +36,6 @@ const AllBlogSection = () => {
           date: item.date ? new Date(item.date) : new Date(),
         }));
 
-        console.log('Formatted blog data:', formattedData);
         setBlogs(formattedData);
       } catch (err) {
         console.error('Error fetching blogs:', err);
@@ -123,7 +121,7 @@ const AllBlogSection = () => {
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Our Blog & Updates</h2>
           <div className="w-24 h-1.5 bg-orange-500 mx-auto mb-6"></div>
           <p className="text-gray-600 max-w-3xl mx-auto text-lg">
-            Stay updated with the latest news, insights, and stories from DreamerX Day.
+            Stay updated with the latest news, insights, and stories from DreamerxDay.
             Explore articles about innovation, creativity, and our community journey.
           </p>
         </motion.div>
@@ -220,7 +218,7 @@ const AllBlogSection = () => {
             </div>
             <h3 className="text-2xl font-bold mb-4 text-gray-800">No Blogs Yet</h3>
             <p className="text-gray-500 max-w-md mx-auto text-lg">
-              Check back soon for exciting updates, stories, and insights from DreamerX Day.
+              Check back soon for exciting updates, stories, and insights from DreamerxDay.
             </p>
           </div>
         )}

@@ -22,7 +22,7 @@ const AboutSection = () => {
         >
           <div className="flex flex-col items-center mb-6">
             <span className="inline-block px-4 py-1 bg-orange-100 text-orange-600 rounded-full text-sm font-semibold mb-4">ABOUT US</span>
-            <h2 className="text-3xl md:text-4xl font-bold">About DreamerX</h2>
+            <h2 className="text-3xl md:text-4xl font-bold">About DreamerxDay</h2>
             <div className="w-20 h-1 bg-orange-500 mt-4"></div>
           </div>
           <p className="text-gray-600 max-w-3xl mx-auto mt-6">
@@ -47,7 +47,7 @@ const AboutSection = () => {
               <div className="relative h-full w-full bg-gradient-to-br from-black/5 to-orange-500/5 p-4 rounded-xl">
                 <Image 
                   src="/images/aboutimage.jpeg" 
-                  alt="Ready to start earning with DreamerX" 
+                  alt="Ready to start earning with DreamerxDay" 
                   fill
                   className="object-cover rounded-lg" 
                   priority
@@ -66,7 +66,7 @@ const AboutSection = () => {
               <h3 className="text-2xl font-bold mb-6 border-l-4 border-orange-500 pl-4">Our Story</h3>
               
               <p className="text-gray-700 mb-6 leading-relaxed">
-                DreamerX started with a simple idea: reward people for their attention. In a world where attention is a valuable currency, we believe users should be compensated for the time they spend watching advertisements.
+                DreamerxDay started with a simple idea: reward people for their attention. In a world where attention is a valuable currency, we believe users should be compensated for the time they spend watching advertisements.
               </p>
               <p className="text-gray-700 mb-8 leading-relaxed">
                 Today, we've grown into a thriving platform with thousands of users who earn points by completing tasks and redeem them for PKR. Our mission is to create a fair exchange for both users and advertisers.

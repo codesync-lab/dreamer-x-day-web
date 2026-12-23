@@ -77,7 +77,7 @@ const Header = () => {
   const navItems = [
     { text: 'Home', href: '/' },
     { text: 'About', href: '#about' },
-    { text: 'Winners', href: '#winners' },
+    { text: 'Top Earners', href: '#winners' },
     { text: 'Packages', href: '#packages' },
     { text: 'Gallery', href: '#gallery' },
     { text: 'Contact', href: '#contact' },
@@ -104,14 +104,14 @@ const Header = () => {
           <div className="flex items-center">
             <Image
               src="/assets/logo.svg"
-              alt="DreamerX Logo"
+              alt="DreamerxDay logo"
               width={36}
               height={36}
               className="mr-2"
               priority
             />
             <span className={`text-lg xs:text-xl font-bold transition-colors ${isScrolled || isDashboard ? 'text-gray-800' : 'text-white'}`}>
-              DreamerXDay
+              DreamerxDay
             </span>
           </div>
         </Link>
