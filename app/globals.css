@@ -41,8 +41,20 @@
   --c-primary-hover: 234 88 12;   /* #ea580c */
   --c-primary-active: 194 65 12;  /* #c2410c */
   --c-on-primary: 255 255 255;
-  --c-primary-ink: 234 88 12;     /* orange text and links */
-  --c-primary-ink-strong: 194 65 12;
+  /* Text ON a solid primary fill, for the public site's buttons. White on
+     #f97316 is 2.8:1 (fails WCAG AA); this near-black is 7.5:1. Same in both
+     themes because the fill is the same orange in both. */
+  --c-cta-ink: 12 10 9;
+  /* Phone mockup body (DeviceFrame in components/site/ui.tsx). A graphite
+     handset in both themes, like a real device; its edge highlight comes from
+     line-strong, which does change with the theme so it separates from either
+     canvas. */
+  --c-device: 28 28 31;
+  --c-device-button: 58 58 64;
+  /* Orange text and links. Was orange-600 (#ea580c), 3.56:1 on white, under
+     AA for body-size text; orange-700 is 5.18:1 on white, 4.96:1 on gray-50. */
+  --c-primary-ink: 194 65 12;
+  --c-primary-ink-strong: 154 52 18;
   --c-primary-soft: 255 237 213;  /* orange-100 badge / icon chips */
   --c-primary-softer: 255 247 237;/* orange-50 tints, hover fills */
   --c-primary-line: 255 237 213;  /* orange-tinted card borders */
