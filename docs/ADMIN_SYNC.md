@@ -35,9 +35,10 @@
 
 The live admin email, password and UID used to be written out here in full
 (two duplicate blocks) and hardcoded in `scripts/create-admin.mjs`. They have
-been removed from the working tree. **They are still present in git history at
-commit `91a25a4`, so that password must be treated as compromised and rotated
-in the Firebase console.**
+been removed, and git history was rewritten to scrub them. **The password was
+still public for as long as it sat in the repo, and clones or forks made before
+the rewrite still carry it, so it must be treated as compromised and rotated in
+the Firebase console.**
 
 Credentials are not kept in this repo. To create or promote an admin:
 
@@ -45,14 +46,16 @@ Credentials are not kept in this repo. To create or promote an admin:
 DXD_ADMIN_EMAIL=<email> DXD_ADMIN_PASSWORD=<password> node scripts/create-admin.mjs
 ```
 
-The account needs an Auth user plus `users/{uid}.isAdmin: true` in Firestore.
+The account needs an Auth user plus a Firestore document at `users/{uid}`
+(document id = the Auth UID) with the field `isAdmin` set to boolean `true`
+(not the string `"true"`). That is exactly what the `/admin` gate checks.
 
 ## Still TODO (checklist Phase 5–6)
 
 - [x] Packages editor (`packages`)
 - [x] Points transaction history sub-view per user
 - [x] Gate `/admin` behind the auth + `isAdmin` check (was fully unauthenticated)
-- [ ] Rotate the admin password (exposed in git history at `91a25a4`)
+- [ ] Rotate the admin password (was committed; old clones still have it)
 - [ ] Hero banners / settings / live analytics (replace mocks)
 - [ ] Firestore rules: only admins write admin collections — **no `firestore.rules`
       exists in this repo, so the deployed rules are unknown and unreviewed.
