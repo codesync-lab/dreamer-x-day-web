@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FaBars, FaTimes, FaLock } from 'react-icons/fa';
 import { useRouter, usePathname } from 'next/navigation';
+import { PLAY_STORE_URL } from '../helpers/constants';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -137,8 +138,9 @@ const Header = () => {
         {/* End: CTA Button - visible on desktop */}
         <div className="hidden md:block">
           <a
-            href="/DreamerxDay.apk"
-            download
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="bg-orange-500 hover:bg-orange-600 text-white px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium transition-all shadow-sm select-none inline-block"
             draggable="false"
             onMouseDown={(e) => e.preventDefault()}
@@ -194,8 +196,9 @@ const Header = () => {
             {/* Mobile Download Button */}
             <div className="pt-6">
               <a
-                href="/DreamerxDay.apk"
-                download
+                href={PLAY_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="block w-full select-none"
                 draggable="false"
                 onMouseDown={(e) => e.preventDefault()}

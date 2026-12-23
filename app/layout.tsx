@@ -11,8 +11,8 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: "DreamerX - Ad-Watching Rewards Platform",
-  description: "Earn points by watching ads and win amazing rewards with DreamerX. Join our community today!",
-  keywords: ["ad-watching", "rewards", "mobile app", "earn points", "DreamerX", "win prizes"],
+  description: "Earn points by watching ads and redeem them for PKR with DreamerX. Join our community today!",
+  keywords: ["ad-watching", "rewards", "mobile app", "earn points", "DreamerX", "redeem points"],
   authors: [{ name: "DreamerX Team" }],
   creator: "DreamerX",
   publisher: "DreamerX",
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://dreamx.com/',
+    url: 'https://dreamerxday.com/',
     siteName: 'DreamerX',
     title: 'DreamerX - Ad-Watching Rewards Platform',
-    description: 'Earn points by watching ads and win amazing rewards with DreamerX',
+    description: 'Earn points by watching ads and redeem them for PKR with DreamerX',
     images: [
       {
-        url: '/images/og-image.jpg', // Replace with actual image
+        url: '/images/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'DreamerX Logo',
@@ -55,8 +55,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'DreamerX - Ad-Watching Rewards Platform',
-    description: 'Earn points by watching ads and win amazing rewards with DreamerX',
-    images: ['/images/twitter-image.jpg'], // Replace with actual image
+    description: 'Earn points by watching ads and redeem them for PKR with DreamerX',
+    images: ['/images/twitter-image.jpg'],
     creator: '@dreamx',
   },
   viewport: {
@@ -69,6 +69,9 @@ export const metadata: Metadata = {
   },
   manifest: '/site.webmanifest',
   themeColor: '#FF6C08',
+  verification: {
+    google: "sZ4_6fVQHvVtLJclAuoVifAAgBYcGgDExhwT6f0KyYM",
+  },
 };
 
 export default function RootLayout({
@@ -89,6 +92,86 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-tap-highlight" content="no" />
         <meta name="color-scheme" content="light dark" />
+        
+        {/* Google Site Verification */}
+        <meta name="google-site-verification" content="sZ4_6fVQHvVtLJclAuoVifAAgBYcGgDExhwT6f0KyYM" />
+        
+        {/* JSON-LD Schema */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "name": "Dreamerxday",
+                  "url": "https://dreamerxday.com/",
+                  "logo": "https://dreamerxday.com/logo.png",
+                  "description": "Dreamerxday is a platform where users can earn money online by watching ads and completing simple tasks without investment.",
+                  "sameAs": [
+                    "https://www.facebook.com/share/1Cn4n96zaP/",
+                    "https://www.instagram.com/dreamerxday_official?igsh=MTF5bW8yeDI5bmY0aA==",
+                    "https://www.quora.com/profile/Dreamerxday"
+                  ]
+                },
+                {
+                  "@type": "WebSite",
+                  "name": "Dreamerxday",
+                  "url": "https://dreamerxday.com/",
+                  "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": {
+                      "@type": "EntryPoint",
+                      "urlTemplate": "https://dreamerxday.com/?s={search_term_string}"
+                    },
+                    "query-input": "required name=search_term_string"
+                  }
+                },
+                {
+                  "@type": "WebPage",
+                  "name": "Dreamerxday - Earn Money Online",
+                  "url": "https://dreamerxday.com/",
+                  "description": "Earn money online in Pakistan by watching ads and completing tasks with Dreamerxday. No investment required.",
+                  "isPartOf": {
+                    "@type": "WebSite",
+                    "name": "Dreamerxday",
+                    "url": "https://dreamerxday.com/"
+                  }
+                },
+                {
+                  "@type": "FAQPage",
+                  "mainEntity": [
+                    {
+                      "@type": "Question",
+                      "name": "Is Dreamerxday free to use?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, Dreamerxday is completely free and does not require any investment."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "How can I earn money on Dreamerxday?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "You can earn money by watching ads and completing simple online tasks."
+                      }
+                    },
+                    {
+                      "@type": "Question",
+                      "name": "Is Dreamerxday available in Pakistan?",
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, Dreamerxday is specially designed for users in Pakistan."
+                      }
+                    }
+                  ]
+                }
+              ]
+            })
+          }}
+        />
       </head>
       <body
         className={`${poppins.variable} font-poppins bg-gray-50 text-gray-900 antialiased overflow-x-hidden w-full`}

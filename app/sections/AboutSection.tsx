@@ -26,7 +26,7 @@ const AboutSection = () => {
             <div className="w-20 h-1 bg-orange-500 mt-4"></div>
           </div>
           <p className="text-gray-600 max-w-3xl mx-auto mt-6">
-            A platform that rewards your attention and time with amazing prizes and opportunities.
+            A platform that rewards your attention and time with points you can redeem.
           </p>
         </motion.div>
 
@@ -69,7 +69,7 @@ const AboutSection = () => {
                 DreamerX started with a simple idea: reward people for their attention. In a world where attention is a valuable currency, we believe users should be compensated for the time they spend watching advertisements.
               </p>
               <p className="text-gray-700 mb-8 leading-relaxed">
-                Today, we've grown into a thriving platform with thousands of users who earn points, win prizes, and participate in exciting competitions every day. Our mission is to create a win-win ecosystem for both users and advertisers.
+                Today, we've grown into a thriving platform with thousands of users who earn points by completing tasks and redeem them for PKR. Our mission is to create a fair exchange for both users and advertisers.
               </p>
 
               {/* Mission Statement */}
@@ -89,7 +89,7 @@ const AboutSection = () => {
                   {
                     icon: <FaTrophy className="text-orange-500 text-xl mr-3" />,
                     title: "Rewards Program",
-                    description: "Earn points by watching ads and redeem them for exciting prizes and gift cards."
+                    description: "Earn points by watching ads and redeem them for PKR payouts."
                   },
                   {
                     icon: <FaUsers className="text-orange-500 text-xl mr-3" />,
@@ -98,8 +98,8 @@ const AboutSection = () => {
                   },
                   {
                     icon: <FaCalendarAlt className="text-orange-500 text-xl mr-3" />,
-                    title: "Weekly Contests",
-                    description: "Participate in our weekly competitions for chances to win premium prizes."
+                    title: "Daily Tasks",
+                    description: "Complete ad tasks and in-app activities to earn points on a set schedule."
                   },
                   {
                     icon: <FaMedal className="text-orange-500 text-xl mr-3" />,

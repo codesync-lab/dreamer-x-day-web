@@ -65,6 +65,11 @@ import {
 import { insertCollection } from "@/app/firebase/insertCollection";
 import { deleteDocument } from "@/app/firebase/deleteDoc";
 import { updateDocument } from "@/app/firebase/updatedDocument";
+import { adjustUserPoints } from "@/app/firebase/redeemRequests";
+import {
+  getPointsTransactionsByUid,
+  type PointsTxn,
+} from "@/app/firebase/pointsTransactions";
 
 // Update COLORS constant
 const COLORS = {
@@ -100,7 +105,21 @@ type Document = {
   points: string;
   paymentAccount: PaymentAccount;
   adProgress: AdProgress | null;
+  cnicFrontImageUrl?: string | null;
+  cnicBackImageUrl?: string | null;
 };
+
+const POINTS_PER_PKR = 250;
+
+function formatPtsPkr(pointsRaw: string | number) {
+  const pts = Number(pointsRaw) || 0;
+  const pkr = pts / POINTS_PER_PKR;
+  return {
+    pts,
+    label: `${pts.toLocaleString()} pts`,
+    pkr: `≈ Rs. ${pkr.toFixed(pkr % 1 === 0 ? 0 : 2)}`,
+  };
+}
 
 const columnHelper = createColumnHelper<Document>();
 
@@ -126,6 +145,17 @@ const Users: React.FC = () => {
   // New state for Ads dialog
   const [openAdsDialog, setOpenAdsDialog] = React.useState(false);
   const [selectedUserForAds, setSelectedUserForAds] = React.useState<Document | null>(null);
+
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const [adjustDelta, setAdjustDelta] = useState("");
+  const [adjustReason, setAdjustReason] = useState("");
+  const [adjustBusy, setAdjustBusy] = useState(false);
+  const [dialogUser, setDialogUser] = useState<Document | null>(null);
+
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [ledgerUser, setLedgerUser] = useState<Document | null>(null);
+  const [ledgerRows, setLedgerRows] = useState<PointsTxn[]>([]);
+  const [ledgerLoading, setLedgerLoading] = useState(false);
 
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -236,6 +266,7 @@ const Users: React.FC = () => {
       return (
         (user.fullName?.toLowerCase().includes(lowercasedQuery)) ||
         (user.email?.toLowerCase().includes(lowercasedQuery)) ||
+        (user.username?.toLowerCase().includes(lowercasedQuery)) ||
         (user.docId?.toLowerCase().includes(lowercasedQuery)) ||
         (String(user.docId)?.toLowerCase().includes(lowercasedQuery))
       );
@@ -410,13 +441,65 @@ const Users: React.FC = () => {
         size: 100,
       }),
       columnHelper.accessor("points", {
-        header: "Points",
-        cell: (info) => (
-          <Typography noWrap sx={{ maxWidth: isSmallScreen ? 100 : 150 }}>
-            {info.getValue()}
-          </Typography>
-        ),
+        header: "Points / PKR",
+        cell: (info) => {
+          const { label, pkr } = formatPtsPkr(info.getValue());
+          return (
+            <Box>
+              <Typography noWrap fontWeight={600} fontSize={13}>
+                {label}
+              </Typography>
+              <Typography noWrap fontSize={12} color="text.secondary">
+                {pkr}
+              </Typography>
+            </Box>
+          );
+        },
         size: isSmallScreen ? 120 : 150,
+      }),
+
+      columnHelper.display({
+        id: "cnic",
+        header: "CNIC",
+        cell: ({ row }) => {
+          const front = row.original.cnicFrontImageUrl;
+          const back = row.original.cnicBackImageUrl;
+          if (!front && !back) {
+            return (
+              <Typography variant="body2" color="text.secondary" fontStyle="italic">
+                —
+              </Typography>
+            );
+          }
+          return (
+            <Stack direction="row" spacing={0.5}>
+              {front && (
+                <Chip
+                  label="Front"
+                  size="small"
+                  component="a"
+                  href={front}
+                  target="_blank"
+                  clickable
+                  sx={{ bgcolor: COLORS.deepOrange, color: "white" }}
+                />
+              )}
+              {back && (
+                <Chip
+                  label="Back"
+                  size="small"
+                  component="a"
+                  href={back}
+                  target="_blank"
+                  clickable
+                  variant="outlined"
+                  sx={{ borderColor: COLORS.deepOrange, color: COLORS.deepOrange }}
+                />
+              )}
+            </Stack>
+          );
+        },
+        size: 120,
       }),
 
       // Add the new Ads View column
@@ -613,10 +696,156 @@ const Users: React.FC = () => {
             >
               Demote to User
             </MenuItem>
+            <MenuItem
+              onClick={() => {
+                if (!selectedUser) return;
+                setDialogUser(selectedUser);
+                setAdjustDelta("");
+                setAdjustReason("");
+                setAdjustOpen(true);
+                setAnchorEl(null);
+              }}
+              disabled={!selectedUser}
+            >
+              Adjust points…
+            </MenuItem>
+            <MenuItem
+              onClick={async () => {
+                if (!selectedUser) return;
+                const user = selectedUser;
+                setLedgerUser(user);
+                setLedgerOpen(true);
+                setAnchorEl(null);
+                setLedgerLoading(true);
+                try {
+                  setLedgerRows(await getPointsTransactionsByUid(user.docId));
+                } catch (error) {
+                  console.error(error);
+                  setLedgerRows([]);
+                  setAlert({ type: "error", message: "Failed to load point history." });
+                } finally {
+                  setLedgerLoading(false);
+                }
+              }}
+              disabled={!selectedUser}
+            >
+              Point history…
+            </MenuItem>
             <MenuItem onClick={() => selectedUser && handleDelete(selectedUser)}>
               <Typography color="error">Delete User</Typography>
             </MenuItem>
           </Menu>
+
+          <Dialog open={adjustOpen} onClose={() => setAdjustOpen(false)} fullWidth maxWidth="xs">
+            <DialogTitle>Adjust points</DialogTitle>
+            <DialogContent>
+              <Typography variant="body2" mb={1}>
+                {dialogUser?.fullName || dialogUser?.email} — current{" "}
+                {formatPtsPkr(dialogUser?.points ?? 0).label} (
+                {formatPtsPkr(dialogUser?.points ?? 0).pkr})
+              </Typography>
+              <TextField
+                autoFocus
+                margin="dense"
+                label="Delta (e.g. 1000 or -500)"
+                fullWidth
+                type="number"
+                value={adjustDelta}
+                onChange={(e) => setAdjustDelta(e.target.value)}
+              />
+              <TextField
+                margin="dense"
+                label="Reason (audit)"
+                fullWidth
+                required
+                value={adjustReason}
+                onChange={(e) => setAdjustReason(e.target.value)}
+              />
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setAdjustOpen(false)}>Cancel</Button>
+              <Button
+                variant="contained"
+                disabled={adjustBusy}
+                onClick={async () => {
+                  if (!dialogUser?.docId) return;
+                  const delta = Number(adjustDelta);
+                  if (!Number.isFinite(delta) || delta === 0) {
+                    setAlert({ type: "error", message: "Enter a non-zero delta." });
+                    return;
+                  }
+                  if (!adjustReason.trim()) {
+                    setAlert({ type: "error", message: "Reason required." });
+                    return;
+                  }
+                  setAdjustBusy(true);
+                  const result = await adjustUserPoints(
+                    dialogUser.docId,
+                    delta,
+                    adjustReason.trim()
+                  );
+                  setAdjustBusy(false);
+                  if (result.success) {
+                    setAlert({
+                      type: "success",
+                      message: `Points updated. New balance: ${result.balanceAfter}`,
+                    });
+                    setAdjustOpen(false);
+                    setRefreshKey((k) => k + 1);
+                  } else {
+                    setAlert({ type: "error", message: result.error || "Adjust failed." });
+                  }
+                }}
+              >
+                Apply
+              </Button>
+            </DialogActions>
+          </Dialog>
+
+          <Dialog open={ledgerOpen} onClose={() => setLedgerOpen(false)} fullWidth maxWidth="md">
+            <DialogTitle>
+              Point history — {ledgerUser?.fullName || ledgerUser?.email || ledgerUser?.docId}
+            </DialogTitle>
+            <DialogContent>
+              {ledgerLoading ? (
+                <Box display="flex" justifyContent="center" py={4}>
+                  <CircularProgress />
+                </Box>
+              ) : ledgerRows.length === 0 ? (
+                <Typography color="text.secondary">No pointsTransactions for this user.</Typography>
+              ) : (
+                <TableContainer sx={{ maxHeight: 420 }}>
+                  <MUITable size="small" stickyHeader>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>When</TableCell>
+                        <TableCell>Type</TableCell>
+                        <TableCell>Title</TableCell>
+                        <TableCell align="right">Amount</TableCell>
+                        <TableCell align="right">Balance</TableCell>
+                        <TableCell>Note</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {ledgerRows.map((txn) => (
+                        <TableRow key={txn.docId}>
+                          <TableCell>{txn.createdAt ? txn.createdAt.toLocaleString() : "—"}</TableCell>
+                          <TableCell>{txn.type}</TableCell>
+                          <TableCell>{txn.title}</TableCell>
+                          <TableCell align="right">{txn.amount.toLocaleString()}</TableCell>
+                          <TableCell align="right">{txn.balanceAfter.toLocaleString()}</TableCell>
+                          <TableCell>{txn.note || "—"}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </MUITable>
+                </TableContainer>
+              )}
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setLedgerOpen(false)}>Close</Button>
+            </DialogActions>
+          </Dialog>
 
           {/* Action Buttons and Search */}
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} flexWrap="wrap" gap={2}>
@@ -624,7 +853,7 @@ const Users: React.FC = () => {
             <Box sx={{ position: 'relative', flexGrow: 1, minWidth: isSmallScreen ? "100%" : 300 }}>
               <TextField
                 inputRef={searchInputRef}
-                placeholder="Search by name, email, or user ID..."
+                placeholder="Search by name, email, username, or user ID..."
                 value={searchQuery}
                 onChange={handleSearchInput}
                 size="small"
@@ -934,6 +1163,18 @@ const Users: React.FC = () => {
                   <Grid size={{ xs: 12, md: 6 }}>
                     <Typography>
                       <strong>Email:</strong> {selectedRow.email}
+                    </Typography>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography>
+                      <strong>Username:</strong> {selectedRow.username || "—"}
+                    </Typography>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <Typography>
+                      <strong>Ads watched:</strong> {selectedRow.totalAdsWatched ?? 0}
                     </Typography>
                   </Grid>
 

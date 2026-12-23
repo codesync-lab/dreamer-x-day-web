@@ -1,6 +1,7 @@
 
 import {db} from "./firebase"
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query } from "firebase/firestore";
+import { storeSafePackageName } from "@/app/helpers/packageDisplay";
 
 
 type Document = {
@@ -27,7 +28,7 @@ export const getAllWinners = async (): Promise<Document[]> => {
         const data = doc.data();
         return {
             docId: data.docId,
-            packageName: data.packageName,
+            packageName: storeSafePackageName(data.packageName),
             fullName: data.fullName,
         
             description: data.description,

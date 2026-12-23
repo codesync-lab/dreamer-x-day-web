@@ -1,11 +1,13 @@
 import { db } from "./firebase";
 import { collection, getDocs, query } from "firebase/firestore";
+import { storeSafePackageName } from "@/app/helpers/packageDisplay";
 
 // Type definitions
 type PaymentAccount = {
   bankName: string;
   accountNumber: string;
   accountHolderName: string;
+  method?: string;
 };
 
 interface AdProgress {
@@ -27,9 +29,13 @@ type Document = {
   isAdmin: boolean;
   paymentMethod: string;
   points: string;
+  username?: string;
+  totalAdsWatched?: number;
   paymentAccount: PaymentAccount;
   adProgress: Record<string, AdProgress> | null; // Changed to Record type
   adProgressArray?: AdProgress[]; // Optional array for easier display
+  cnicFrontImageUrl?: string | null;
+  cnicBackImageUrl?: string | null;
 };
 
 // Helper function to convert Firebase timestamp to Date string
@@ -68,7 +74,7 @@ export const getAllUsers = async (): Promise<Document[]> => {
             adsWatched: progressItem.adsWatched || 0,
             isCompleted: progressItem.isCompleted || false,
             lastUpdated: convertTimestamp(progressItem.lastUpdated),
-            packageName: progressItem.packageName || "",
+            packageName: storeSafePackageName(progressItem.packageName),
             totalAds: progressItem.totalAds || 0
           };
           
@@ -93,15 +99,26 @@ export const getAllUsers = async (): Promise<Document[]> => {
         country: data.country || "",
         isActive: data.isActive, // Convert to string if boolean
         isAdmin: data.isAdmin,
-        paymentMethod: data.paymentMethod || "",
+        paymentMethod: data.paymentMethod || data.paymentAccount?.method || "",
         points: data.points?.toString() || "0", // Convert to string if number
+        username: data.username || "",
+        totalAdsWatched: Number(data.totalAdsWatched ?? 0),
         paymentAccount: {
-          bankName: data.paymentAccount?.bankName || "",
+          bankName:
+            data.paymentAccount?.bankName ||
+            data.paymentAccount?.method ||
+            "",
           accountNumber: data.paymentAccount?.accountNumber || "",
-          accountHolderName: data.paymentAccount?.accountHolderName || "",
+          accountHolderName:
+            data.paymentAccount?.accountHolderName ||
+            data.paymentAccount?.accountName ||
+            "",
+          method: data.paymentAccount?.method || "",
         },
         adProgress: adProgressData, // Store as record with keys
-        adProgressArray: adProgressArray.length > 0 ? adProgressArray : undefined // Store as array for easy display
+        adProgressArray: adProgressArray.length > 0 ? adProgressArray : undefined, // Store as array for easy display
+        cnicFrontImageUrl: data.cnicFrontImageUrl || null,
+        cnicBackImageUrl: data.cnicBackImageUrl || null,
       };
     });
 

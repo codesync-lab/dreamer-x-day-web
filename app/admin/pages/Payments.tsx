@@ -574,7 +574,7 @@ const Payments: React.FC = () => {
                     {/* Action Buttons */}
                     <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                         <Typography variant="h6" component="h1">
-                            Payments Management
+                            IAP Payments
                             <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
                                 ({filteredData.length} payments)
                             </Typography>

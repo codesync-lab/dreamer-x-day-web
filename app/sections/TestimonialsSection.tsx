@@ -28,8 +28,8 @@ const TestimonialsSection = () => {
     {
       id: 1,
       name: 'Ibad karimi',
-      role: 'Grand Prize Winner 2023',
-      quote: 'Winning the DreamerX Day grand prize changed my life! The exposure and opportunities that followed helped me launch my career in ways I never imagined possible.',
+      role: 'Featured earner 2023',
+      quote: 'Earning points on DreamerX and seeing my payout land changed how I spend spare time. The app made the tasks clear and the redemption straightforward.',
       rating: 5,
       category: 'winners',
       color: 'bg-amber-100'

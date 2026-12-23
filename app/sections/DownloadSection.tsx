@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { FaApple, FaAndroid, FaQrcode } from 'react-icons/fa';
+import { PLAY_STORE_URL } from '../helpers/constants';
 
 const DownloadSection = () => {
   return (
@@ -40,7 +41,7 @@ const DownloadSection = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span>Watch ads to earn points that can be redeemed for rewards</span>
+                <span>Watch ads to earn points that can be redeemed for PKR</span>
               </li>
               <li className="flex items-start">
                 <div className="bg-white p-1 rounded-full mr-3 mt-1">
@@ -80,7 +81,7 @@ const DownloadSection = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span>Monthly rewards announced on the 25th of every month</span>
+                <span>Top earners featured on the 25th of every month</span>
               </li>
             </ul>
           </motion.div>
@@ -140,7 +141,9 @@ const DownloadSection = () => {
                 </div>
 
                 <a
-                 href="/DreamerxDay.apk"
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="block py-2 px-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
                   <div className="flex items-center justify-center">

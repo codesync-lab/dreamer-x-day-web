@@ -1,5 +1,6 @@
 import { db } from "./firebase";
 import { collection, getDocs, query, where } from "firebase/firestore";
+import { storeSafePackageName } from "@/app/helpers/packageDisplay";
 
 type Document = {
   docId: string;
@@ -30,7 +31,7 @@ export const getPaymentsById = async (
       return {
         docId: doc.id,              // ✅ Firestore document ID
         uId: data.uId,
-        packageName: data.packageName,
+        packageName: storeSafePackageName(data.packageName),
         amount: data.amount,
         paymentMethod: data.paymentMethod,
         imageUrl: data.imageUrl,

@@ -7,6 +7,7 @@ import { getFirestore, collection, getDocs } from 'firebase/firestore';
 
 // Firebase configuration
 import { auth, db } from '../firebase/firebase';
+import { PLAY_STORE_URL } from '../helpers/constants';
 
 type Package = {
   id: string;
@@ -93,10 +94,10 @@ const PackagesSection = () => {
 
     if (id === 'package7') {
       return [
-        { title: 'Admin announces winners monthly', included: true },
+        { title: 'Admin features top earners monthly', included: true },
         { title: 'Rewards based on points earned', included: true },
-        { title: 'Random selection from active users', included: true },
-        { title: 'Special prizes and announcements', included: true },
+        { title: 'Based on activity from engaged users', included: true },
+        { title: 'Special rewards and announcements', included: true },
       ];
     }
 
@@ -111,117 +112,108 @@ const PackagesSection = () => {
     return baseFeatures;
   };
 
-  // Function to get default packages if Firebase data isn't available
+  // Match mobile `PackageProvider.initializeDefaultPackages()` (source of truth).
   const getDefaultPackages = (): any[] => {
     return [
       {
         id: 'package1',
-        name: 'Package 1 - Lottery',
-        description: 'Watch 9 ads, refreshed every 2 cycles within a month.',
-        refreshRate: 'Every 24 hours',
-        adCount: 9,
+        name: 'Starter Task',
+        description: 'Watch 75 ads to earn points, or skip by paying the package amount.',
+        refreshRate: 'Every 15 days',
+        adCount: 75,
         features: [
-          { title: '9 ads refreshed every 2 cycles within a month', included: true },
+          { title: '75 ads per cycle · 10 points per ad', included: true },
           { title: 'Watch ads to earn points', included: true },
-           { title: 'Amount Rs 1', included: true },
+          { title: 'Amount Rs 1', included: true },
         ],
-        color: '#FF5722',
+        color: '#4CAF50',
         icon: <FaAd />,
       },
       {
         id: 'package2',
-        name: 'Package 2 - Daily',
-        description: 'Watch 15 ads, refreshed every 30 cycles within a month.',
-        refreshRate: 'Every Tuesday and Friday',
-        adCount: 15,
+        name: 'Daily Task',
+        description: 'Watch 60 ads to earn points, or skip by paying the package amount.',
+        refreshRate: 'Daily',
+        adCount: 60,
         features: [
-          { title: '15 ads refreshed every 30 cycles within a month', included: true },
+          { title: '60 ads per cycle · 10 points per ad', included: true },
           { title: 'Watch ads to earn points', included: true },
-     
-           { title: 'Amount Rs 11', included: true },
+          { title: 'Amount Rs 11', included: true },
         ],
-        color: '#3F51B5',
+        color: '#FF9800',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package3',
-        name: 'Package 3 - Fortnighly',
-        description: '25 ads refreshed every 2 cycles within a month',
-        refreshRate: 'Every Sunday',
-        adCount: 25,
+        name: 'Biweekly Task',
+        description: 'Watch 169 ads to earn points, or skip by paying the package amount.',
+        refreshRate: 'Every 15 days',
+        adCount: 169,
         features: [
-          { title: '14 ads refreshed every 2 cycles within a month', included: true },
+          { title: '169 ads per cycle · 10 points per ad', included: true },
           { title: 'Watch ads to earn points', included: true },
-       
-            { title: 'Amount Rs 111', included: true },
+          { title: 'Amount Rs 111', included: true },
         ],
-        color: '#009688',
+        color: '#9C27B0',
         icon: <FaClock />,
       },
       {
         id: 'package4',
-        name: 'Package 4 - Premium',
-        description: 'Watch 37 ads refreshed every 8 cycles within a month',
-        refreshRate: 'Every 15 days',
-        adCount: 37,
+        name: 'Premium Task',
+        description: 'Watch 199 ads to earn points, or skip by paying the package amount.',
+        refreshRate: 'Tuesday and Friday',
+        adCount: 199,
         features: [
-          { title: '37 ads refreshed every 8 cycles within a month', included: true },
+          { title: '199 ads per cycle · 10 points per ad', included: true },
           { title: 'Watch ads to earn points', included: true },
-         
           { title: 'Amount Rs 511', included: true },
         ],
-        color: '#E91E63',
+        color: '#FF5722',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package5',
-        name: 'Package 5 - Mystery Box',
-        description: 'This package is currently not available it will be available soon',
-        refreshRate: 'TBA',
-        adCount: "Subscribe",
+        name: 'Bonus Task',
+        description: 'Pay the package amount to get the points instantly. No watching ads.',
+        refreshRate: '25th of every month',
+        adCount: 0,
         features: [
-          { title: 'Only Subscribe ads per refresh', included: true },
-          { title: 'Enhanced rewards', included: true },
-      
+          { title: 'No ads required · unlock by payment', included: true },
+          { title: '200 subscription points', included: true },
           { title: 'Amount Rs 711', included: true },
         ],
-        color: '#9C27B0',
+        color: '#2196F3',
         icon: <FaLock />,
-        disabled: true,
-        buttonText: 'Coming Soon',
       },
       {
         id: 'package6',
-        name: 'Package 6 - Ultra',
-        description: '55 ads refreshed every 4 cycles within a month',
-        refreshRate: 'Every 4 weeks',
-        adCount: 55,
+        name: 'Ultra Task',
+        description: 'Watch 999 ads to earn points, or skip by paying the package amount.',
+        refreshRate: 'Weekly',
+        adCount: 999,
         features: [
-          { title: '55 ads refreshed monthly', included: true },
+          { title: '999 ads per cycle · 10 points per ad', included: true },
           { title: 'Watch ads to earn maximum points', included: true },
-      
-              { title: 'Amount Rs 1111', included: true },
+          { title: 'Amount Rs 1111', included: true },
         ],
-        color: '#009688',
+        color: '#607D8B',
         icon: <FaCalendarAlt />,
       },
       {
         id: 'package7',
-        name: 'Package 7 - Elite',
-        description: '99 ads refreshed every 2.5 month',
-        refreshRate: '25th of every month',
-        adCount: 0,
+        name: 'Elite Task',
+        description: 'Watch 5959 ads to earn points, or skip by paying the package amount.',
+        refreshRate: 'Every 75 days',
+        adCount: 5959,
         features: [
-          { title: 'Admin announces winners monthly', included: true },
-          { title: 'Rewards based on points earned', included: true },
-          
+          { title: '5959 ads per cycle · 10 points per ad', included: true },
+          { title: 'Watch ads to earn points', included: true },
           { title: 'Amount Rs 2525', included: true },
         ],
-        color: '#3F51B5',
+        color: '#D32F2F',
         icon: <FaTrophy />,
         special: true,
       },
-    
     ];
   };
 
@@ -336,13 +328,15 @@ const PackagesSection = () => {
               <div className="p-5">
                 <div className="mb-4">
                   <div className="flex items-center">
-                    {pkg.id !== 'package7' ? (
+                    {pkg.adCount > 0 ? (
                       <>
                         <span className="text-2xl font-bold">{pkg.adCount}</span>
                         <span className="text-gray-500 ml-2 text-sm">ads per cycle</span>
                       </>
                     ) : (
-                      <span className="text-sm font-medium bg-orange-100 text-orange-800 px-2 py-1 rounded-full">Monthly Winners Announcement</span>
+                      <span className="text-sm font-medium bg-orange-100 text-orange-800 px-2 py-1 rounded-full">
+                        Unlock by payment · no ads
+                      </span>
                     )}
                   </div>
                 </div>
@@ -374,15 +368,23 @@ const PackagesSection = () => {
                   </button>
                 )}
 
-                <button
-                  className={`w-full py-2 rounded-md text-center font-medium ${pkg.disabled
-                    ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                    : 'bg-orange-500 hover:bg-orange-600 text-white'
-                    }`}
-                  disabled={pkg.disabled}
-                >
-                  {pkg.buttonText || 'Download App to Access'}
-                </button>
+                {pkg.disabled ? (
+                  <button
+                    className="w-full py-2 rounded-md text-center font-medium bg-gray-200 text-gray-500 cursor-not-allowed"
+                    disabled
+                  >
+                    {pkg.buttonText || 'Coming Soon'}
+                  </button>
+                ) : (
+                  <a
+                    href={PLAY_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full py-2 rounded-md text-center font-medium bg-orange-500 hover:bg-orange-600 text-white"
+                  >
+                    {pkg.buttonText || 'Download App to Access'}
+                  </a>
+                )}
               </div>
             </motion.div>
           ))}

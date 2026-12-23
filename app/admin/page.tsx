@@ -21,6 +21,8 @@ import Users from "./pages/Users";
 import ContactUsForm from "./pages/ContactUs";
 
 import Payments from "./pages/Payments";
+import RedeemClaims from "./pages/RedeemClaims";
+import PackagesAdmin from "./pages/Packages";
 import BlogManagement from "./pages/BlogManagement";
 
 interface SidebarProps {
@@ -148,7 +150,9 @@ const AdminPage = () => {
 
   const menuItems = [
     "Users",
-    "Payments",
+    "Redeem Claims",
+    "Packages",
+    "IAP Payments",
     "Customer Support",
     "Winners",
     "Analytics",
@@ -212,9 +216,14 @@ const AdminPage = () => {
         return <UpcommingEvents />;
       case "Sponser & Partners":
         return <SponserPartner />;
+      case "Redeem Claims":
+        return <RedeemClaims />;
+      case "Packages":
+        return <PackagesAdmin />;
+      case "IAP Payments":
       case "Payments":
         return <Payments />;
-        case "Blogs Management":
+      case "Blogs Management":
         return <BlogManagement />;
       case "Contact Us":
         return <ContactUsForm />;

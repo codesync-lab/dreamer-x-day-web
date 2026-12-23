@@ -21,14 +21,14 @@ const HeroSlider = () => {
     {
       id: 2,
       image: "./images/hero2.png", 
-      caption: "Unlock Premium Rewards",
-      description: "From gadgets to gift cards, dream big with our rewards program"
+      caption: "Unlock Premium Tasks",
+      description: "Complete tasks, earn points, and redeem them for PKR"
     },
     {
       id: 3,
       image: "./images/hero3.png", 
-      caption: "Join Weekly Contests",
-      description: "Participate in exciting competitions and increase your chances to win"
+      caption: "Daily Tasks",
+      description: "Watch ads and finish tasks to grow your points balance"
     }
   ];
 

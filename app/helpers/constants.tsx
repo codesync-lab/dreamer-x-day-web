@@ -13,4 +13,7 @@
     ligthOrange:"#FFD8C7"
 };
 
+export const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.dxd.rewards&hl=en';
+
 export default COLORS;

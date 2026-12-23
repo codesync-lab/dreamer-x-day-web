@@ -66,7 +66,7 @@ const FAQSection = () => {
     {
       id: 7,
       question: 'How are winners selected?',
-      answer: 'Winners are selected through a combination of expert judging and community voting. Our panel of industry professionals evaluates submissions based on creativity, innovation, execution, and impact. The monthly lottery winners are selected randomly from active participants who have earned points throughout the month.',
+      answer: 'Top earners are recognized based on points earned by completing tasks (watching ads, games, and referrals). Our team reviews activity for fairness, and featured earners may appear on the Hall of Fame. Rewards are credited as points that can be redeemed for PKR once you meet the minimum redemption threshold.',
       category: 'participation'
     },
     {
