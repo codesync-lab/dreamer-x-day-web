@@ -78,7 +78,7 @@ const WinnersSection = () => {
 
   if (loading) {
     return (
-      <section id="winners" className="section bg-gray-50 py-20">
+      <section id="winners" className="section bg-canvas py-20">
         <div className="container mx-auto px-4 text-center">
           <p>Loading top earners...</p>
         </div>
@@ -87,7 +87,7 @@ const WinnersSection = () => {
   }
 
   return (
-    <section id="winners" className="section bg-gray-50 py-20">
+    <section id="winners" className="section bg-canvas py-20">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-16"
@@ -96,12 +96,12 @@ const WinnersSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             RECOGNITION
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Top Earners</h2>
-          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-3xl mx-auto">
+          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+          <p className="text-muted max-w-3xl mx-auto">
             Celebrating the exceptional talent and achievement of our participants.
           </p>
         </motion.div>
@@ -118,7 +118,7 @@ const WinnersSection = () => {
               {latestWinners.length > 0 && (
                 <motion.div
                   variants={itemVariants}
-                  className="bg-white rounded-xl shadow-xl overflow-hidden mb-10"
+                  className="bg-surface rounded-xl shadow-xl overflow-hidden mb-10"
                 >
                   <div className="bg-gradient-to-r from-amber-500 to-amber-600 p-4 flex items-center">
                     <FaTrophy className="text-white text-3xl mr-4" />
@@ -133,18 +133,18 @@ const WinnersSection = () => {
                           className="w-24 h-24 rounded-full object-cover mx-auto md:mx-0"
                         />
                       ) : (
-                        <div className="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mx-auto md:mx-0">
-                          <span className="text-amber-600 text-4xl font-bold">
+                        <div className="w-24 h-24 rounded-full bg-primary-soft flex items-center justify-center mx-auto md:mx-0">
+                          <span className="text-primary-ink text-4xl font-bold">
                             {latestWinners[0].fullName.charAt(0)}
                           </span>
                         </div>
                       )}
                     </div>
                     <div>
-                      <h4 className="text-2xl font-bold text-gray-800 mb-2">{latestWinners[0].fullName}</h4>
-                      <p className="text-blue-600 font-semibold mb-3">{latestWinners[0].packageName}</p>
-                      <p className="text-gray-600 mb-4">{latestWinners[0].description}</p>
-                      <div className="mt-4 text-gray-500 flex items-center justify-between">
+                      <h4 className="text-2xl font-bold text-fg mb-2">{latestWinners[0].fullName}</h4>
+                      <p className="text-info-ink font-semibold mb-3">{latestWinners[0].packageName}</p>
+                      <p className="text-muted mb-4">{latestWinners[0].description}</p>
+                      <div className="mt-4 text-subtle flex items-center justify-between">
                         <span>{new Date(latestWinners[0].date).toLocaleDateString()}</span>
                       </div>
                     </div>
@@ -157,7 +157,7 @@ const WinnersSection = () => {
                   <motion.div
                     key={winner.docId}
                     variants={itemVariants}
-                    className="bg-white p-6 rounded-xl shadow-md flex flex-col h-full"
+                    className="bg-surface p-6 rounded-xl shadow-md flex flex-col h-full"
                   >
                     <div className="flex items-center mb-4">
                       {winner.imageUrl ? (
@@ -167,23 +167,23 @@ const WinnersSection = () => {
                           className="w-12 h-12 rounded-full object-cover mr-4"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center mr-4">
-                          <span className="text-gray-600 text-xl font-bold">
+                        <div className="w-12 h-12 rounded-full bg-raised-2 flex items-center justify-center mr-4">
+                          <span className="text-muted text-xl font-bold">
                             {winner.fullName.charAt(0)}
                           </span>
                         </div>
                       )}
                       <div>
                         <h4 className="font-bold text-lg">{winner.fullName}</h4>
-                        <p className="text-blue-600 text-sm">{winner.packageName}</p>
+                        <p className="text-info-ink text-sm">{winner.packageName}</p>
                       </div>
                     </div>
 
                     <div className="flex-1">
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-3">{winner.description}</p>
+                      <p className="text-muted text-sm mb-4 line-clamp-3">{winner.description}</p>
                     </div>
 
-                    <div className="mt-auto pt-4 border-t flex justify-between items-center text-sm text-gray-500">
+                    <div className="mt-auto pt-4 border-t flex justify-between items-center text-sm text-subtle">
                       <span>{new Date(winner.date).toLocaleDateString()}</span>
                     </div>
                   </motion.div>
@@ -193,7 +193,7 @@ const WinnersSection = () => {
 
             <div className="text-center">
               <button
-                className="bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center mx-auto"
+                className="bg-primary hover:bg-primary-hover text-on-primary font-medium py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center mx-auto"
                 onClick={() => setShowAllWinners(true)}
               >
                 View All Top Earners <FaChevronRight className="ml-2" />
@@ -202,7 +202,7 @@ const WinnersSection = () => {
           </>
         ) : (
           <div className="text-center py-10">
-            <p className="text-gray-500">No top earners to show yet</p>
+            <p className="text-subtle">No top earners to show yet</p>
           </div>
         )}
 
@@ -217,18 +217,18 @@ const WinnersSection = () => {
               onClick={() => setShowAllWinners(false)}
             >
               <motion.div
-                className="bg-white rounded-xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+                className="bg-surface rounded-xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
                 variants={modalVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 onClick={e => e.stopPropagation()}
               >
-                <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-surface z-10">
                   <h3 className="text-2xl font-bold">All Top Earners</h3>
                   <button
                     onClick={() => setShowAllWinners(false)}
-                    className="text-gray-500 hover:text-gray-700"
+                    className="text-subtle hover:text-fg-soft"
                     aria-label="Close"
                   >
                     <FaTimes size={24} />
@@ -236,17 +236,17 @@ const WinnersSection = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 h-[calc(90vh-80px)]">
-                  <div className="p-6 border-r bg-gray-50 overflow-y-auto">
+                  <div className="p-6 border-r bg-surface-alt overflow-y-auto">
                     <div className="mb-6">
                       <div className="relative">
                         <input
                           type="text"
                           placeholder="Search top earners..."
-                          className="w-full pl-10 pr-4 py-2 border rounded-lg text-gray-900 bg-white placeholder-gray-400"
+                          className="w-full pl-10 pr-4 py-2 border rounded-lg text-fg bg-field placeholder-subtle"
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
                         />
-                        <FaSearch className="absolute left-3 top-3 text-gray-400" />
+                        <FaSearch className="absolute left-3 top-3 text-subtle" />
                       </div>
                     </div>
                   </div>
@@ -257,7 +257,7 @@ const WinnersSection = () => {
                         {filteredWinners.map(winner => (
                           <div
                             key={winner.docId}
-                            className="bg-white rounded-lg shadow-md overflow-hidden border hover:shadow-lg transition-shadow"
+                            className="bg-surface rounded-lg shadow-md overflow-hidden border hover:shadow-lg transition-shadow"
                           >
                             <div className="p-5">
                               <div className="flex items-center mb-3">
@@ -268,21 +268,21 @@ const WinnersSection = () => {
                                     className="w-12 h-12 rounded-full object-cover mr-4"
                                   />
                                 ) : (
-                                  <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center mr-4">
-                                    <span className="text-gray-600 text-xl font-bold">
+                                  <div className="w-12 h-12 rounded-full bg-raised-2 flex items-center justify-center mr-4">
+                                    <span className="text-muted text-xl font-bold">
                                       {winner.fullName.charAt(0)}
                                     </span>
                                   </div>
                                 )}
                                 <div>
                                   <h4 className="font-bold text-lg">{winner.fullName}</h4>
-                                  <p className="text-blue-600 text-sm">{winner.packageName}</p>
+                                  <p className="text-info-ink text-sm">{winner.packageName}</p>
                                 </div>
                               </div>
 
-                              <p className="text-gray-600 text-sm mb-4">{winner.description}</p>
+                              <p className="text-muted text-sm mb-4">{winner.description}</p>
 
-                              <div className="mt-3 pt-3 border-t text-sm text-gray-500">
+                              <div className="mt-3 pt-3 border-t text-sm text-subtle">
                                 <span>{new Date(winner.date).toLocaleDateString()}</span>
                               </div>
                             </div>
@@ -291,9 +291,9 @@ const WinnersSection = () => {
                       </div>
                     ) : (
                       <div className="text-center py-16">
-                        <p className="text-gray-500">No top earners match your search.</p>
+                        <p className="text-subtle">No top earners match your search.</p>
                         <button
-                          className="mt-4 text-orange-600 hover:text-orange-800"
+                          className="mt-4 text-primary-ink hover:text-primary-ink-strong"
                           onClick={() => setSearchTerm('')}
                         >
                           Clear search

@@ -6,7 +6,7 @@ import { PLAY_STORE_URL } from '../helpers/constants';
 
 const DownloadSection = () => {
   return (
-    <section id="download" className="section overflow-hidden bg-gradient-to-br from-orange-500 to-orange-700 text-white py-20">
+    <section id="download" className="section overflow-hidden bg-gradient-to-br from-primary to-primary-active text-white py-20">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-16"
@@ -37,7 +37,7 @@ const DownloadSection = () => {
             <ul className="space-y-4">
               <li className="flex items-start">
                 <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
@@ -45,7 +45,7 @@ const DownloadSection = () => {
               </li>
               <li className="flex items-start">
                 <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
@@ -53,7 +53,7 @@ const DownloadSection = () => {
               </li>
               <li className="flex items-start">
                 <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
@@ -61,7 +61,7 @@ const DownloadSection = () => {
               </li>
               <li className="flex items-start">
                 <div className="bg-white p-1 rounded-full mr-3 mt-1">
-                  <svg className="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>

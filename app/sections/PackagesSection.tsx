@@ -172,20 +172,20 @@ const PackagesSection = () => {
 
   if (loading) {
     return (
-      <section id="packages" className="section bg-gray-50 py-20">
+      <section id="packages" className="section bg-canvas py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+            <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
               PACKAGES
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">All Available Packages</h2>
-            <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-            <p className="text-gray-600 max-w-3xl mx-auto">
+            <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+            <p className="text-muted max-w-3xl mx-auto">
               Loading packages...
             </p>
           </div>
           <div className="flex justify-center items-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           </div>
         </div>
       </section>
@@ -193,7 +193,7 @@ const PackagesSection = () => {
   }
 
   return (
-    <section id="packages" className="section bg-gray-50 py-20">
+    <section id="packages" className="section bg-canvas py-20">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-16"
@@ -202,12 +202,12 @@ const PackagesSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             PACKAGES
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">All Available Packages</h2>
-          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-3xl mx-auto">
+          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+          <p className="text-muted max-w-3xl mx-auto">
             Choose from our variety of packages designed to fit your earning needs and schedule.
             Each package offers different refresh rates and numbers of ads to watch.
           </p>
@@ -225,7 +225,7 @@ const PackagesSection = () => {
             <motion.div
               key={pkg.id}
               variants={itemVariants}
-              className={`bg-white rounded-xl overflow-hidden shadow-lg border transition-all ${pkg.special ? 'ring-2 ring-orange-500 shadow-xl' : ''
+              className={`bg-surface rounded-xl overflow-hidden shadow-lg border transition-all ${pkg.special ? 'ring-2 ring-primary shadow-xl' : ''
                 } ${pkg.disabled ? 'opacity-75' : ''}`}
             >
               {/* Package header */}
@@ -255,27 +255,27 @@ const PackagesSection = () => {
                     {pkg.adCount > 0 ? (
                       <>
                         <span className="text-2xl font-bold">{pkg.adCount}</span>
-                        <span className="text-gray-500 ml-2 text-sm">ads per cycle</span>
+                        <span className="text-subtle ml-2 text-sm">ads per cycle</span>
                       </>
                     ) : (
-                      <span className="text-sm font-medium bg-orange-100 text-orange-800 px-2 py-1 rounded-full">
+                      <span className="text-sm font-medium bg-primary-soft text-primary-ink-strong px-2 py-1 rounded-full">
                         Unlock by payment · no ads
                       </span>
                     )}
                   </div>
                 </div>
 
-                <p className="text-gray-600 text-sm mb-4">{pkg.description}</p>
+                <p className="text-muted text-sm mb-4">{pkg.description}</p>
 
                 <div className="space-y-2 mb-5">
                   {pkg.features.slice(0, expandedPackage === pkg.id ? undefined : 3).map((feature, idx) => (
                     <div key={idx} className="flex items-start text-sm">
                       {feature.included ? (
-                        <FaCheck className="text-green-500 mt-1 mr-2 flex-shrink-0" />
+                        <FaCheck className="text-success mt-1 mr-2 flex-shrink-0" />
                       ) : (
-                        <FaTimes className="text-red-500 mt-1 mr-2 flex-shrink-0" />
+                        <FaTimes className="text-danger mt-1 mr-2 flex-shrink-0" />
                       )}
-                      <span className={feature.included ? 'text-gray-700' : 'text-gray-400'}>
+                      <span className={feature.included ? 'text-fg-soft' : 'text-subtle'}>
                         {feature.title}
                       </span>
                     </div>
@@ -285,7 +285,7 @@ const PackagesSection = () => {
                 {pkg.features.length > 3 && (
                   <button
                     onClick={() => togglePackageDetails(pkg.id)}
-                    className="text-orange-500 hover:text-orange-600 text-sm font-medium flex items-center mb-5"
+                    className="text-primary hover:text-primary-ink text-sm font-medium flex items-center mb-5"
                   >
                     {expandedPackage === pkg.id ? 'Show less' : 'Show more features'}
                     <FaInfoCircle className="ml-1" />
@@ -294,7 +294,7 @@ const PackagesSection = () => {
 
                 {pkg.disabled ? (
                   <button
-                    className="w-full py-2 rounded-md text-center font-medium bg-gray-200 text-gray-500 cursor-not-allowed"
+                    className="w-full py-2 rounded-md text-center font-medium bg-raised-2 text-subtle cursor-not-allowed"
                     disabled
                   >
                     {pkg.buttonText || 'Coming Soon'}
@@ -304,7 +304,7 @@ const PackagesSection = () => {
                     href={PLAY_STORE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block w-full py-2 rounded-md text-center font-medium bg-orange-500 hover:bg-orange-600 text-white"
+                    className="block w-full py-2 rounded-md text-center font-medium bg-primary hover:bg-primary-hover text-on-primary"
                   >
                     {pkg.buttonText || 'Download App to Access'}
                   </a>

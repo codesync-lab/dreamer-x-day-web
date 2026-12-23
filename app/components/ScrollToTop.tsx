@@ -43,7 +43,7 @@ const ScrollToTop = () => {
             className="flex flex-col items-center justify-center text-white/80 hover:text-white transition-all group"
             aria-label="Scroll to top"
           >
-            <div className="w-12 h-12 rounded-full border border-orange-500 bg-black/70 backdrop-blur flex items-center justify-center shadow-lg group-hover:bg-orange-500 group-hover:border-orange-600 transition-all">
+            <div className="w-12 h-12 rounded-full border border-primary bg-black/70 backdrop-blur flex items-center justify-center shadow-lg group-hover:bg-primary group-hover:border-primary-hover transition-all">
               <FaAngleUp className="text-lg" />
             </div>
             <span className="text-sm mt-2 opacity-0 group-hover:opacity-100 transition-all bg-black/70 px-2 py-1 rounded text-white text-xs">

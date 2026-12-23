@@ -43,35 +43,35 @@ const PolicyModal = ({ content, onClose }: PolicyModalProps) => {
         </div>
 
         {/* Modal content */}
-        <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
-          <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div className="inline-block align-bottom bg-surface rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+          <div className="bg-surface px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div className="sm:flex sm:items-start">
               <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-lg leading-6 font-medium text-gray-900">
+                  <h4 className="text-lg leading-6 font-medium text-fg">
                     {content.title}
                   </h4>
                   <button
                     onClick={onClose}
-                    className="text-gray-400 hover:text-gray-500 focus:outline-none"
+                    className="text-subtle hover:text-muted focus:outline-none"
                     aria-label="Close modal"
                   >
                     <FaTimes className="h-6 w-6" />
                   </button>
                 </div>
                 <div className="mt-2">
-                  <div className="prose max-w-none text-sm text-gray-500 overflow-y-auto max-h-[70vh]">
+                  <div className="prose max-w-none text-sm text-subtle overflow-y-auto max-h-[70vh]">
                     {content.body}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+          <div className="bg-surface-alt px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
             <button
               type="button"
               onClick={onClose}
-              className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-500 text-base font-medium text-white hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:ml-3 sm:w-auto sm:text-sm"
+              className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-on-primary hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:ml-3 sm:w-auto sm:text-sm"
             >
               Close
             </button>
@@ -157,8 +157,10 @@ const Footer = () => {
     setActivePolicy(null);
   };
   
+  // The footer is always dark, in both themes. On the dark theme's black page
+  // it needs a top edge, or the contact section runs straight into it.
   return (
-    <footer className="bg-gradient-to-r from-black to-gray-900 text-white">
+    <footer className="bg-gradient-to-r from-black to-gray-900 text-white dark:border-t dark:border-line">
       <div className="container py-10 sm:py-12 md:py-16">
         {/* Top section with logo */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-8 sm:mb-10 md:mb-12 pb-8 sm:pb-10 md:pb-12 border-b border-white/10">
@@ -183,7 +185,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           {/* Company Info */}
           <div className="text-center sm:text-left px-4 sm:px-0">
-            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">About Us</h3>
+            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-primary pb-2 inline-block mx-auto sm:mx-0">About Us</h3>
             <p className="mb-4 text-gray-300 text-sm leading-relaxed">
               DreamerxDay is a platform that rewards users for their time and attention. Our mission is to create a win-win ecosystem for both advertisers and users.
             </p>
@@ -199,7 +201,7 @@ const Footer = () => {
                   target="_blank" 
                   rel="noopener noreferrer" 
                   aria-label={social.label}
-                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-orange-500 transition-all"
+                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-primary transition-all"
                 >
                   {social.icon}
                 </a>
@@ -209,7 +211,7 @@ const Footer = () => {
           
           {/* Quick Links */}
           <div className="text-center sm:text-left px-4 sm:px-0">
-            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">Quick Links</h3>
+            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-primary pb-2 inline-block mx-auto sm:mx-0">Quick Links</h3>
             <ul className="space-y-3 text-sm">
               {[
                 // "/#id" (not "#id") so these work from /privacypolicy and blog posts too.
@@ -227,7 +229,7 @@ const Footer = () => {
                     className="text-gray-300 hover:text-white transition-colors flex items-center justify-center sm:justify-start min-h-[40px] sm:min-h-[32px]"
                     passHref
                   >
-                    <span className="w-1.5 h-1.5 bg-orange-500 rounded-full mr-2"></span>
+                    <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
                     {link.name}
                   </Link>
                 </li>
@@ -237,7 +239,7 @@ const Footer = () => {
           
           {/* Resources */}
           <div className="text-center sm:text-left px-4 sm:px-0">
-            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">Resources</h3>
+            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-primary pb-2 inline-block mx-auto sm:mx-0">Resources</h3>
             <ul className="space-y-3 text-sm">
               {[
                 { name: "FAQs", href: "/#faq" },
@@ -254,7 +256,7 @@ const Footer = () => {
                       onClick={link.onClick}
                       className="text-gray-300 hover:text-white transition-colors flex items-center justify-center sm:justify-start min-h-[40px] sm:min-h-[32px] w-full text-left"
                     >
-                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full mr-2"></span>
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
                       {link.name}
                     </button>
                   ) : (
@@ -263,7 +265,7 @@ const Footer = () => {
                       className="text-gray-300 hover:text-white transition-colors flex items-center justify-center sm:justify-start min-h-[40px] sm:min-h-[32px]"
                       passHref
                     >
-                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full mr-2"></span>
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
                       {link.name}
                     </Link>
                   )}
@@ -274,18 +276,18 @@ const Footer = () => {
           
           {/* Contact Info */}
           <div className="text-center sm:text-left px-4 sm:px-0">
-            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">Contact Us</h3>
+            <h3 className="text-base md:text-lg font-bold mb-4 border-b border-primary pb-2 inline-block mx-auto sm:mx-0">Contact Us</h3>
             <ul className="space-y-4 text-sm">
               <li className="flex items-start min-h-[40px] justify-center sm:justify-start">
-                <FaMapMarkerAlt className="mt-1 mr-3 text-orange-400 flex-shrink-0" />
+                <FaMapMarkerAlt className="mt-1 mr-3 text-primary flex-shrink-0" />
                 <span className="text-gray-300">{CONTACT_ADDRESS}</span>
               </li>
               <li className="flex items-center min-h-[40px] justify-center sm:justify-start">
-                <FaPhone className="mr-3 text-orange-400 flex-shrink-0" />
+                <FaPhone className="mr-3 text-primary flex-shrink-0" />
                 <span className="text-gray-300">{CONTACT_PHONE}</span>
               </li>
               <li className="flex items-center min-h-[40px] justify-center sm:justify-start">
-                <FaEnvelope className="mr-3 text-orange-400 flex-shrink-0" />
+                <FaEnvelope className="mr-3 text-primary flex-shrink-0" />
                 <a href={`mailto:${CONTACT_EMAIL}`} className="text-gray-300 hover:text-white break-all">{CONTACT_EMAIL}</a>
               </li>
             </ul>
@@ -299,14 +301,14 @@ const Footer = () => {
           <div className="flex flex-col md:flex-row justify-between items-center text-xs sm:text-sm">
             <p className="text-gray-400 text-center md:text-left flex flex-wrap justify-center md:justify-start">
               &copy; {currentYear} DreamerxDay. All rights reserved. 
-              <span className="md:ml-1 hidden sm:flex items-center mt-2 md:mt-0">Made with <FaHeart className="text-orange-500 mx-1" size={12} /> by the DxD team</span>
+              <span className="md:ml-1 hidden sm:flex items-center mt-2 md:mt-0">Made with <FaHeart className="text-primary mx-1" size={12} /> by the DxD team</span>
             </p>
             <div className="mt-3 md:mt-0">
               <ul className="flex space-x-4 sm:space-x-6 text-gray-400">
                 <li>
                   <button 
                     onClick={() => openPolicy('terms')}
-                    className="hover:text-orange-400 transition-colors min-h-[40px] inline-flex items-center"
+                    className="hover:text-primary transition-colors min-h-[40px] inline-flex items-center"
                   >
                     Terms
                   </button>
@@ -314,7 +316,7 @@ const Footer = () => {
                 <li>
                   <Link
                     href="/privacypolicy"
-                    className="hover:text-orange-400 transition-colors min-h-[40px] inline-flex items-center"
+                    className="hover:text-primary transition-colors min-h-[40px] inline-flex items-center"
                   >
                     Privacy
                   </Link>
@@ -322,7 +324,7 @@ const Footer = () => {
                 <li>
                   <button 
                     onClick={() => openPolicy('cookies')}
-                    className="hover:text-orange-400 transition-colors min-h-[40px] inline-flex items-center"
+                    className="hover:text-primary transition-colors min-h-[40px] inline-flex items-center"
                   >
                     Cookies
                   </button>

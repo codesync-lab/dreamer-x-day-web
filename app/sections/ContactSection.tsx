@@ -54,7 +54,7 @@ const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="section bg-white py-20">
+    <section id="contact" className="section bg-section py-20">
       <div className="container mx-auto px-4">
         <motion.div 
           className="text-center mb-16"
@@ -63,12 +63,12 @@ const ContactSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             CONTACT
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Contact Us</h2>
-          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-3xl mx-auto">
+          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+          <p className="text-muted max-w-3xl mx-auto">
             Have questions about DreamerxDay? Reach out to us and our team will get back to you as soon as possible.
           </p>
         </motion.div>
@@ -81,43 +81,43 @@ const ContactSection = () => {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <div className="bg-white p-6 rounded-lg shadow-md">
+            <div className="bg-surface p-6 rounded-lg shadow-md">
               <h3 className="text-2xl font-bold mb-6">Send Us a Message</h3>
               
               {submitSuccess && (
-                <div className="mb-6 p-4 bg-green-100 text-green-700 rounded-md">
+                <div className="mb-6 p-4 bg-success-soft text-success-ink rounded-md">
                   Thank you for your message! We'll get back to you soon.
                 </div>
               )}
               
               {submitError && (
-                <div className="mb-6 p-4 bg-red-100 text-red-700 rounded-md">
+                <div className="mb-6 p-4 bg-danger-soft text-danger-ink rounded-md">
                   {submitError}
                 </div>
               )}
               <form onSubmit={handleSubmit(onSubmit)}>
   {/* Name Field */}
   <div className="mb-4">
-    <label htmlFor="name" className="block text-gray-700 font-medium mb-2">Name</label>
+    <label htmlFor="name" className="block text-fg-soft font-medium mb-2">Name</label>
     <input
       type="text"
       id="name"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.name ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.name ? 'border-danger' : 'border-field-line'}`}
       placeholder="Your name"
       {...register('name', { required: 'Name is required' })}
     />
     {errors.name && (
-      <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+      <p className="text-danger text-sm mt-1">{errors.name.message}</p>
     )}
   </div>
   
   {/* Email Field */}
   <div className="mb-4">
-    <label htmlFor="email" className="block text-gray-700 font-medium mb-2">Email</label>
+    <label htmlFor="email" className="block text-fg-soft font-medium mb-2">Email</label>
     <input
       type="email"
       id="email"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.email ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.email ? 'border-danger' : 'border-field-line'}`}
       placeholder="Your email address"
       {...register('email', { 
         required: 'Email is required',
@@ -128,44 +128,44 @@ const ContactSection = () => {
       })}
     />
     {errors.email && (
-      <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+      <p className="text-danger text-sm mt-1">{errors.email.message}</p>
     )}
   </div>
   
   {/* Subject Field */}
   <div className="mb-4">
-    <label htmlFor="subject" className="block text-gray-700 font-medium mb-2">Subject</label>
+    <label htmlFor="subject" className="block text-fg-soft font-medium mb-2">Subject</label>
     <input
       type="text"
       id="subject"
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.subject ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.subject ? 'border-danger' : 'border-field-line'}`}
       placeholder="Subject of your message"
       {...register('subject', { required: 'Subject is required' })}
     />
     {errors.subject && (
-      <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>
+      <p className="text-danger text-sm mt-1">{errors.subject.message}</p>
     )}
   </div>
   
   {/* Message Field */}
   <div className="mb-6">
-    <label htmlFor="message" className="block text-gray-700 font-medium mb-2">Message</label>
+    <label htmlFor="message" className="block text-fg-soft font-medium mb-2">Message</label>
     <textarea
       id="message"
       rows={5}
-      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 bg-white placeholder-gray-400 ${errors.message ? 'border-red-500' : 'border-gray-600'}`}
+      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-fg bg-field placeholder-subtle ${errors.message ? 'border-danger' : 'border-field-line'}`}
       placeholder="Your message"
       {...register('message', { required: 'Message is required' })}
     ></textarea>
     {errors.message && (
-      <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>
+      <p className="text-danger text-sm mt-1">{errors.message.message}</p>
     )}
   </div>
   
   {/* Submit Button */}
   <button
     type="submit"
-    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 disabled:opacity-70"
+    className="w-full bg-primary hover:bg-primary-hover text-on-primary font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface disabled:opacity-70"
     disabled={isSubmitting}
   >
     {isSubmitting ? 'Sending...' : 'Send Message'}
@@ -181,37 +181,37 @@ const ContactSection = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            <div className="bg-gray-50 p-6 rounded-lg shadow-md h-full">
+            <div className="bg-surface-alt p-6 rounded-lg shadow-md h-full">
               <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
               
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <FaMapMarkerAlt className="text-orange-500 text-xl" />
+                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                    <FaMapMarkerAlt className="text-primary text-xl" />
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Our Location</h4>
-                    <p className="text-gray-600">{CONTACT_ADDRESS}</p>
+                    <p className="text-muted">{CONTACT_ADDRESS}</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start">
-                  <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <FaPhone className="text-orange-500 text-xl" />
+                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                    <FaPhone className="text-primary text-xl" />
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Phone Number</h4>
-                    <p className="text-gray-600">{CONTACT_PHONE}</p>
+                    <p className="text-muted">{CONTACT_PHONE}</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start">
-                  <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                    <FaEnvelope className="text-orange-500 text-xl" />
+                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                    <FaEnvelope className="text-primary text-xl" />
                   </div>
                   <div>
                     <h4 className="font-bold text-lg mb-1">Email Address</h4>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-gray-600 hover:text-orange-600 break-all">{CONTACT_EMAIL}</a>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-muted hover:text-primary-ink break-all">{CONTACT_EMAIL}</a>
                   </div>
                 </div>
               </div>
@@ -219,13 +219,13 @@ const ContactSection = () => {
               <div className="mt-10">
                 <h4 className="font-bold text-lg mb-4">Follow Us</h4>
                 <div className="flex space-x-4">
-                  <a href={SOCIAL_LINKS.facebook} aria-label="DreamerxDay on Facebook" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                  <a href={SOCIAL_LINKS.facebook} aria-label="DreamerxDay on Facebook" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary text-on-primary rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors">
                     <FaFacebook />
                   </a>
-                  <a href={SOCIAL_LINKS.instagram} aria-label="DreamerxDay on Instagram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                  <a href={SOCIAL_LINKS.instagram} aria-label="DreamerxDay on Instagram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary text-on-primary rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors">
                     <FaInstagram />
                   </a>
-                  <a href={SOCIAL_LINKS.quora} aria-label="DreamerxDay on Quora" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center hover:bg-orange-600 transition-colors">
+                  <a href={SOCIAL_LINKS.quora} aria-label="DreamerxDay on Quora" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary text-on-primary rounded-full flex items-center justify-center hover:bg-primary-hover transition-colors">
                     <FaQuora />
                   </a>
                 </div>
@@ -235,15 +235,15 @@ const ContactSection = () => {
                 <h4 className="font-bold text-lg mb-4">Business Hours</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Monday - Friday:</span>
+                    <span className="text-muted">Monday - Friday:</span>
                     <span className="font-medium">9:00 AM - 6:00 PM</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Saturday:</span>
+                    <span className="text-muted">Saturday:</span>
                     <span className="font-medium">10:00 AM - 4:00 PM</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Sunday:</span>
+                    <span className="text-muted">Sunday:</span>
                     <span className="font-medium">Closed</span>
                   </div>
                 </div>

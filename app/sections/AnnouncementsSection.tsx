@@ -99,7 +99,7 @@ const AnnouncementsSection = () => {
   };
 
   return (
-    <section id="announcements" className="section bg-gray-50 py-20">
+    <section id="announcements" className="section bg-canvas py-20">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-16"
@@ -108,12 +108,12 @@ const AnnouncementsSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             UPDATES
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Announcements</h2>
-          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-3xl mx-auto">
+          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+          <p className="text-muted max-w-3xl mx-auto">
             Latest updates from the DreamerxDay team
           </p>
         </motion.div>
@@ -125,7 +125,7 @@ const AnnouncementsSection = () => {
         )}
 
         {error && (
-          <div className="text-center py-10 text-red-500">
+          <div className="text-center py-10 text-danger">
             <p>{error}</p>
           </div>
         )}
@@ -148,25 +148,25 @@ const AnnouncementsSection = () => {
               {displayedAnnouncements.map((announcement) => (
                 <motion.div
                   key={announcement.id}
-                  className="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+                  className="bg-surface rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
                   variants={itemVariants}
                   whileHover={{ scale: 1.01 }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0 p-2 rounded-full bg-orange-100 text-orange-600">
+                    <div className="flex-shrink-0 p-2 rounded-full bg-primary-soft text-primary-ink">
                       <FaBullhorn className="text-sm" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <h5 className="text-md font-semibold text-gray-800 capitalize">
+                        <h5 className="text-md font-semibold text-fg capitalize">
                           {announcement.title}
                         </h5>
-                        <div className="text-xs text-gray-500 flex items-center whitespace-nowrap ml-2">
+                        <div className="text-xs text-subtle flex items-center whitespace-nowrap ml-2">
                           <FaCalendarAlt className="mr-1 text-[10px]" />
                           <span>{formatDate(announcement.date)}</span>
                         </div>
                       </div>
-                      <p className="text-gray-600 text-sm line-clamp-2">
+                      <p className="text-muted text-sm line-clamp-2">
                         {announcement.content}
                       </p>
                     </div>
@@ -179,7 +179,7 @@ const AnnouncementsSection = () => {
               <div className="text-center mt-6">
                 <button
                   onClick={() => setShowAll(!showAll)}
-                  className="inline-flex items-center px-4 py-2 border border-orange-200 text-orange-600 rounded-lg hover:bg-orange-50 transition-colors text-sm font-medium"
+                  className="inline-flex items-center px-4 py-2 border border-primary/40 text-primary-ink rounded-lg hover:bg-primary-softer transition-colors text-sm font-medium"
                 >
                   {showAll ? 'Show Less' : 'View All Announcements'}
                 </button>

@@ -134,30 +134,30 @@ const HeroSlider = () => {
     >
       {/* Geometric shapes for visual interest */}
       <div className="absolute top-0 left-0 w-full h-full opacity-15">
-        <div className="absolute top-10 left-10 w-20 sm:w-40 h-20 sm:h-40 rounded-full bg-orange-500 blur-3xl"></div>
-        <div className="absolute bottom-20 right-20 w-40 sm:w-60 h-40 sm:h-60 rounded-full bg-orange-400 blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/3 w-24 sm:w-40 h-24 sm:h-40 rounded-full bg-orange-300 blur-3xl"></div>
+        <div className="absolute top-10 left-10 w-20 sm:w-40 h-20 sm:h-40 rounded-full bg-primary blur-3xl"></div>
+        <div className="absolute bottom-20 right-20 w-40 sm:w-60 h-40 sm:h-60 rounded-full bg-primary blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/3 w-24 sm:w-40 h-24 sm:h-40 rounded-full bg-primary blur-3xl"></div>
       </div>
       
       {/* Decorative elements */}
       <div className="absolute inset-0 pointer-events-none">
         {/* Top right corner accent */}
         <div className="absolute top-0 right-0 w-48 sm:w-96 h-48 sm:h-96">
-          <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 bg-orange-500 opacity-30 rounded-bl-full"></div>
-          <div className="absolute top-8 right-8 w-20 sm:w-40 h-20 sm:h-40 border-2 border-orange-500 opacity-20 rounded-bl-full"></div>
+          <div className="absolute top-0 right-0 w-16 sm:w-32 h-16 sm:h-32 bg-primary opacity-30 rounded-bl-full"></div>
+          <div className="absolute top-8 right-8 w-20 sm:w-40 h-20 sm:h-40 border-2 border-primary opacity-20 rounded-bl-full"></div>
         </div>
         
         {/* Bottom left corner accent */}
         <div className="absolute bottom-0 left-0">
           <div className="absolute bottom-0 left-0 w-12 sm:w-20 h-12 sm:h-20 bg-black opacity-50"></div>
-          <div className="absolute bottom-6 left-6 w-12 sm:w-20 h-12 sm:h-20 border-2 border-orange-500 opacity-30"></div>
+          <div className="absolute bottom-6 left-6 w-12 sm:w-20 h-12 sm:h-20 border-2 border-primary opacity-30"></div>
         </div>
 
         {/* Abstract lines */}
-        <div className="absolute top-1/4 left-0 w-8 sm:w-16 h-1 bg-orange-500 opacity-30"></div>
-        <div className="absolute top-1/4 left-10 sm:left-20 w-4 sm:w-8 h-1 bg-orange-500 opacity-30"></div>
-        <div className="absolute bottom-1/3 right-0 w-8 sm:w-16 h-1 bg-orange-500 opacity-30"></div>
-        <div className="absolute bottom-1/3 right-10 sm:right-20 w-4 sm:w-8 h-1 bg-orange-500 opacity-30"></div>
+        <div className="absolute top-1/4 left-0 w-8 sm:w-16 h-1 bg-primary opacity-30"></div>
+        <div className="absolute top-1/4 left-10 sm:left-20 w-4 sm:w-8 h-1 bg-primary opacity-30"></div>
+        <div className="absolute bottom-1/3 right-0 w-8 sm:w-16 h-1 bg-primary opacity-30"></div>
+        <div className="absolute bottom-1/3 right-10 sm:right-20 w-4 sm:w-8 h-1 bg-primary opacity-30"></div>
       </div>
       
       {/* Main slider */}
@@ -202,7 +202,7 @@ const HeroSlider = () => {
                 animate="visible"
                 variants={captionVariants}
               >
-                <div className="inline-block mb-4 px-3 sm:px-4 py-1 rounded-full bg-orange-500/20 border border-orange-500/30">
+                <div className="inline-block mb-4 px-3 sm:px-4 py-1 rounded-full bg-primary/20 border border-primary/30">
                   <span className="text-white/90 text-xs sm:text-sm font-medium">Dream More, Earn More</span>
                 </div>
                 
@@ -221,13 +221,13 @@ const HeroSlider = () => {
                     href={PLAY_STORE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-primary bg-orange-500 hover:bg-orange-600 px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg text-white font-medium transition-all shadow-md"
+                    className="btn btn-primary bg-primary hover:bg-primary-hover px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg text-on-primary font-medium transition-all shadow-md"
                   >
                     Get Started
                   </a>
                   <a
                     href="#packages"
-                    className="btn border-2 border-orange-500 text-white px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg font-medium hover:bg-orange-500/20 transition-all flex items-center shadow-md"
+                    className="btn border-2 border-primary text-white px-5 sm:px-8 py-2 sm:py-3 text-sm sm:text-base rounded-lg font-medium hover:bg-primary/20 transition-all flex items-center shadow-md"
                   >
                     See Packages
                   </a>
@@ -242,7 +242,7 @@ const HeroSlider = () => {
       <div className="absolute inset-0 flex items-center justify-between px-2 md:px-10 z-30 pointer-events-none">
         <button 
           onClick={goToPrev}
-          className="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/50 backdrop-blur items-center justify-center text-white hover:bg-orange-500 transition-all pointer-events-auto border border-orange-500/30 shadow-md"
+          className="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/50 backdrop-blur items-center justify-center text-white hover:bg-primary transition-all pointer-events-auto border border-primary/30 shadow-md"
           aria-label="Previous slide"
         >
           <FaChevronLeft className="text-lg" />
@@ -250,7 +250,7 @@ const HeroSlider = () => {
         
         <button 
           onClick={goToNext}
-          className="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/50 backdrop-blur items-center justify-center text-white hover:bg-orange-500 transition-all pointer-events-auto border border-orange-500/30 shadow-md"
+          className="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/50 backdrop-blur items-center justify-center text-white hover:bg-primary transition-all pointer-events-auto border border-primary/30 shadow-md"
           aria-label="Next slide"
         >
           <FaChevronRight className="text-lg" />
@@ -264,7 +264,7 @@ const HeroSlider = () => {
             key={index}
             onClick={() => handlePageChange(index)}
             className={`h-1.5 sm:h-2 rounded-full transition-all ${
-              index === currentIndex ? 'bg-orange-500 w-6 sm:w-10' : 'bg-white/40 w-3 sm:w-5'
+              index === currentIndex ? 'bg-primary w-6 sm:w-10' : 'bg-white/40 w-3 sm:w-5'
             }`}
             aria-label={`Go to slide ${index + 1}`}
           />

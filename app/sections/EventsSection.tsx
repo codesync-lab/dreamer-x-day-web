@@ -16,7 +16,6 @@ type Event = {
   registrationLink?: string;
   isFeatured?: boolean;
 };
-import COLORS from '../helpers/constants';
 const EventsSection = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -103,13 +102,13 @@ const EventsSection = () => {
 
   if (loading) {
     return (
-      <section id="events" className="section bg-white py-20">
+      <section id="events" className="section bg-section py-20">
         <div className="container mx-auto px-4 text-center">
-          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             EVENTS
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Upcoming Events</h2>
-          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
+          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
           <p>Loading events...</p>
         </div>
       </section>
@@ -117,7 +116,7 @@ const EventsSection = () => {
   }
 
   return (
-    <section id="events" className="section bg-white py-20">
+    <section id="events" className="section bg-section py-20">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-16"
@@ -126,12 +125,12 @@ const EventsSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             EVENTS
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">All Events</h2>
-          <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-3xl mx-auto">
+          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+          <p className="text-muted max-w-3xl mx-auto">
             Browse all our upcoming events
           </p>
         </motion.div>
@@ -147,11 +146,11 @@ const EventsSection = () => {
           {events.map(event => (
             <motion.div
               key={event.docId}
-              className="bg-white border border-gray-100 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-surface border border-line-soft rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
               variants={itemVariants}
             >
               <div className="flex items-center gap-3">
-                <div className="bg-gray-100 rounded-lg p-2 text-center min-w-[50px]">
+                <div className="bg-raised rounded-lg p-2 text-center min-w-[50px]">
                   <div className="text-xs font-bold">{getDayOfWeek(event.date)}</div>
                   <div className="text-base font-bold">
                     {formatShortDate(event.date).split(' ')[1]}
@@ -162,22 +161,22 @@ const EventsSection = () => {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-md font-semibold text-gray-800 mb-1">{event.title}</h3>
-                  <div className="flex flex-wrap items-center text-xs text-gray-500 mb-1">
+                  <h3 className="text-md font-semibold text-fg mb-1">{event.title}</h3>
+                  <div className="flex flex-wrap items-center text-xs text-subtle mb-1">
                     <div className="flex items-center mr-3">
-                      <FaClock className="mr-1" style={{ color: COLORS.deepOrange }} />
+                      <FaClock className="mr-1 text-primary" />
                       <span>{formatTime(event.date)}</span>
                     </div>
                     <div className="flex items-center">
-                      <FaMapMarkerAlt  className="mr-1 text-red-700"   />
+                      <FaMapMarkerAlt  className="mr-1 text-danger-ink"   />
                       <span className="truncate">{event.location}</span>
                     </div>
                   </div>
-                  <p className="text-gray-600 text-sm mb-2">{event.description}</p>
+                  <p className="text-muted text-sm mb-2">{event.description}</p>
                   {event.registrationLink && (
                     <a 
                       href={event.registrationLink} 
-                      className="inline-flex items-center text-xs text-orange-600 hover:text-orange-800 font-medium"
+                      className="inline-flex items-center text-xs text-primary-ink hover:text-primary-ink-strong font-medium"
                     >
                       Register <FaChevronRight className="ml-1 text-xs" />
                     </a>
@@ -190,9 +189,9 @@ const EventsSection = () => {
 
         {/* No events message */}
         {events.length === 0 && !loading && (
-          <div className="bg-gray-50 rounded-lg p-6 text-center">
-            <p className="text-gray-600">No events available at the moment.</p>
-            <p className="text-sm text-gray-500 mt-2">Check back later for upcoming events!</p>
+          <div className="bg-surface-alt rounded-lg p-6 text-center">
+            <p className="text-muted">No events available at the moment.</p>
+            <p className="text-sm text-subtle mt-2">Check back later for upcoming events!</p>
           </div>
         )}
 

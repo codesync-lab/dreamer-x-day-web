@@ -88,7 +88,7 @@ const GallerySection = () => {
 
     if (loading) {
         return (
-            <section id="gallery" className="section bg-white py-20">
+            <section id="gallery" className="section bg-section py-20">
                 <div className="container mx-auto px-4 text-center">
                     <p>Loading events...</p>
                 </div>
@@ -97,7 +97,7 @@ const GallerySection = () => {
     }
 
     return (
-        <section id="gallery" className="section bg-white py-20">
+        <section id="gallery" className="section bg-section py-20">
             <div className="container mx-auto px-4">
                 <motion.div 
                     className="text-center mb-12"
@@ -106,12 +106,12 @@ const GallerySection = () => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
                 >
-                    <div className="inline-block bg-orange-100 text-orange-600 px-4 py-1 rounded-full text-sm font-medium mb-4">
+                    <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
                         GALLERY
                     </div>
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">Community Moments</h2>
-                    <div className="w-20 h-1 bg-orange-500 mx-auto mb-6"></div>
-                    <p className="text-gray-600 max-w-3xl mx-auto">
+                    <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
+                    <p className="text-muted max-w-3xl mx-auto">
                         Highlights from the DreamerxDay community: top earners, reward payouts and milestones.
                     </p>
                 </motion.div>
@@ -123,8 +123,8 @@ const GallerySection = () => {
                             key={category.id}
                             className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
                                 selectedCategory === category.id || (category.id === 'all' && !selectedCategory)
-                                    ? 'bg-orange-500 text-white'
-                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                    ? 'bg-primary text-on-primary'
+                                    : 'bg-raised text-fg-soft hover:bg-raised-2'
                             }`}
                             onClick={() => setSelectedCategory(category.id === 'all' ? null : category.id)}
                         >
@@ -137,14 +137,14 @@ const GallerySection = () => {
                 <div className="relative mb-6">
                     <div className="flex justify-end gap-2 mb-3">
                         <button 
-                            className="p-2 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                            className="p-2 rounded-full bg-raised text-fg-soft hover:bg-raised-2 transition-colors"
                             onClick={() => scrollGallery('left')}
                             aria-label="Scroll left"
                         >
                             <FaChevronLeft />
                         </button>
                         <button 
-                            className="p-2 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                            className="p-2 rounded-full bg-raised text-fg-soft hover:bg-raised-2 transition-colors"
                             onClick={() => scrollGallery('right')}
                             aria-label="Scroll right"
                         >
@@ -196,12 +196,12 @@ const GallerySection = () => {
                                             </div>
                                         </div>
                                         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                            <div className="bg-white/90 rounded-full p-3">
-                                                <FaImage className="text-orange-600 text-xl" />
+                                            <div className="bg-surface/90 rounded-full p-3">
+                                                <FaImage className="text-primary-ink text-xl" />
                                             </div>
                                         </div>
                                     </div>
-                                    <p className="mt-3 text-sm text-gray-600 line-clamp-2">{item.description}</p>
+                                    <p className="mt-3 text-sm text-muted line-clamp-2">{item.description}</p>
                                 </motion.div>
                             ))}
                         </motion.div>
@@ -212,7 +212,7 @@ const GallerySection = () => {
                 <div className="text-center mt-10">
                     <a 
                         href="#packages" 
-                        className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition-all"
+                        className="inline-block bg-primary hover:bg-primary-hover text-on-primary font-medium py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition-all"
                     >
                         View All Packages
                     </a>
@@ -225,14 +225,14 @@ const GallerySection = () => {
                         onClick={() => setSelectedItem(null)}
                     >
                         <div 
-                            className="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-auto"
+                            className="bg-surface rounded-xl max-w-3xl w-full max-h-[90vh] overflow-auto"
                             onClick={e => e.stopPropagation()}
                         >
                             <div className="p-4 border-b flex justify-between items-center">
                                 <h3 className="text-xl font-bold">{selectedItem.title}</h3>
                                 <button 
                                     onClick={() => setSelectedItem(null)}
-                                    className="text-gray-500 hover:text-gray-700"
+                                    className="text-subtle hover:text-fg-soft"
                                 >
                                     <FaTimes size={24} />
                                 </button>
@@ -251,27 +251,27 @@ const GallerySection = () => {
                             
                             <div className="p-6">
                                 <div className="flex flex-wrap gap-3 mb-4">
-                                    <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm flex items-center">
+                                    <div className="bg-raised text-fg-soft px-3 py-1 rounded-full text-sm flex items-center">
                                         <FaCalendarAlt className="mr-2" />
                                         {selectedItem.date ? new Date(selectedItem.date).toLocaleDateString() : 'N/A'}
                                     </div>
-                                    <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm flex items-center">
+                                    <div className="bg-raised text-fg-soft px-3 py-1 rounded-full text-sm flex items-center">
                                         <FaMapMarkerAlt className="mr-2" />
                                         {selectedItem.location}
                                     </div>
                                     {selectedItem.subTitle && (
-                                        <div className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm capitalize">
+                                        <div className="bg-primary-soft text-primary-ink-strong px-3 py-1 rounded-full text-sm capitalize">
                                             {selectedItem.subTitle}
                                         </div>
                                     )}
                                 </div>
                                 
-                                <p className="text-gray-700 mb-6">{selectedItem.description}</p>
+                                <p className="text-fg-soft mb-6">{selectedItem.description}</p>
                                 
                                 {/* Additional content could go here */}
-                                <div className="bg-gray-50 p-4 rounded-lg">
+                                <div className="bg-surface-alt p-4 rounded-lg">
                                     <h4 className="font-bold text-lg mb-2">About this event</h4>
-                                    <p className="text-gray-600">
+                                    <p className="text-muted">
                                         {selectedItem.description || 'This was one of the highlight moments from our event.'}
                                     </p>
                                 </div>
