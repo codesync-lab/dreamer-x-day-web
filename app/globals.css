@@ -2,17 +2,104 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour tokens: the ONE place the site's colours are defined.
+   Components use the Tailwind names (bg-surface, text-muted, border-line,
+   bg-primary, ...) wired up in tailwind.config.js; never raw greys/oranges.
+   Values are bare "R G B" channels so Tailwind opacity modifiers keep working
+   (bg-primary/20, bg-surface/90).
+
+   Light is the site as it looked before theming. Dark mirrors the Flutter app
+   (lib/main.dart): pure black canvas, #161616 surfaces, orange primary.
+   The theme is a class on <html> ("light" / "dark"), set before first paint by
+   the inline script in app/layout.tsx. Pages that never get a class (the admin
+   console) keep the light values below. */
 :root {
-  --primary: #ff6b00;
-  --primary-dark: #e05a00;
-  --primary-light: #ff8c38;
-  --secondary: #000000;
-  --secondary-dark: #000000;
-  --foreground: #171717;
-  --background: #ffffff;
-  --gray-light: #f3f4f6;
-  --gray-medium: #9ca3af;
-  --gray-dark: #4b5563;
+  /* Surfaces, back to front */
+  --c-canvas: 249 250 251;        /* page / alternate sections (gray-50) */
+  --c-section: 255 255 255;       /* white sections */
+  --c-surface: 255 255 255;       /* cards, panels, modals, drawer */
+  --c-surface-alt: 249 250 251;   /* quieter panel: info boxes, modal footers (gray-50) */
+  --c-raised: 243 244 246;        /* things on a surface: chips, inset boxes (gray-100) */
+  --c-raised-2: 229 231 235;      /* stronger fill: avatars, skeletons (gray-200) */
+  --c-field: 255 255 255;         /* inputs */
+
+  /* Text */
+  --c-fg: 17 24 39;               /* headings and body (gray-900) */
+  --c-fg-soft: 55 65 81;          /* secondary body copy (gray-700) */
+  --c-muted: 75 85 99;            /* muted copy (gray-600) */
+  --c-subtle: 107 114 128;        /* meta, dates, placeholders, icons (gray-500) */
+
+  /* Lines */
+  --c-line-soft: 243 244 246;     /* gray-100 */
+  --c-line: 229 231 235;          /* default border / divider (gray-200) */
+  --c-line-strong: 209 213 219;   /* gray-300 */
+  --c-field-line: 75 85 99;       /* input borders (gray-600) */
+
+  /* Brand. ONE orange: change --c-primary to switch every orange on the site
+     (e.g. to the app's #FF7E10 = 255 126 16). Currently Tailwind orange-500. */
+  --c-primary: 249 115 22;        /* #f97316 */
+  --c-primary-hover: 234 88 12;   /* #ea580c */
+  --c-primary-active: 194 65 12;  /* #c2410c */
+  --c-on-primary: 255 255 255;
+  --c-primary-ink: 234 88 12;     /* orange text and links */
+  --c-primary-ink-strong: 194 65 12;
+  --c-primary-soft: 255 237 213;  /* orange-100 badge / icon chips */
+  --c-primary-softer: 255 247 237;/* orange-50 tints, hover fills */
+  --c-primary-line: 255 237 213;  /* orange-tinted card borders */
+  --c-warm: 254 243 199;          /* amber end of orange gradients */
+
+  /* Status */
+  --c-danger: 239 68 68;
+  --c-danger-ink: 185 28 28;
+  --c-danger-soft: 254 226 226;
+  --c-success: 34 197 94;
+  --c-success-ink: 21 128 61;
+  --c-success-soft: 220 252 231;
+  --c-info-ink: 29 78 216;
+  --c-info-soft: 219 234 254;
+
+  --scrollbar-track: rgb(var(--c-raised));
+  --scrollbar-thumb: rgb(var(--c-line-strong));
+  --scrollbar-thumb-hover: rgb(var(--c-subtle));
+}
+
+html.light { color-scheme: light; }
+
+html.dark {
+  color-scheme: dark;
+
+  --c-canvas: 0 0 0;              /* app background */
+  --c-section: 10 10 10;
+  --c-surface: 22 22 22;          /* app surface #161616 */
+  --c-surface-alt: 28 28 28;
+  --c-raised: 34 34 34;
+  --c-raised-2: 46 46 46;
+  --c-field: 28 28 28;
+
+  --c-fg: 245 245 245;
+  --c-fg-soft: 212 212 212;
+  --c-muted: 163 163 163;
+  --c-subtle: 140 140 140;
+
+  --c-line-soft: 31 31 31;
+  --c-line: 42 42 42;
+  --c-line-strong: 61 61 61;
+  --c-field-line: 82 82 82;
+
+  --c-primary-ink: 251 146 60;    /* orange-400: orange-600 is too dark on black */
+  --c-primary-ink-strong: 253 186 116;
+  --c-primary-soft: 58 34 16;
+  --c-primary-softer: 31 20 11;
+  --c-primary-line: 58 34 16;
+  --c-warm: 36 25 10;
+
+  --c-danger: 248 113 113;
+  --c-danger-ink: 252 165 165;
+  --c-danger-soft: 58 20 20;
+  --c-success-ink: 134 239 172;
+  --c-success-soft: 15 46 26;
+  --c-info-ink: 96 165 250;
+  --c-info-soft: 23 37 84;
 }
 
 /* Setting box-sizing globally for better sizing calculations */
@@ -21,8 +108,8 @@
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: rgb(var(--c-fg));
+  background: rgb(var(--c-canvas));
   font-family: var(--font-poppins), sans-serif;
   text-rendering: optimizeSpeed;
   -webkit-font-smoothing: antialiased;
@@ -119,29 +206,29 @@ a, button {
 
 /* Orange accent styling */
 .btn-primary {
-  @apply bg-orange-500 hover:bg-orange-600 text-white;
+  @apply bg-primary hover:bg-primary-hover active:bg-primary-active text-on-primary;
 }
 
 .section-title h2:after {
   content: '';
-  @apply block w-20 h-1 bg-orange-500 mx-auto mt-4;
+  @apply block w-20 h-1 bg-primary mx-auto mt-4;
 }
 
 .accent-border {
-  @apply border-orange-500;
+  @apply border-primary;
 }
 
 .accent-text {
-  @apply text-orange-500;
+  @apply text-primary;
 }
 
 .accent-bg {
-  @apply bg-orange-500;
+  @apply bg-primary;
 }
 
 /* Focus styles with orange accent */
 *:focus-visible {
-  @apply outline-none ring-2 ring-orange-500 ring-offset-2;
+  @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-canvas;
 }
 
 @layer components {
@@ -158,11 +245,11 @@ a, button {
   }
   
   .btn-secondary {
-    @apply bg-black hover:bg-gray-800 text-white shadow-sm hover:shadow-md;
+    @apply bg-fg hover:bg-fg-soft text-canvas shadow-sm hover:shadow-md;
   }
 
   .btn-outline {
-    @apply border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white;
+    @apply border-2 border-primary text-primary-ink hover:bg-primary hover:text-on-primary;
   }
 
   .btn-outline-white {
@@ -170,7 +257,7 @@ a, button {
   }
 
   .btn-black-outline {
-    @apply border-2 border-black text-black hover:bg-black hover:text-white;
+    @apply border-2 border-fg text-fg hover:bg-fg hover:text-canvas;
   }
   
   .section {
@@ -188,15 +275,15 @@ a, button {
   
   .section-title h2::after {
     content: '';
-    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-16 sm:w-20 md:w-24 h-1 bg-orange-500 rounded-full;
+    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-16 sm:w-20 md:w-24 h-1 bg-primary rounded-full;
   }
 
   .section-title p {
-    @apply text-gray-600 max-w-3xl mx-auto text-base sm:text-lg;
+    @apply text-muted max-w-3xl mx-auto text-base sm:text-lg;
   }
 
   .card {
-    @apply bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden;
+    @apply bg-surface rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden;
   }
 
   .gradient-bg {
@@ -205,11 +292,11 @@ a, button {
 
   /* Card styles with orange and black accents */
   .card-highlight {
-    @apply bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border-b-4 border-orange-500;
+    @apply bg-surface rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border-b-4 border-primary;
   }
 
   .card-dark {
-    @apply bg-gray-900 text-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border-t-4 border-orange-500;
+    @apply bg-gray-900 text-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border-t-4 border-primary;
   }
 
   /* Badge styles */
@@ -218,7 +305,7 @@ a, button {
   }
 
   .badge-orange {
-    @apply bg-orange-100 text-orange-600;
+    @apply bg-primary-soft text-primary-ink;
   }
 
   .badge-black {
@@ -227,7 +314,7 @@ a, button {
 
   /* Input styles */
   .input-orange {
-    @apply bg-white border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent;
+    @apply bg-field text-fg border border-line-strong rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
     min-height: 44px; /* Better touch targets */
     font-size: 16px; /* Prevent zoom on iOS */
   }
@@ -238,7 +325,7 @@ a, button {
   }
 
   .corner-accent-orange {
-    @apply bg-orange-500 opacity-20;
+    @apply bg-primary opacity-20;
   }
 
   .corner-accent-black {
@@ -274,12 +361,7 @@ a, button {
    The track used to be 10%-opaque near-white, so on a classic (always-visible)
    scrollbar it showed the light page canvas through it: an 8px pale band down the
    right of the dark hero, past where the hero ends. Opaque, theme-aware colours
-   make it read as a scrollbar instead of a layout gap. */
-:root {
-  --scrollbar-track: #f3f4f6;
-  --scrollbar-thumb: #cbd5e1;
-  --scrollbar-thumb-hover: #94a3b8;
-}
+   make it read as a scrollbar instead of a layout gap. Colours: token block at the top. */
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -310,36 +392,6 @@ a, button {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
-}
-
-/* Improved dark mode */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --gray-light: #1a1a1a;
-    --gray-medium: #737373;
-    --gray-dark: #a3a3a3;
-    --scrollbar-track: #111827;
-    --scrollbar-thumb: #4b5563;
-    --scrollbar-thumb-hover: #6b7280;
-  }
-  
-  img {
-    filter: brightness(.9);
-  }
-  
-  .card, .card-highlight {
-    @apply bg-gray-900 border-gray-800;
-  }
-  
-  .badge-orange {
-    @apply bg-orange-900/30 text-orange-400;
-  }
-  
-  input, select, textarea {
-    @apply bg-gray-800 border-gray-700;
-  }
 }
 
 /* Fix iOS 100vh bug */

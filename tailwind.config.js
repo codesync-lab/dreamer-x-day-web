@@ -1,5 +1,12 @@
 /** @type {import('tailwindcss').Config} */
+
+// rgb(var(--c-x) / <alpha>) so opacity modifiers (bg-primary/20) work on tokens.
+const tok = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 module.exports = {
+  // Class strategy: the theme is the class the inline script in app/layout.tsx
+  // puts on <html>, so a stored choice can override the system preference.
+  darkMode: 'class',
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -19,13 +26,46 @@ module.exports = {
       fontFamily: {
         poppins: ['var(--font-poppins)', 'sans-serif'],
       },
+      // Semantic colour tokens. Values live once, as CSS variables, in
+      // app/globals.css (light on :root, dark on html.dark); see the notes there.
       colors: {
-        primary: 'var(--primary)',
-        'primary-dark': 'var(--primary-dark)',
-        'primary-light': 'var(--primary-light)',
-        secondary: 'var(--secondary)',
-        'secondary-dark': 'var(--secondary-dark)',
+        canvas: tok('canvas'),
+        section: tok('section'),
+        surface: tok('surface'),
+        'surface-alt': tok('surface-alt'),
+        raised: tok('raised'),
+        'raised-2': tok('raised-2'),
+        field: tok('field'),
+        fg: tok('fg'),
+        'fg-soft': tok('fg-soft'),
+        muted: tok('muted'),
+        subtle: tok('subtle'),
+        'line-soft': tok('line-soft'),
+        line: tok('line'),
+        'line-strong': tok('line-strong'),
+        'field-line': tok('field-line'),
+        primary: tok('primary'),
+        'primary-hover': tok('primary-hover'),
+        'primary-active': tok('primary-active'),
+        'on-primary': tok('on-primary'),
+        'primary-ink': tok('primary-ink'),
+        'primary-ink-strong': tok('primary-ink-strong'),
+        'primary-soft': tok('primary-soft'),
+        'primary-softer': tok('primary-softer'),
+        'primary-line': tok('primary-line'),
+        warm: tok('warm'),
+        danger: tok('danger'),
+        'danger-ink': tok('danger-ink'),
+        'danger-soft': tok('danger-soft'),
+        success: tok('success'),
+        'success-ink': tok('success-ink'),
+        'success-soft': tok('success-soft'),
+        'info-ink': tok('info-ink'),
+        'info-soft': tok('info-soft'),
       },
+      // Bare `border` / `divide` and the focus-ring gap follow the theme too.
+      borderColor: { DEFAULT: tok('line') },
+      ringOffsetColor: { DEFAULT: 'rgb(var(--c-canvas))' },
       spacing: {
         '0.75': '0.1875rem', // 3px
         '1.25': '0.3125rem', // 5px
