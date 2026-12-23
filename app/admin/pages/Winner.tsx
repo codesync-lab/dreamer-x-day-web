@@ -216,6 +216,8 @@ const Winner: React.FC = () => {
 
   const handleDelete = async (doc: Document) => {
     if (!doc.docId) return;
+    // Removes the entry from the app's Top Earners screen immediately.
+    if (!confirm(`Delete the top earner entry for ${doc.fullName || "this user"}? This cannot be undone.`)) return;
     const result = await deleteDocument(doc.docId, "Winners");
     if (result.success) {
       setAlert({ type: "success", message: "Deleted successfully!" });

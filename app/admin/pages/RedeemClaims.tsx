@@ -114,6 +114,11 @@ const RedeemClaims: React.FC = () => {
 
   const runApprove = async () => {
     if (!selected) return;
+    // Reject and Mark-paid already confirm; approve was a single stray click.
+    if (!confirm(`Approve the Rs ${selected.pkrAmount} claim from ${selected.accountName || "this user"}?`)) {
+      handleMenuClose();
+      return;
+    }
     setBusy(true);
     const result = await updateRedeemStatus(selected.docId, 'approved');
     setBusy(false);

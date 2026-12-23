@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { storage } from "@/app/firebase/firebase";
+import { auth, storage } from "@/app/firebase/firebase";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import FilterListIcon from "@mui/icons-material/FilterList";
@@ -173,7 +173,6 @@ const Users: React.FC = () => {
   // New handlers for Ads dialog
   const handleOpenAdsDialog = (user: Document) => {
     setSelectedUserForAds(user);
-    console.log("ads detail", JSON.stringify(selectedUserForAds?.adProgress))
     setOpenAdsDialog(true);
   };
 
@@ -213,6 +212,22 @@ const Users: React.FC = () => {
   const _markAsAdmin = async (status: boolean) => {
     if (!selectedUser) return;
 
+    // Demoting yourself locks you out of this panel on the next gate check,
+    // and nothing in the panel can undo it. Refuse rather than ask.
+    if (!status && selectedUser.docId === auth.currentUser?.uid) {
+      setAlert({ type: "error", message: "You cannot remove your own admin access." });
+      handleMenuClose();
+      return;
+    }
+
+    const who = selectedUser.email || selectedUser.fullName || selectedUser.docId;
+    if (!confirm(status
+      ? `Give ${who} full admin access to this panel?`
+      : `Remove admin access from ${who}?`)) {
+      handleMenuClose();
+      return;
+    }
+
     try {
       const result = await markAsAdmin(selectedUser.docId, "users", { isAdmin: status });
       if (result.success) {
@@ -243,6 +258,18 @@ const Users: React.FC = () => {
 
   const handleDelete = async (doc: Document) => {
     if (!doc.docId) return;
+    // Irreversible: wipes the user's Firestore profile and point balance, but
+    // not their Auth account or subcollections (see audit notes).
+    if (doc.docId === auth.currentUser?.uid) {
+      setAlert({ type: "error", message: "You cannot delete your own account here." });
+      handleMenuClose();
+      return;
+    }
+    const who = doc.email || doc.fullName || doc.docId;
+    if (!confirm(`Permanently delete ${who}? Their points balance and profile will be lost. This cannot be undone.`)) {
+      handleMenuClose();
+      return;
+    }
     const result = await deleteDocument(doc.docId, "users");
     if (result.success) {
       setAlert({ type: "success", message: "User deleted successfully!" });
@@ -614,7 +641,6 @@ const Users: React.FC = () => {
     setLoading(true);
     try {
       const result = await getAllUsers();
-      console.log("All Users", JSON.stringify(result, null, 2))
       const roleFilteredData = result.filter(user => {
         if (roleFilter === 'all') return true;
         if (roleFilter === 'admin') return user.isAdmin;

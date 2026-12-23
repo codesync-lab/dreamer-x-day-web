@@ -95,7 +95,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         >
           <Image
             src="/assets/logo.svg"
-            alt="DreamerX Logo"
+            alt="DreamerxDay logo"
             width={50}
             height={50}
             style={{ marginRight: "10px" }}
@@ -108,7 +108,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               color: "white",
             }}
           >
-            DreamerX
+            DreamerxDay
           </span>
         </Box>
 
@@ -156,12 +156,12 @@ const AdminPage = () => {
     "Packages",
     "IAP Payments",
     "Customer Support",
-    "Winners",
+    "Top Earners",
     "Analytics",
     "Announcements",
-    "Events Moments",
+    "Community Moments",
     "Upcoming Events",
-    "Sponser & Partners",
+    "Sponsors & Partners",
     "Contact Us",
     "Blogs Management",
     "Logout",
@@ -206,17 +206,17 @@ const AdminPage = () => {
         return <Users />;
       case "Customer Support":
         return <CustomerSupport />;
-      case "Winners":
+      case "Top Earners":
         return <Winner />;
       case "Analytics":
         return <Analytics packages={[]} />;
       case "Announcements":
         return <AnnouncementsForm />;
-      case "Events Moments":
+      case "Community Moments":
         return <EventManagement />;
       case "Upcoming Events":
         return <UpcommingEvents />;
-      case "Sponser & Partners":
+      case "Sponsors & Partners":
         return <SponserPartner />;
       case "Redeem Claims":
         return <RedeemClaims />;

@@ -28,10 +28,13 @@ export const customerSupportCollection = async (): Promise<Document[]> => {
             status: data.status,
             subject: data.subject,
             issue: data.issue,
-            dateTime: data.dateTime.toDate(), // Assuming dateTime is a Firestore Timestamp
+            // One ticket with a missing or non-Timestamp dateTime used to throw
+            // here and blank the whole Customer Support page.
+            dateTime: typeof data.dateTime?.toDate === "function"
+                ? data.dateTime.toDate()
+                : new Date(data.dateTime ?? 0),
         };
     });
-    console.log("Documents===============>::"+JSON.stringify(documents,null,2));
     return documents;
 };
 
