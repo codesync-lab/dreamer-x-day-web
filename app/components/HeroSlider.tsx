@@ -7,6 +7,8 @@ import { PLAY_STORE_URL } from '../helpers/constants';
 
 const HeroSlider = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // 1 = forward (next slide comes in from the right), -1 = back.
+  const [direction, setDirection] = useState(1);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isTouching, setIsTouching] = useState(false);
   const [touchStart, setTouchStart] = useState(0);
@@ -38,6 +40,7 @@ const HeroSlider = () => {
     let interval: NodeJS.Timeout | undefined;
     if (isAutoPlaying && !isTouching) {
       interval = setInterval(() => {
+        setDirection(1);
         setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length);
       }, 5000);
     }
@@ -49,12 +52,14 @@ const HeroSlider = () => {
 
   // Navigation functions
   const goToNext = useCallback(() => {
+    setDirection(1);
     setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length);
     setIsAutoPlaying(false);
     setTimeout(() => setIsAutoPlaying(true), 10000);
   }, [slides.length]);
 
   const goToPrev = useCallback(() => {
+    setDirection(-1);
     setCurrentIndex((prevIndex) => (prevIndex - 1 + slides.length) % slides.length);
     setIsAutoPlaying(false);
     setTimeout(() => setIsAutoPlaying(true), 10000);
@@ -92,16 +97,13 @@ const HeroSlider = () => {
   // Animation variants
   const slideVariants = {
     enter: (direction: number) => ({
-      x: direction > 0 ? '100%' : '-100%',
-      opacity: 0
+      x: direction > 0 ? '100%' : '-100%'
     }),
     center: {
-      x: 0,
-      opacity: 1
+      x: 0
     },
     exit: (direction: number) => ({
-      x: direction < 0 ? '100%' : '-100%',
-      opacity: 0
+      x: direction < 0 ? '100%' : '-100%'
     })
   };
 
@@ -117,13 +119,9 @@ const HeroSlider = () => {
     }
   };
 
-  // Direction tracking for animations
-  const [[_, direction], setPage] = useState([0, 0]);
-
   // Custom page change handler to track direction
   const handlePageChange = useCallback((newPage: number) => {
-    const direction = newPage > currentIndex ? 1 : -1;
-    setPage([newPage, direction]);
+    setDirection(newPage > currentIndex ? 1 : -1);
     setCurrentIndex(newPage);
   }, [currentIndex]);
 
@@ -163,7 +161,7 @@ const HeroSlider = () => {
       </div>
       
       {/* Main slider */}
-      <AnimatePresence initial={false} custom={direction} mode="wait">
+      <AnimatePresence initial={false} custom={direction}>
         <motion.div
           key={currentIndex}
           custom={direction}
@@ -172,8 +170,12 @@ const HeroSlider = () => {
           animate="center"
           exit="exit"
           transition={{
-            x: { type: "spring", stiffness: 300, damping: 30 },
-            opacity: { duration: 0.5 }
+            // Outgoing and incoming slides move together, edge to edge, on the same
+            // non-overshooting curve. Before, mode="wait" + a fade + an underdamped
+            // spring (and a direction that was never set, so every slide came in from
+            // the left) left the hero's grey gradient showing down the right edge on
+            // every change.
+            x: { type: "tween", ease: "easeInOut", duration: 0.6 }
           }}
           className="absolute inset-0 z-10"
         >

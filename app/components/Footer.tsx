@@ -114,37 +114,6 @@ const policies: Record<string, PolicyContent> = {
       </div>
     )
   },
-  privacy: {
-    title: "Privacy Policy",
-    body: (
-      <div>
-        <h3>DreamerxDay Privacy Policy</h3>
-        <p>Last updated: {new Date().toLocaleDateString()}</p>
-        
-        <h4>1. Information We Collect</h4>
-        <p>We collect personal information you provide when registering, including name, email, and phone number. We also collect data about your usage of our platform.</p>
-        
-        <h4>2. How We Use Your Information</h4>
-        <p>Your information is used to provide and improve our services, process rewards, communicate with you, and ensure platform security.</p>
-        
-        <h4>3. Data Sharing</h4>
-        <p>We do not sell your personal information. We may share data with trusted third-party service providers who assist in platform operations.</p>
-        
-        <h4>4. Data Security</h4>
-        <p>We implement appropriate security measures to protect your personal information from unauthorized access or disclosure.</p>
-        
-        <h4>5. Your Rights</h4>
-        <p>You may access, correct, or request deletion of your personal information by contacting us at {CONTACT_EMAIL}.</p>
-        
-        <h4>6. Cookies</h4>
-        <p>We use cookies to enhance your experience. You can set your browser to refuse cookies, but some platform features may not function properly.</p>
-        
-        <h4>7. Changes to This Policy</h4>
-        <p>We may update this policy periodically. We will notify you of significant changes through the platform or via email.</p>
-      </div>
-    )
-  },
-  
   cookies: {
     title: "Cookies Policy",
     body: (
@@ -243,12 +212,14 @@ const Footer = () => {
             <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">Quick Links</h3>
             <ul className="space-y-3 text-sm">
               {[
+                // "/#id" (not "#id") so these work from /privacypolicy and blog posts too.
                 { name: "Home", href: "/" },
-                { name: "About Us", href: "#about" },
-                { name: "Top Earners", href: "#winners" },
-                { name: "Packages", href: "#packages" },
-                { name: "Gallery", href: "#gallery" },
-                { name: "Contact", href: "#contact" }
+                { name: "About Us", href: "/#about" },
+                { name: "Top Earners", href: "/#winners" },
+                { name: "Packages", href: "/#packages" },
+                { name: "Gallery", href: "/#gallery" },
+                { name: "Blog", href: "/#blog" },
+                { name: "Contact", href: "/#contact" }
               ].map((link, index) => (
                 <li key={index}>
                   <Link 
@@ -269,12 +240,13 @@ const Footer = () => {
             <h3 className="text-base md:text-lg font-bold mb-4 border-b border-orange-500 pb-2 inline-block mx-auto sm:mx-0">Resources</h3>
             <ul className="space-y-3 text-sm">
               {[
-                { name: "FAQs", href: "#faq" },
+                { name: "FAQs", href: "/#faq" },
                 { name: "Terms & Conditions", href: "#", onClick: () => openPolicy('terms') },
-                { name: "Privacy Policy", href: "#", onClick: () => openPolicy('privacy') },
-                { name: "Support", href: "#contact" },
-                { name: "Announcements", href: "#announcements" },
-                { name: "App Download", href: "#download" }
+                // The real policy page (the one Play Console points at), not a summary modal.
+                { name: "Privacy Policy", href: "/privacypolicy" },
+                { name: "Support", href: "/#contact" },
+                { name: "Announcements", href: "/#announcements" },
+                { name: "App Download", href: "/#download" }
               ].map((link, index) => (
                 <li key={index}>
                   {link.onClick ? (
@@ -340,12 +312,12 @@ const Footer = () => {
                   </button>
                 </li>
                 <li>
-                  <button 
-                    onClick={() => openPolicy('privacy')}
+                  <Link
+                    href="/privacypolicy"
                     className="hover:text-orange-400 transition-colors min-h-[40px] inline-flex items-center"
                   >
                     Privacy
-                  </button>
+                  </Link>
                 </li>
                 <li>
                   <button 

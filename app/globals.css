@@ -270,23 +270,33 @@ a, button {
   animation: float 3s ease-in-out infinite;
 }
 
-/* Modern scrollbar */
+/* Modern scrollbar.
+   The track used to be 10%-opaque near-white, so on a classic (always-visible)
+   scrollbar it showed the light page canvas through it: an 8px pale band down the
+   right of the dark hero, past where the hero ends. Opaque, theme-aware colours
+   make it read as a scrollbar instead of a layout gap. */
+:root {
+  --scrollbar-track: #f3f4f6;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(247, 248, 250, 0.1);
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(203, 213, 225, 0.5);
+  background: var(--scrollbar-thumb);
   border-radius: 6px;
-  border: 2px solid rgba(247, 248, 250, 0.1);
+  border: 2px solid var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* Screen reader utilities */
@@ -310,6 +320,9 @@ a, button {
     --gray-light: #1a1a1a;
     --gray-medium: #737373;
     --gray-dark: #a3a3a3;
+    --scrollbar-track: #111827;
+    --scrollbar-thumb: #4b5563;
+    --scrollbar-thumb-hover: #6b7280;
   }
   
   img {
