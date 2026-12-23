@@ -22,7 +22,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import AddIcon from "@mui/icons-material/Add";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, orderBy, query, updateDoc, where } from "firebase/firestore";
 import { db } from "@/app/firebase/firebase";
 import { insertCollection } from "@/app/firebase/insertCollection";
 import DataList, { type Column } from "../ui/DataList";
@@ -31,6 +31,7 @@ import { FormDialog, ImagePicker, uploadAdminImage } from "../ui/Form";
 import { useFeedback } from "../ui/Feedback";
 import { v } from "../ui/tokens";
 import { describeError, fmtDate, num, shortId, str, toDate, usePagedQuery } from "../lib/firestore";
+import { findUserByIdOrEmail } from "../lib/users";
 import { TOP_EARNER_CATEGORIES, topEarnerKey, topEarnerLabel, type TopEarnerKey } from "../lib/appConstants";
 
 /**
@@ -130,23 +131,13 @@ export default function TopEarners() {
     setErrors({});
   };
 
-  // Finds one user by exact ID or email: one or two reads, not the whole collection.
   const findUser = async () => {
-    const q = lookup.trim();
-    if (!q || !form) return;
+    if (!lookup.trim() || !form) return;
     setLookupState("busy");
     try {
-      let hit: { id: string; fullName: string } | null = null;
-      if (!q.includes("/")) {
-        const s = await getDoc(doc(db, "users", q));
-        if (s.exists()) hit = { id: s.id, fullName: str(s.data().fullName) };
-      }
-      if (!hit) {
-        const s = await getDocs(query(collection(db, "users"), where("email", "==", q), limit(1)));
-        if (!s.empty) hit = { id: s.docs[0].id, fullName: str(s.docs[0].data().fullName) };
-      }
+      const hit = await findUserByIdOrEmail(lookup);
       if (hit) {
-        setForm((f) => (f ? { ...f, uid: hit!.id, fullName: f.fullName || hit!.fullName } : f));
+        setForm((f) => (f ? { ...f, uid: hit.id, fullName: f.fullName || hit.fullName } : f));
         setLookupState("");
       } else setLookupState("none");
     } catch (e) {
@@ -188,7 +179,7 @@ export default function TopEarners() {
       } else {
         const res = await insertCollection("Winners", data);
         if (!res.success) throw new Error(res.error);
-        notify("success", "Entry added. No points were credited.");
+        notify("success", "Entry added. No points were credited. To give the user something to claim in Approvals, add it in Rewards.");
       }
       setForm(null);
       paged.reload();
@@ -301,8 +292,9 @@ export default function TopEarners() {
       }
       notes={
         <Note severity="warning" title="Adding an entry does not give the user anything">
-          It credits no points. The app then notifies the user “Claim it now from Approvals”, but Approvals reads a <code>Rewards</code> collection
-          this panel can't write, so there is nothing to claim. Credit points from Users → Adjust points if the reward is real.
+          It credits no points. The app then notifies the user “Claim it now from Approvals” (firebase_provider.dart:2938-2962), but Approvals
+          lists <code>Rewards</code> documents, not top earner entries, so there is nothing to claim until you also create one in Rewards. Credit
+          points from Users → Adjust points if the reward is points.
         </Note>
       }
       toolbar={

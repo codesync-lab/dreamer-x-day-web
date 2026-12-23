@@ -17,6 +17,9 @@ import CustomerSupport from "./sections/CustomerSupport";
 import TopEarners from "./sections/TopEarners";
 import Packages from "./sections/Packages";
 import Analytics from "./sections/Analytics";
+import Rewards from "./sections/Rewards";
+import Referrals from "./sections/Referrals";
+import AppFeedback from "./sections/AppFeedback";
 import { Announcements, Blogs, CommunityMoments, ContactUs, Sponsors, UpcomingEvents } from "./sections/content";
 
 /**
@@ -30,9 +33,12 @@ const SECTIONS: Record<string, { label: string; render: () => React.ReactNode }>
   redeem: { label: "Redeem Claims", render: () => <RedeemClaims /> },
   payments: { label: "IAP Payments", render: () => <Payments /> },
   support: { label: "Customer Support", render: () => <CustomerSupport /> },
+  rewards: { label: "Rewards", render: () => <Rewards /> },
+  referrals: { label: "Referrals", render: () => <Referrals /> },
   "top-earners": { label: "Top Earners", render: () => <TopEarners /> },
   packages: { label: "Packages", render: () => <Packages /> },
   analytics: { label: "Analytics", render: () => <Analytics /> },
+  feedback: { label: "App Feedback", render: () => <AppFeedback /> },
   announcements: { label: "Announcements", render: () => <Announcements /> },
   moments: { label: "Community Moments", render: () => <CommunityMoments /> },
   events: { label: "Upcoming Events", render: () => <UpcomingEvents /> },
@@ -44,8 +50,8 @@ const SECTIONS: Record<string, { label: string; render: () => React.ReactNode }>
 const group = (label: string, ids: string[]): NavGroup => ({ label, items: ids.map((id) => ({ id, label: SECTIONS[id].label })) });
 
 const NAV: NavGroup[] = [
-  group("People & money", ["users", "redeem", "payments", "support"]),
-  group("App", ["top-earners", "packages", "analytics"]),
+  group("People & money", ["users", "redeem", "payments", "rewards", "referrals", "support"]),
+  group("App", ["top-earners", "packages", "analytics", "feedback"]),
   group("Website", ["announcements", "moments", "events", "sponsors", "blogs", "contact"]),
 ];
 
