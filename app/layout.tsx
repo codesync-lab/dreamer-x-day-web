@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { faqs } from "./helpers/faqs";
+import { SOCIAL_LINKS } from "./helpers/constants";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -9,20 +11,28 @@ const poppins = Poppins({
   display: 'swap',
 });
 
+const SITE_URL = "https://dreamerxday.com";
+const TITLE = "DreamerxDay - Ad-Watching Rewards App";
+const DESCRIPTION = "Earn points by watching ads in the DreamerxDay Android app and redeem them for PKR.";
+
 export const metadata: Metadata = {
-  title: "DreamerX - Ad-Watching Rewards Platform",
-  description: "Earn points by watching ads and redeem them for PKR with DreamerX. Join our community today!",
-  keywords: ["ad-watching", "rewards", "mobile app", "earn points", "DreamerX", "redeem points"],
-  authors: [{ name: "DreamerX Team" }],
-  creator: "DreamerX",
-  publisher: "DreamerX",
+  // Resolves the relative OG/Twitter image paths below to absolute URLs, which
+  // social crawlers require. Without it Next falls back to localhost and warns.
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: ["ad-watching", "rewards", "mobile app", "earn points", "DreamerxDay", "DxD", "redeem points"],
+  authors: [{ name: "DreamerxDay" }],
+  creator: "DreamerxDay",
+  publisher: "DreamerxDay",
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon.ico', sizes: '32x32' }
     ],
+    // iOS ignores SVG touch icons; this must be a 180x180 PNG.
     apple: [
-      { url: '/assets/logo.svg' }
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
     ],
     other: [
       {
@@ -40,38 +50,42 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://dreamerxday.com/',
-    siteName: 'DreamerX',
-    title: 'DreamerX - Ad-Watching Rewards Platform',
-    description: 'Earn points by watching ads and redeem them for PKR with DreamerX',
+    siteName: 'DreamerxDay',
+    title: TITLE,
+    description: DESCRIPTION,
     images: [
       {
         url: '/images/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'DreamerX Logo',
+        alt: 'DreamerxDay',
       },
     ],
   },
   twitter: {
+    // No `creator`: the previous "@dreamx" handle belongs to a different brand,
+    // and DreamerxDay has no X/Twitter account.
     card: 'summary_large_image',
-    title: 'DreamerX - Ad-Watching Rewards Platform',
-    description: 'Earn points by watching ads and redeem them for PKR with DreamerX',
-    images: ['/images/twitter-image.jpg'],
-    creator: '@dreamx',
-  },
-  viewport: {
-    width: 'device-width',
-    initialScale: 1,
-    maximumScale: 5,
-    minimumScale: 1,
-    userScalable: true,
-    viewportFit: 'cover',
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ['/images/og-image.jpg'],
   },
   manifest: '/site.webmanifest',
-  themeColor: '#FF6C08',
   verification: {
     google: "sZ4_6fVQHvVtLJclAuoVifAAgBYcGgDExhwT6f0KyYM",
   },
+};
+
+// Next 15 ignores `viewport` and `themeColor` inside `metadata` (they were
+// being dropped, so no theme-color tag was emitted at all); they belong here.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  minimumScale: 1,
+  userScalable: true,
+  viewportFit: 'cover',
+  themeColor: '#FF6C08',
 };
 
 export default function RootLayout({
@@ -82,10 +96,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="32x32" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/assets/logo.svg" />
-        <link rel="manifest" href="/site.webmanifest" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="format-detection" content="telephone=no" />
@@ -93,8 +103,6 @@ export default function RootLayout({
         <meta name="msapplication-tap-highlight" content="no" />
         <meta name="color-scheme" content="light dark" />
         
-        {/* Google Site Verification */}
-        <meta name="google-site-verification" content="sZ4_6fVQHvVtLJclAuoVifAAgBYcGgDExhwT6f0KyYM" />
         
         {/* JSON-LD Schema */}
         <script
@@ -105,19 +113,16 @@ export default function RootLayout({
               "@graph": [
                 {
                   "@type": "Organization",
-                  "name": "Dreamerxday",
+                  "name": "DreamerxDay",
+                  "alternateName": "DxD",
                   "url": "https://dreamerxday.com/",
                   "logo": "https://dreamerxday.com/logo.png",
-                  "description": "Dreamerxday is a platform where users can earn money online by watching ads and completing simple tasks without investment.",
-                  "sameAs": [
-                    "https://www.facebook.com/share/1Cn4n96zaP/",
-                    "https://www.instagram.com/dreamerxday_official?igsh=MTF5bW8yeDI5bmY0aA==",
-                    "https://www.quora.com/profile/Dreamerxday"
-                  ]
+                  "description": "DreamerxDay is a platform where users can earn money online by watching ads and completing simple tasks without investment.",
+                  "sameAs": Object.values(SOCIAL_LINKS)
                 },
                 {
                   "@type": "WebSite",
-                  "name": "Dreamerxday",
+                  "name": "DreamerxDay",
                   "url": "https://dreamerxday.com/",
                   "potentialAction": {
                     "@type": "SearchAction",
@@ -130,43 +135,22 @@ export default function RootLayout({
                 },
                 {
                   "@type": "WebPage",
-                  "name": "Dreamerxday - Earn Money Online",
+                  "name": "DreamerxDay - Earn Money Online",
                   "url": "https://dreamerxday.com/",
-                  "description": "Earn money online in Pakistan by watching ads and completing tasks with Dreamerxday. No investment required.",
+                  "description": "Earn money online in Pakistan by watching ads and completing tasks with DreamerxDay. No investment required.",
                   "isPartOf": {
                     "@type": "WebSite",
-                    "name": "Dreamerxday",
+                    "name": "DreamerxDay",
                     "url": "https://dreamerxday.com/"
                   }
                 },
                 {
                   "@type": "FAQPage",
-                  "mainEntity": [
-                    {
-                      "@type": "Question",
-                      "name": "Is Dreamerxday free to use?",
-                      "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Yes, Dreamerxday is completely free and does not require any investment."
-                      }
-                    },
-                    {
-                      "@type": "Question",
-                      "name": "How can I earn money on Dreamerxday?",
-                      "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "You can earn money by watching ads and completing simple online tasks."
-                      }
-                    },
-                    {
-                      "@type": "Question",
-                      "name": "Is Dreamerxday available in Pakistan?",
-                      "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Yes, Dreamerxday is specially designed for users in Pakistan."
-                      }
-                    }
-                  ]
+                  "mainEntity": faqs.map((faq) => ({
+                    "@type": "Question",
+                    "name": faq.question,
+                    "acceptedAnswer": { "@type": "Answer", "text": faq.answer }
+                  }))
                 }
               ]
             })
