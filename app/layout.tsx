@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { faqs } from "./helpers/faqs";
+import { POINTS_PER_PKR, MIN_REDEEM_POINTS, fmt } from "./helpers/economy";
 import { SOCIAL_LINKS } from "./helpers/constants";
 import { THEME_KEY } from "./helpers/theme";
 import { Poppins } from "next/font/google";
@@ -14,7 +15,9 @@ const poppins = Poppins({
 
 const SITE_URL = "https://dreamerxday.com";
 const TITLE = "DreamerxDay - Ad-Watching Rewards App";
-const DESCRIPTION = "Earn points by watching ads in the DreamerxDay Android app and redeem them for PKR.";
+// Numbers come from helpers/economy.ts (which cites the app source), so the
+// meta description cannot state a different rate from the page.
+const DESCRIPTION = `Earn points by watching ads and playing skill games in the free DreamerxDay Android app. ${fmt(POINTS_PER_PKR)} points = Rs. 1, with payouts from ${fmt(MIN_REDEEM_POINTS)} points.`;
 
 export const metadata: Metadata = {
   // Resolves the relative OG/Twitter image paths below to absolute URLs, which
@@ -141,27 +144,19 @@ export default function RootLayout({
                   "alternateName": "DxD",
                   "url": "https://dreamerxday.com/",
                   "logo": "https://dreamerxday.com/logo.png",
-                  "description": "DreamerxDay is a platform where users can earn money online by watching ads and completing simple tasks without investment.",
+                  "description": "DreamerxDay (DxD) is an Android rewards app: users earn points by watching ads and playing skill games, and redeem them through payout requests.",
                   "sameAs": Object.values(SOCIAL_LINKS)
                 },
                 {
                   "@type": "WebSite",
                   "name": "DreamerxDay",
-                  "url": "https://dreamerxday.com/",
-                  "potentialAction": {
-                    "@type": "SearchAction",
-                    "target": {
-                      "@type": "EntryPoint",
-                      "urlTemplate": "https://dreamerxday.com/?s={search_term_string}"
-                    },
-                    "query-input": "required name=search_term_string"
-                  }
+                  "url": "https://dreamerxday.com/"
                 },
                 {
                   "@type": "WebPage",
-                  "name": "DreamerxDay - Earn Money Online",
+                  "name": TITLE,
                   "url": "https://dreamerxday.com/",
-                  "description": "Earn money online in Pakistan by watching ads and completing tasks with DreamerxDay. No investment required.",
+                  "description": DESCRIPTION,
                   "isPartOf": {
                     "@type": "WebSite",
                     "name": "DreamerxDay",
