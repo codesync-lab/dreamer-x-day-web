@@ -24,6 +24,7 @@ import Payments from "./pages/Payments";
 import RedeemClaims from "./pages/RedeemClaims";
 import PackagesAdmin from "./pages/Packages";
 import BlogManagement from "./pages/BlogManagement";
+import useAdminGate from "./useAdminGate";
 
 interface SidebarProps {
   menuItems: string[];
@@ -143,6 +144,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
 const AdminPage = () => {
   const router = useRouter();
+  const gate = useAdminGate();
   const [activePage, setActivePage] = useState("Customer Support");
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
@@ -231,6 +233,35 @@ const AdminPage = () => {
         return <div>Select a menu item</div>;
     }
   };
+
+  // Render nothing recognisable until the gate confirms an admin: no sidebar,
+  // no section component, so no admin markup and no Firestore reads happen
+  // for a visitor who is about to be redirected.
+  if (gate !== "allowed") {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "100vh",
+          backgroundColor: COLORS.lightGrey,
+        }}
+      >
+        <div
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: "50%",
+            border: `3px solid ${COLORS.ligthOrange}`,
+            borderBottomColor: COLORS.deepOrange,
+            animation: "dxd-gate-spin 0.8s linear infinite",
+          }}
+        />
+        <style>{`@keyframes dxd-gate-spin{to{transform:rotate(360deg)}}`}</style>
+      </div>
+    );
+  }
 
   return (
     <div style={{ backgroundColor: COLORS.lightGrey, minHeight: "100vh" }}>
