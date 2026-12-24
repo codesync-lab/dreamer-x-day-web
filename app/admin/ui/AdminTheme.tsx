@@ -22,7 +22,6 @@ import { ADMIN_BACKGROUND_CSS, LIGHT_FALLBACK, readTokens, type TokenName } from
  * it differs from the system preference and cleared when it matches.
  */
 
-// No "/" anywhere in here: fix-paths.js rewrites every "/" in exported HTML.
 const ADMIN_THEME_SCRIPT = `(function(){try{var d=document.documentElement,t=null;try{t=localStorage.getItem('${THEME_KEY}')}catch(e){}var dark=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.classList.toggle('dark',dark);d.classList.toggle('light',!dark);}catch(e){}})();`;
 
 type Mode = "light" | "dark";

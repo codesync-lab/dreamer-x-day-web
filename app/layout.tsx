@@ -99,7 +99,6 @@ export const viewport: Viewport = {
 // following the system (and other tabs) while the page is open.
 // The admin console (/admin, /dashboard) is not themed yet: it gets no class and
 // so keeps the light token values.
-// No "/" string literals in here: fix-paths.js rewrites every "/" in the build.
 const themeScript = `(function(){try{
 var d=document.documentElement;
 if(/^\\/(admin|dashboard)\\b/.test(location.pathname))return;
