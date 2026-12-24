@@ -96,20 +96,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
   const displayBlog = blogData || blog;
   const displayError = fetchError || error;
 
-  // Debug display
-  if (!mounted) {
-    return (
-      <div className="min-h-screen bg-canvas py-20">
-        <div className="container mx-auto px-4 text-center">
-          <div className="animate-pulse">
-            <div className="h-8 bg-raised-2 rounded w-48 mx-auto mb-4"></div>
-            <div className="h-4 bg-raised-2 rounded w-32 mx-auto"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   // Loading state
   if (loading) {
     return (
@@ -118,7 +104,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
           <div className="max-w-4xl mx-auto">
             <div className="mb-10">
               <Link 
-                href="/#blog"
+                href="/allblogs"
                 className="inline-flex items-center gap-2 text-muted hover:text-primary-ink font-medium transition-colors"
               >
                 <FaArrowLeft className="text-sm" />
@@ -158,17 +144,8 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-3xl font-bold text-fg mb-4">Blog Not Found</h1>
           <p className="text-muted mb-8">{displayError || 'The blog you are looking for does not exist.'}</p>
-          <div className="mb-8 p-4 bg-danger-soft border border-danger/30 rounded-lg">
-            <p className="text-sm text-danger-ink">
-              Debug Info: 
-              <br />ID from params: {blogId}
-              <br />Has initial blog data: {blog ? 'Yes' : 'No'}
-              <br />Has blogData: {blogData ? 'Yes' : 'No'}
-              <br />Error: {displayError}
-            </p>
-          </div>
           <Link 
-            href="/"
+            href="/allblogs"
             className="inline-flex items-center gap-2 text-primary-ink hover:text-primary-ink-strong font-medium"
           >
             <FaArrowLeft className="text-sm" />
@@ -191,7 +168,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
         {/* Back Button */}
         <div className="mb-8">
           <Link 
-            href="/#blog"
+            href="/allblogs"
             className="inline-flex items-center gap-2 text-muted hover:text-primary-ink font-medium transition-colors"
           >
             <FaArrowLeft className="text-sm" />
@@ -259,15 +236,6 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
 
           {/* Blog Content */}
           <div className="prose prose-lg max-w-none mb-12">
-            <div className="mb-4 p-4 bg-surface-alt rounded-lg">
-              <h3 className="font-bold text-fg mb-2">Content:</h3>
-              <p className="text-sm text-muted">
-                Length: {displayBlog.description?.length || 0} characters | 
-               
-                Source: {blogData ? 'Client' : 'Server'}
-              </p>
-            </div>
-            
             <div className="text-fg-soft leading-relaxed whitespace-pre-line text-lg">
               {displayBlog.description || 'No description available for this blog post.'}
             </div>
@@ -275,7 +243,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
 
           {/* Share Section */}
           <div className="border-t border-line pt-8 mb-12">
-            <h3 className="text-lg font-semibold text-fg mb-4">Share this post</h3>
+            <h2 className="text-lg font-semibold text-fg mb-4">Share this post</h2>
             <div className="flex flex-wrap gap-4">
               <button 
                 onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank')}
@@ -286,7 +254,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
               </button>
               <button 
                 onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(displayBlog.title)}`, '_blank')}
-                className="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-lg transition-colors"
+                className="flex items-center gap-2 bg-sky-700 hover:bg-sky-800 text-white px-4 py-2 rounded-lg transition-colors"
               >
                 <FaTwitter />
                 Twitter
@@ -300,7 +268,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
               </button>
               <button 
                 onClick={shareBlog}
-                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 rounded-lg transition-colors"
+                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-cta-ink px-4 py-2 rounded-lg transition-colors"
               >
                 <FaShareAlt />
                 Share Now
@@ -314,8 +282,8 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
           {/* Back to Blogs CTA */}
           <div className="text-center mt-8 mb-20">
             <Link 
-              href="/#blog"
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary font-medium py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all"
+              href="/allblogs"
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-cta-ink font-medium py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all"
             >
               <FaArrowLeft />
               Back to All Blogs

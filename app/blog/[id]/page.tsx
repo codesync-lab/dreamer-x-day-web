@@ -19,10 +19,21 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-
+  // The post's own title and opening, not "Blog Post <docId>": this is what
+  // search results and link previews show.
+  const blog = await getBlogById(id);
+  const title = blog?.title ? `${blog.title} - DreamerxDay` : "DreamerxDay Blog";
+  const description = blog?.description
+    ? String(blog.description).replace(/\s+/g, " ").trim().slice(0, 160)
+    : "News and guides from DreamerxDay.";
+  // openGraph/twitter here replace the layout's objects wholesale, so the
+  // image has to be restated or previews lose it.
+  const image = blog?.imageUrl || "/images/og-image.jpg";
   return {
-    title: `Blog Post ${id}`,
-    description: "Read this blog post",
+    title,
+    description,
+    openGraph: { title, description, url: `/blog/${id}`, type: "article", siteName: "DreamerxDay", images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
