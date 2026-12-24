@@ -1,0 +1,26 @@
+# Clean URLs for the static export on Hostinger (Apache/LiteSpeed).
+#
+# Why: `next build` with output: "export" writes /terms as terms.html and
+# /blog/<id> as blog/<id>.html, but every link on the site (and the URLs
+# given to Play Console) is extensionless. Without this file the host serves
+# only exact file names, so /terms, /privacypolicy, /delete-account, /allblogs
+# and every blog post returned 404 (checked on the live site 2026-12-24).
+
+Options -MultiViews
+# /blog is a folder of posts, not a page: 404 it rather than redirect to /blog/.
+DirectorySlash Off
+
+RewriteEngine On
+
+# /terms/ -> /terms (301): one URL per page, and the page's own relative
+# links (e.g. ./images/...) resolve the same way on both.
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# /terms -> terms.html, /blog/abc -> blog/abc.html, only when that file exists.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+)$ $1.html [L]
+
+# Anything else that does not exist gets the site's own 404 page.
+ErrorDocument 404 /404.html
