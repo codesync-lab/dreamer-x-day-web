@@ -92,8 +92,12 @@ const Header = () => {
             alt=""
             width={36}
             height={36}
-            className="mr-2"
-            priority
+            // Both sizes set: preflight gives img height:auto, and with only
+            // the width pinned next/image warned on every page.
+            className="mr-2 h-9 w-9"
+            // Eager, not priority: priority also adds a <link rel=preload>,
+            // which Safari flags as unused for a 36px SVG already in the markup.
+            loading="eager"
           />
           <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors text-fg`}>
             DreamerxDay

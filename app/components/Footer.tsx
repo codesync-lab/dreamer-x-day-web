@@ -56,7 +56,7 @@ export default function Footer() {
       <div className={`${CONTAINER} grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]`}>
         <div>
           <Link href="/" className="inline-flex items-center gap-2" aria-label="DreamerxDay home">
-            <Image src="/assets/logo.svg" alt="" width={32} height={32} />
+            <Image src="/assets/logo.svg" alt="" width={32} height={32} className="h-8 w-8" />
             <span className="text-lg font-bold text-fg">DreamerxDay</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">

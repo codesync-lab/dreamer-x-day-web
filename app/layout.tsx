@@ -119,7 +119,9 @@ export default function RootLayout({
   return (
     // suppressHydrationWarning: the script above changes <html>'s class before
     // React hydrates, which is intended.
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+    // data-scroll-behavior: tells Next the smooth scrolling is intended, so it
+    // switches it off during route changes (and stops warning about it).
+    <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
