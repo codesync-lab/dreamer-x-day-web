@@ -86,6 +86,8 @@ const AllBlogSection = () => {
     return (
       <section id="blog" className="section bg-canvas py-20">
         <div className="container mx-auto px-4 text-center">
+          {/* The page's one h1 exists while loading too. */}
+          <h1 className="sr-only">Our Blog & Updates</h1>
           <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4 animate-pulse">
             LOADING
           </div>
@@ -99,6 +101,7 @@ const AllBlogSection = () => {
     return (
       <section id="blog" className="section bg-canvas py-20">
         <div className="container mx-auto px-4 text-center">
+          <h1 className="sr-only">Our Blog & Updates</h1>
           <p className="text-danger">{error}</p>
         </div>
       </section>
@@ -118,7 +121,7 @@ const AllBlogSection = () => {
           <div className="inline-block bg-primary-soft text-primary-ink px-4 py-2 rounded-full text-sm font-medium mb-4">
             LATEST UPDATES
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-fg">Our Blog & Updates</h2>
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-fg">Our Blog & Updates</h1>
           <div className="w-24 h-1.5 bg-primary mx-auto mb-6"></div>
           <p className="text-muted max-w-3xl mx-auto text-lg">
             Stay updated with the latest news, insights, and stories from DreamerxDay.
@@ -179,9 +182,9 @@ const AllBlogSection = () => {
                   {/* Blog Content - Increased padding and font sizes */}
                   <div className="p-8">
                     <Link href={`/blog/${blog.docId}`}>
-                      <h3 className="font-bold text-2xl mb-4 text-fg group-hover:text-primary-ink transition-colors line-clamp-2 min-h-[68px]">
+                      <h2 className="font-bold text-2xl mb-4 text-fg group-hover:text-primary-ink transition-colors line-clamp-2 min-h-[68px]">
                         {blog.title}
-                      </h3>
+                      </h2>
                     </Link>
 
                     <p className="text-muted mb-6 text-base line-clamp-4 min-h-[96px]">
@@ -202,6 +205,7 @@ const AllBlogSection = () => {
                         }}
                         className="text-subtle hover:text-primary transition-colors p-2 hover:bg-primary-softer rounded-full"
                         title="Share this blog"
+                        aria-label={`Share ${blog.title}`}
                       >
                         <FaExternalLinkAlt className="text-lg" />
                       </button>
@@ -216,7 +220,7 @@ const AllBlogSection = () => {
             <div className="inline-block p-8 rounded-2xl bg-gradient-to-r from-primary-softer to-warm text-primary mb-6 border border-primary-line">
               <FaCalendar className="text-5xl" />
             </div>
-            <h3 className="text-2xl font-bold mb-4 text-fg">No Blogs Yet</h3>
+            <h2 className="text-2xl font-bold mb-4 text-fg">No Blogs Yet</h2>
             <p className="text-subtle max-w-md mx-auto text-lg">
               Check back soon for exciting updates, stories, and insights from DreamerxDay.
             </p>
@@ -236,8 +240,8 @@ const AllBlogSection = () => {
               Want to contribute to our blog? Share your story with us!
             </p>
             <a
-              href="#contact"
-              className="inline-flex items-center gap-3 bg-gradient-to-r from-primary to-amber-500 hover:from-primary-hover hover:to-amber-600 text-on-primary font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg"
+              href="/#contact"
+              className="inline-flex items-center gap-3 bg-gradient-to-r from-primary to-amber-500 hover:from-primary-hover hover:to-amber-600 text-cta-ink font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg"
             >
               Contact Us to Contribute
               <FaArrowRight className="group-hover:translate-x-2 transition-transform" />
