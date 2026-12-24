@@ -13,6 +13,8 @@ type FormData = {
   message: string;
 };
 
+const SUBMIT_TIMEOUT_MS = 15000;
+
 const ContactSection = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -31,8 +33,18 @@ const ContactSection = () => {
         createdAt: new Date().toISOString()
       };
 
-      // Insert into Firestore
-      const result = await insertCollection('ContactUs', formDataWithTimestamp);
+      // Insert into Firestore. addDoc only settles when the server confirms,
+      // so with no connection it never settles and the button sat on
+      // "Sending..." forever. Give up waiting after SUBMIT_TIMEOUT_MS and say so.
+      // (Firestore may still deliver the queued write later, hence the wording.)
+      const result = await Promise.race([
+        insertCollection('ContactUs', formDataWithTimestamp),
+        new Promise<{ success: false; error: string }>((resolve) =>
+          setTimeout(() => resolve({
+            success: false,
+            error: `We could not confirm your message was sent. Check your connection and try again, or email ${CONTACT_EMAIL}.`,
+          }), SUBMIT_TIMEOUT_MS)),
+      ]);
       
       if (!result.success) {
         throw new Error(result.error || 'Failed to submit form');
