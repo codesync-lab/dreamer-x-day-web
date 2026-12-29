@@ -14,9 +14,28 @@ RewriteEngine On
 
 # One address: http and www go to https://dreamerxday.com (the rule the live
 # site already had; keep it, uploading this file replaces the server's copy).
+RewriteCond %{HTTP_HOST} !^admin\. [NC]
 RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} ^www\.dreamerxday\.com$ [NC]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://dreamerxday.com/$1 [L,R=301]
+
+# The admin console lives on admin.dreamerxday.com. Both hosts serve this same
+# folder, so one upload updates both; these rules keep each page on its host.
+RewriteCond %{HTTP_HOST} ^admin\. [NC]
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://admin.dreamerxday.com/$1 [L,R=301]
+# Its front page is the console (which shows the sign-in page when signed out).
+RewriteCond %{HTTP_HOST} ^admin\. [NC]
+RewriteRule ^$ /admin [R=302,L]
+# Public pages opened on the admin host go to the main site.
+RewriteCond %{HTTP_HOST} ^admin\. [NC]
+RewriteCond %{REQUEST_URI} !^/(admin|dashboard|404)(\.html)?/?$
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f [OR]
+RewriteCond %{REQUEST_URI} \.html$
+RewriteRule ^(.+)$ https://dreamerxday.com/$1 [R=301,L]
+# The console's old addresses on the main site.
+RewriteCond %{HTTP_HOST} !^admin\. [NC]
+RewriteRule ^(admin|dashboard)(\.html)?/?$ https://admin.dreamerxday.com/$1 [R=302,L]
 
 # /terms/ -> /terms (301): one URL per page, and the page's own relative
 # links (e.g. ./images/...) resolve the same way on both.

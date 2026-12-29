@@ -85,7 +85,9 @@ function Console() {
     setSigningOut(true);
     try {
       await signOut(auth);
-      router.push("/");
+      // The sign-in page, not "/": the console runs on admin.dreamerxday.com,
+      // whose "/" is the console itself.
+      router.push("/dashboard");
     } catch {
       notify("error", "Failed to sign out. Please try again.");
       setSigningOut(false);

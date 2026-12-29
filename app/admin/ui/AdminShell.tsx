@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   Avatar,
   Box,
@@ -29,10 +28,11 @@ export type NavGroup = { label: string; items: { id: string; label: string }[] }
 
 const SIDEBAR = 248;
 
-/** DreamerxDay mark + wordmark; links back to the public site. */
+/** DreamerxDay mark + wordmark; links back to the public site, which is another
+ *  host than the console (admin.dreamerxday.com). */
 export function Brand({ caption }: { caption?: string }) {
   return (
-    <Link href="/" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 10 }} aria-label="DreamerxDay home">
+    <a href="https://dreamerxday.com/" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 10 }} aria-label="DreamerxDay home">
       {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
       <img src="/assets/logo.svg" alt="" width={36} height={36} style={{ display: "block" }} />
       <Box component="span" sx={{ display: "flex", flexDirection: "column", lineHeight: 1.1 }}>
@@ -45,7 +45,7 @@ export function Brand({ caption }: { caption?: string }) {
           </Box>
         )}
       </Box>
-    </Link>
+    </a>
   );
 }
 
