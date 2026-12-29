@@ -187,12 +187,12 @@ const BlogSection = () => {
                   {/* Blog Content - Increased padding and font sizes */}
                   <div className="p-8">
                     <Link href={`/blog/${blog.docId}`}>
-                      <h3 className="font-bold text-2xl mb-4 text-fg group-hover:text-primary-ink transition-colors line-clamp-2 min-h-[68px]">
+                      <h3 className="font-bold text-2xl mb-4 text-fg group-hover:text-primary-ink transition-colors line-clamp-2">
                         {blog.title}
                       </h3>
                     </Link>
 
-                    <p className="text-muted mb-6 text-base line-clamp-4 min-h-[96px]">
+                    <p className="text-muted mb-6 text-base line-clamp-4">
                       {truncateDescription(blog.description, 180)}
                     </p>
 

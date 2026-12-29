@@ -7,9 +7,7 @@ import { THEME_KEY } from '../helpers/theme';
 // <html>, set before paint by the script in app/layout.tsx; this only flips it
 // and remembers the choice.
 //
-// A choice is stored only when it differs from the system preference. Picking
-// the theme the system already wants clears the key, so the site goes back to
-// following the system instead of pinning a value the visitor never really chose.
+// Light is the default for everyone; only a choice of dark is stored.
 const ThemeToggle = ({ className = '' }: { className?: string }) => {
   // null until mounted: the server render cannot know the theme.
   const [dark, setDark] = useState<boolean | null>(null);
@@ -18,7 +16,7 @@ const ThemeToggle = ({ className = '' }: { className?: string }) => {
     const root = document.documentElement;
     const sync = () => setDark(root.classList.contains('dark'));
     sync();
-    // Stay in step when the system theme or another tab changes it.
+    // Stay in step when another tab changes it.
     const observer = new MutationObserver(sync);
     observer.observe(root, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
@@ -26,10 +24,9 @@ const ThemeToggle = ({ className = '' }: { className?: string }) => {
 
   const toggle = () => {
     const next = !document.documentElement.classList.contains('dark');
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     try {
-      if (next === systemDark) localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, next ? 'dark' : 'light');
+      if (next) localStorage.setItem(THEME_KEY, 'dark');
+      else localStorage.removeItem(THEME_KEY);
     } catch {
       // Storage blocked: the switch still works for this page view.
     }

@@ -52,9 +52,11 @@ export function LegalSection({ id, title, children }: { id?: string; title: stri
  * A gap the site cannot fill on its own: a placeholder in the app's text, or
  * a topic the app's policy does not cover yet. Deliberately loud, so it is
  * not mistaken for finished legal text. Remove once the owner (or a lawyer)
- * supplies the wording.
+ * supplies the wording. Shown only with `next dev`: these are internal notes,
+ * so the published build leaves them out.
  */
 export function LegalTodo({ children }: { children: ReactNode }) {
+  if (process.env.NODE_ENV === 'production') return null;
   return (
     <div role="note" className="rounded-2xl border-2 border-dashed border-danger bg-danger-soft p-4 text-sm leading-relaxed text-danger-ink">
       <strong className="font-semibold">TODO (needs owner or lawyer input): </strong>

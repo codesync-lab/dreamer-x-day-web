@@ -268,7 +268,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
               </button>
               <button 
                 onClick={shareBlog}
-                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-cta-ink px-4 py-2 rounded-lg transition-colors"
+                className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 rounded-lg transition-colors"
               >
                 <FaShareAlt />
                 Share Now
@@ -283,7 +283,7 @@ export default function BlogDetailClient({ blog, error }: BlogDetailClientProps)
           <div className="text-center mt-8 mb-20">
             <Link 
               href="/allblogs"
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-cta-ink font-medium py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all"
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary font-medium py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all"
             >
               <FaArrowLeft />
               Back to All Blogs

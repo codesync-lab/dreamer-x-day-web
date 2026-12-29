@@ -19,7 +19,7 @@ const HeroSlider = () => {
       id: 1,
       image: "./images/hero1.png", 
       caption: "Watch Ads, Earn Rewards",
-      description: "Join thousands of users and start earning with DreamerxDay"
+      description: "Join DreamerxDay and start earning points"
     },
     {
       id: 2,

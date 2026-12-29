@@ -95,19 +95,17 @@ export const viewport: Viewport = {
 // Picks the theme before first paint, so nobody sees a flash of the wrong one.
 // This is a static export (no server to read a cookie), so it has to run inline
 // in <head>, ahead of the stylesheet's first use. Order of precedence:
-// a choice stored by the header toggle, then the system preference. It keeps
-// following the system (and other tabs) while the page is open.
+// a choice of dark stored by the header toggle, otherwise light (the site's
+// original look), whatever the system prefers. Other open tabs follow.
 // The admin console (/admin, /dashboard) is not themed yet: it gets no class and
 // so keeps the light token values.
 const themeScript = `(function(){try{
 var d=document.documentElement;
 if(/^\\/(admin|dashboard)\\b/.test(location.pathname))return;
-var m=window.matchMedia('(prefers-color-scheme: dark)');
 function apply(){var t=null;try{t=localStorage.getItem('${THEME_KEY}')}catch(e){}
-var dark=t==='dark'||(t!=='light'&&m.matches);
+var dark=t==='dark';
 d.classList.toggle('dark',dark);d.classList.toggle('light',!dark);}
 apply();
-if(m.addEventListener)m.addEventListener('change',apply);
 window.addEventListener('storage',function(e){if(e.key==='${THEME_KEY}')apply()});
 }catch(e){}})();`;
 
@@ -128,7 +126,7 @@ export default function RootLayout({
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-tap-highlight" content="no" />
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         
         

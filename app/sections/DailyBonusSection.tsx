@@ -32,7 +32,7 @@ export default function DailyBonusSection() {
       {/* Table, not cards: seven rows of two numbers read best as a table, and
           it stays one scrollable block on a phone instead of seven cards. */}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_1fr]">
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      <div className="overflow-x-auto rounded-xl bg-surface shadow-lg">
         <table className="w-full min-w-[20rem] text-left">
           <caption className="sr-only">Daily bonus ladder: ads to watch and bonus points per day</caption>
           <thead>

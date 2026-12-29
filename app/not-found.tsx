@@ -17,7 +17,7 @@ export default function NotFound() {
           </p>
           <a
             href="/"
-            className="mt-8 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-3 text-base font-semibold text-cta-ink hover:bg-primary-hover"
+            className="mt-8 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-5 py-3 text-base font-semibold text-on-primary hover:bg-primary-hover"
           >
             Go to the home page
           </a>

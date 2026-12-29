@@ -80,25 +80,8 @@ const SponsorsSection = () => {
     s.category && s.category.toLowerCase().includes('partner')
   );
 
-  if (loading) {
-    return (
-      <section id="sponsors" className="section bg-canvas py-20">
-        <div className="container mx-auto px-4 text-center">
-          <p>Loading sponsors...</p>
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section id="sponsors" className="section bg-canvas py-20">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-danger">{error}</p>
-        </div>
-      </section>
-    );
-  }
+  // No sponsors added yet (or they could not load): no empty block.
+  if (loading || error || sponsorsList.length + partnersList.length === 0) return null;
 
   return (
     <section id="sponsors" className="section bg-canvas py-20">

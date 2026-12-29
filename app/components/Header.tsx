@@ -6,7 +6,6 @@ import { FaBars, FaTimes } from 'react-icons/fa';
 import { useRouter, usePathname } from 'next/navigation';
 import { PLAY_STORE_URL } from '../helpers/constants';
 import ThemeToggle from './ThemeToggle';
-import { CONTAINER } from './site/ui';
 import { scrollToAnchor } from './site/anchor';
 
 const Header = () => {
@@ -14,7 +13,6 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
-  const isDashboard = pathname === '/dashboard';
   // The admin console is not themed (it keeps the light palette), so no switch there.
   const isAdmin = /^\/(admin|dashboard)\b/.test(pathname ?? '');
 
@@ -75,15 +73,18 @@ const Header = () => {
     { text: 'Contact', href: '#contact' },
   ];
 
-  // Always a solid, theme-coloured bar. It used to be see-through with white
-  // text over the old dark photo hero; the new hero follows the theme (light
-  // in light mode), where white text would vanish. Scrolling only adds a shadow.
+  // See-through with white text over the home page's dark photo hero; solid
+  // once scrolled, and on every page that has no hero behind it.
+  const solid = isScrolled || pathname !== '/';
 
   return (
     <header
-      className={`fixed w-full top-0 left-0 z-50 transition-shadow duration-300 bg-canvas/90 backdrop-blur-md border-b border-line py-2.5 ${isScrolled || isDashboard ? 'shadow-sm' : ''}`}
+      className={`fixed w-full top-0 left-0 z-50 transition-all duration-300 ${solid
+          ? 'bg-surface/90 backdrop-blur-md shadow-sm py-2 sm:py-3'
+          : 'bg-black/50 backdrop-blur-sm py-3 sm:py-5'
+        }`}
     >
-      <div className={`${CONTAINER} flex justify-between items-center`}>
+      <div className="container flex justify-between items-center px-4">
         {/* Start: Logo (doubles as Home). Not raised above the mobile drawer, so the
             open drawer covers it instead of white text landing on a white panel. */}
         <Link href="/" className="flex items-center shrink-0" onClick={closeMenu} aria-label="DreamerxDay home">
@@ -99,7 +100,7 @@ const Header = () => {
             // which Safari flags as unused for a 36px SVG already in the markup.
             loading="eager"
           />
-          <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors text-fg`}>
+          <span className={`text-lg xs:text-xl font-bold whitespace-nowrap transition-colors ${solid ? 'text-fg' : 'text-white'}`}>
             DreamerxDay
           </span>
         </Link>
@@ -112,7 +113,7 @@ const Header = () => {
                 <Link
                   href={item.href}
                   onClick={(e) => handleHashLinkClick(e, item.href)}
-                  className={`font-medium whitespace-nowrap transition-all duration-300 border-b-2 border-transparent hover:border-primary pb-1 text-sm lg:text-base inline-flex items-center text-fg-soft hover:text-primary-ink`}
+                  className={`font-medium whitespace-nowrap transition-all duration-300 border-b-2 border-transparent hover:border-primary pb-1 text-sm lg:text-base inline-flex items-center ${solid ? 'text-fg-soft hover:text-primary-ink' : 'text-white/90 hover:text-white'}`}
                 >
                   {item.text}
                 </Link>
@@ -127,7 +128,7 @@ const Header = () => {
             drawer (z-20) like the menu button, so it stays usable there. */}
         {!isAdmin && (
           <ThemeToggle
-            className="relative z-20 text-fg-soft hover:text-primary-ink hover:bg-raised"
+            className={`relative z-20 ${solid || isMenuOpen ? 'text-fg-soft hover:text-primary-ink hover:bg-raised' : 'text-white/90 hover:text-white hover:bg-white/10'}`}
           />
         )}
         <div className="hidden md:block shrink-0">
@@ -135,11 +136,11 @@ const Header = () => {
             href={PLAY_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-primary hover:bg-primary-hover text-cta-ink px-4 lg:px-5 py-2 rounded-xl text-sm lg:text-base font-semibold whitespace-nowrap transition-colors select-none inline-block"
+            className="bg-primary hover:bg-primary-hover text-on-primary px-4 lg:px-5 py-2 rounded-md text-sm lg:text-base font-medium whitespace-nowrap transition-colors select-none inline-block"
             draggable="false"
             onMouseDown={(e) => e.preventDefault()}
           >
-            Download
+            Download Application
           </a>
         </div>
 
@@ -153,7 +154,7 @@ const Header = () => {
         >
           {isMenuOpen
             ? <FaTimes size={22} className="text-fg" />
-            : <FaBars size={22} className="text-fg" />
+            : <FaBars size={22} className={solid ? 'text-fg' : 'text-white'} />
           }
         </button>
         </div>
@@ -200,12 +201,12 @@ const Header = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={isMenuOpen ? undefined : -1}
-                className="block w-full bg-primary hover:bg-primary-hover text-cta-ink px-5 py-3 rounded-xl font-semibold transition-colors text-center select-none"
+                className="block w-full bg-primary hover:bg-primary-hover text-on-primary px-5 py-3 rounded-md font-medium transition-colors text-center select-none"
                 draggable="false"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={closeMenu}
               >
-                Get it on Google Play
+                Download Application
               </a>
             </div>
           </div>

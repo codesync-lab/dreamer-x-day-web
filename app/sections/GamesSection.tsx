@@ -31,8 +31,7 @@ export default function GamesSection() {
         intro={<p>Optional extras alongside your task packages. Your score decides the points.</p>}
       />
 
-      {/* No screenshot here: the hero already shows Memory Match. */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <article className={CARD}>
             <h3 className="text-lg font-semibold text-fg">Memory Match</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">
@@ -57,7 +56,7 @@ export default function GamesSection() {
               daily bonus.
             </p>
           </article>
-          <aside className="rounded-2xl border border-line bg-surface-alt p-5 sm:p-6 md:col-span-2 lg:col-span-3" aria-label="Is this gambling?">
+          <aside className="rounded-xl bg-surface-alt shadow-md p-6 md:col-span-2 lg:col-span-3" aria-label="Is this gambling?">
             <h3 className="text-base font-semibold text-fg">Is any of this gambling?</h3>
             <p className={`mt-1 text-sm leading-relaxed text-muted ${PROSE}`}>
               No. DreamerxDay does not involve betting money, wagering on games of chance or any form

@@ -182,12 +182,12 @@ const AllBlogSection = () => {
                   {/* Blog Content - Increased padding and font sizes */}
                   <div className="p-8">
                     <Link href={`/blog/${blog.docId}`}>
-                      <h2 className="font-bold text-2xl mb-4 text-fg group-hover:text-primary-ink transition-colors line-clamp-2 min-h-[68px]">
+                      <h2 className="font-bold text-2xl mb-4 text-fg group-hover:text-primary-ink transition-colors line-clamp-2">
                         {blog.title}
                       </h2>
                     </Link>
 
-                    <p className="text-muted mb-6 text-base line-clamp-4 min-h-[96px]">
+                    <p className="text-muted mb-6 text-base line-clamp-4">
                       {truncateDescription(blog.description, 180)}
                     </p>
 
@@ -241,7 +241,7 @@ const AllBlogSection = () => {
             </p>
             <a
               href="/#contact"
-              className="inline-flex items-center gap-3 bg-gradient-to-r from-primary to-amber-500 hover:from-primary-hover hover:to-amber-600 text-cta-ink font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg"
+              className="inline-flex items-center gap-3 bg-gradient-to-r from-primary to-amber-500 hover:from-primary-hover hover:to-amber-600 text-on-primary font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg"
             >
               Contact Us to Contribute
               <FaArrowRight className="group-hover:translate-x-2 transition-transform" />

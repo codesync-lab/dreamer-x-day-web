@@ -24,7 +24,9 @@ const EventsSection = () => {
     const fetchEvents = async () => {
       try {
         const eventsData = await getAllUpcommingEvents();
-        setEvents(eventsData);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        setEvents(eventsData.filter((ev: Event) => new Date(ev.date) >= today));
       } catch (err) {
         console.error('Error loading events:', err);
       } finally {
@@ -100,20 +102,9 @@ const EventsSection = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <section id="events" className="section bg-section py-20">
-        <div className="container mx-auto px-4 text-center">
-          <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
-            EVENTS
-          </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Upcoming Events</h2>
-          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
-          <p>Loading events...</p>
-        </div>
-      </section>
-    );
-  }
+  // Past or no events: no empty block. It appears by itself when the admin
+  // adds an event dated today or later.
+  if (loading || events.length === 0) return null;
 
   return (
     <section id="events" className="section bg-section py-20">
@@ -128,7 +119,7 @@ const EventsSection = () => {
           <div className="inline-block bg-primary-soft text-primary-ink px-4 py-1 rounded-full text-sm font-medium mb-4">
             EVENTS
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">All Events</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Upcoming Events</h2>
           <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
           <p className="text-muted max-w-3xl mx-auto">
             Browse all our upcoming events

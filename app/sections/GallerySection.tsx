@@ -86,15 +86,9 @@ const GallerySection = () => {
         }
     };
 
-    if (loading) {
-        return (
-            <section id="gallery" className="section bg-section py-20">
-                <div className="container mx-auto px-4 text-center">
-                    <p>Loading events...</p>
-                </div>
-            </section>
-        );
-    }
+    // Nothing uploaded yet: no empty block on the page. It appears by itself
+    // once the admin adds a gallery item.
+    if (loading || galleryItems.length === 0) return null;
 
     return (
         <section id="gallery" className="section bg-section py-20">
