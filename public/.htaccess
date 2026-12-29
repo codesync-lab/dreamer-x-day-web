@@ -12,6 +12,12 @@ DirectorySlash Off
 
 RewriteEngine On
 
+# One address: http and www go to https://dreamerxday.com (the rule the live
+# site already had; keep it, uploading this file replaces the server's copy).
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\.dreamerxday\.com$ [NC]
+RewriteRule ^(.*)$ https://dreamerxday.com/$1 [L,R=301]
+
 # /terms/ -> /terms (301): one URL per page, and the page's own relative
 # links (e.g. ./images/...) resolve the same way on both.
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
