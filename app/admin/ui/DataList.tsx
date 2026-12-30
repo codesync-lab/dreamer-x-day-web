@@ -14,6 +14,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  TableSortLabel,
   Typography,
   useMediaQuery,
   useTheme,
@@ -46,7 +47,30 @@ export type Column<T> = {
   primary?: boolean;
   /** Leave out of the card view (e.g. duplicated in the heading). */
   hideOnCard?: boolean;
+  /**
+   * Opt a column into click-to-sort. Return the primitive to sort by (the
+   * cell's `render` can be an arbitrary React node, so sorting needs its own
+   * value). Columns without this stay un-sortable: no caret, header not
+   * clickable. Null/undefined/empty values always sort to the bottom.
+   */
+  sortValue?: (row: T) => string | number | null | undefined;
 };
+
+type SortState = { key: string; dir: "asc" | "desc" } | null;
+
+/** Nulls/empties last in both directions; numbers numeric, strings natural. */
+function compareSortValues(
+  a: string | number | null | undefined,
+  b: string | number | null | undefined,
+): number {
+  const an = a == null || a === "";
+  const bn = b == null || b === "";
+  if (an && bn) return 0;
+  if (an) return 1;
+  if (bn) return -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+}
 
 type Props<T> = {
   rows: T[];
@@ -131,6 +155,35 @@ export default function DataList<T>({
   const theme = useTheme();
   const narrow = useMediaQuery(theme.breakpoints.down("md"));
   const [open, setOpen] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortState>(null);
+
+  // Clicking a sortable header cycles ascending -> descending -> none.
+  const onSort = (key: string) =>
+    setSort((prev) => {
+      if (!prev || prev.key !== key) return { key, dir: "asc" };
+      if (prev.dir === "asc") return { key, dir: "desc" };
+      return null;
+    });
+
+  const sortCol = sort ? columns.find((c) => c.key === sort.key && c.sortValue) : undefined;
+  const sortedRows = React.useMemo(() => {
+    if (!sort || !sortCol?.sortValue) return rows;
+    const get = sortCol.sortValue;
+    const dir = sort.dir === "asc" ? 1 : -1;
+    // Decorate with the original index so equal/null rows keep their order.
+    return rows
+      .map((row, i) => [row, i] as const)
+      .sort((a, b) => {
+        const av = get(a[0]);
+        const bv = get(b[0]);
+        const an = av == null || av === "";
+        const bn = bv == null || bv === "";
+        if (an || bn) return an && bn ? a[1] - b[1] : an ? 1 : -1; // nulls always last
+        const cmp = compareSortValues(av, bv) * dir;
+        return cmp !== 0 ? cmp : a[1] - b[1];
+      })
+      .map(([row]) => row);
+  }, [rows, sort, sortCol]);
 
   let body: React.ReactNode;
   if (status === "loading") body = <StateBlock kind="loading" />;
@@ -144,8 +197,8 @@ export default function DataList<T>({
       />
     );
   else if (rows.length === 0) body = <StateBlock kind="empty" title={emptyTitle} hint={emptyHint} />;
-  else if (narrow) body = <Cards {...{ rows, columns, rowKey, actions, detail, open, setOpen }} />;
-  else body = <Rows {...{ rows, columns, rowKey, actions, detail, open, setOpen }} />;
+  else if (narrow) body = <Cards {...{ rows: sortedRows, columns, rowKey, actions, detail, open, setOpen }} />;
+  else body = <Rows {...{ rows: sortedRows, columns, rowKey, actions, detail, open, setOpen, sort, onSort }} />;
 
   return (
     <Box sx={{ position: "relative" }}>
@@ -184,20 +237,36 @@ export default function DataList<T>({
 type InnerProps<T> = Pick<Props<T>, "rows" | "columns" | "rowKey" | "actions" | "detail"> & {
   open: string | null;
   setOpen: (k: string | null) => void;
+  sort?: SortState;
+  onSort?: (key: string) => void;
 };
 
-function Rows<T>({ rows, columns, rowKey, actions, detail, open, setOpen }: InnerProps<T>) {
+function Rows<T>({ rows, columns, rowKey, actions, detail, open, setOpen, sort, onSort }: InnerProps<T>) {
   const span = columns.length + (actions || detail ? 1 : 0);
   return (
     <Box sx={{ overflowX: "auto" }} data-scroll="table">
       <Table size="small" sx={{ minWidth: 640 }}>
         <TableHead>
           <TableRow>
-            {columns.map((c) => (
-              <TableCell key={c.key} align={c.align}>
-                {c.header}
-              </TableCell>
-            ))}
+            {columns.map((c) => {
+              const sortable = !!c.sortValue && !!onSort;
+              const active = sortable && sort?.key === c.key;
+              return (
+                <TableCell key={c.key} align={c.align} sortDirection={active ? sort!.dir : false}>
+                  {sortable ? (
+                    <TableSortLabel
+                      active={!!active}
+                      direction={active ? sort!.dir : "asc"}
+                      onClick={() => onSort!(c.key)}
+                    >
+                      {c.header}
+                    </TableSortLabel>
+                  ) : (
+                    c.header
+                  )}
+                </TableCell>
+              );
+            })}
             {(actions || detail) && <TableCell align="right" aria-label="Actions" />}
           </TableRow>
         </TableHead>
