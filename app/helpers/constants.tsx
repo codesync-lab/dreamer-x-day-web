@@ -24,7 +24,7 @@ export const PLAY_STORE_URL =
  * facebook.com / twitter.com / instagram.com / youtube.com homepages. There
  * is no DreamerxDay X/Twitter or YouTube account, so neither is listed.
  */
-export const CONTACT_EMAIL = 'info@tumarm.com';
+export const CONTACT_EMAIL = 'info@dreamerxday.com';
 export const CONTACT_PHONE = '+923479620863';
 export const CONTACT_ADDRESS =
   'Office# LG2 Imperial Shopping Centre, Block D, Civic Centre Phase 4, Islamabad';
